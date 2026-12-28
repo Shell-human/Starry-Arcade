@@ -1,60 +1,214 @@
-# 星夜游戏厅 · Starry Arcade 4.4.0
+<div align="center">
 
-[English README](README.en.md) · [部署与维护](docs/DEPLOY.md) · [中英切换](docs/LANGUAGES.md)
+# Starry Arcade · 星夜游戏厅
 
-一个朋友之间开房即玩的中英双语游戏厅。43 个入口中有 42 个支持联机，另有一套本机聚会小工具。手机和电脑用同一网址。每款游戏都可以先点卡片上的书本试一手，再决定是否开房。
+**Self-Hosted Bilingual (EN / 中文) Multiplayer Browser Game Hall · 开源自托管中英双语联机网页游戏厅**
 
-[桌面飞车](docs/games/webracing/README.md) 和 [分屏卡丁车](docs/games/pitparty/README.md) 采用车后跟随视角。按住油门起步，自己控制方向。电脑用方向键或 WASD，手机可同时操作方向和踏板。旧版升级后，请刷新已打开的页面。
+[![Version](https://img.shields.io/badge/version-v4.4.0-6366f1?style=flat-square)](https://github.com/Shell-human/Starry-Arcade/releases/tag/v4.4.0)
+[![Games](https://img.shields.io/badge/games-43%20(42%20Online%20%2B%20Toolkit)-10b981?style=flat-square)](#games)
+[![Bilingual](https://img.shields.io/badge/language-English%20%2F%20%E4%B8%AD%E6%96%87-0ea5e9?style=flat-square)](docs/LANGUAGES.md)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ed?style=flat-square&logo=docker&logoColor=white)](#quick-start)
+[![Runtime](https://img.shields.io/badge/Python%203.11%2B%20%7C%20Node.js%2022%2B-f59e0b?style=flat-square)](#python-node)
+[![GitHub Stars](https://img.shields.io/github/stars/Shell-human/Starry-Arcade?style=flat-square&color=eab308)](https://github.com/Shell-human/Starry-Arcade/stargazers)
 
-用首页的地球按钮切换中英文。手机在对局中点「更多」，电脑也可直接点房间顶栏的语言按钮。每人可选不同界面。词库和题目按建房时的语言确定，换游戏、换房主、重新连接都不会改变全房共用的答案。想换题库，就先切换语言再建新房。
+**Play 43 browser games with friends from phones and computers using a single self-hosted URL.**  
+Starry Arcade bundles **42 online multiplayer games** + **1 local party toolkit** across tabletop & card classics, drawing & word party games, social deduction, real-time arcade battles, sports, and 3D chase-camera racing. Instant room codes, QR invites, AI bots, interactive practice lessons, **mixed-language EN/ZH rooms**, zero database, and one-command Docker Compose deployment.
 
-- [逐款说明和人数表](docs/README.md) 按名称和代码标识收录 43 篇 README，含玩法、实现文件、消息、测试和双端检查清单。
-- [音效与静音](docs/SOUND.md) 介绍 69 种程序合成音效、触发条件和浏览器测试。
-- [组件与许可](static/sources.html) 列出上游项目和本地修改。启动后从大厅页脚进入，可下载四款竞技游戏的[组件源码](static/packs/arena/sources.zip)。
+**一个朋友之间开房即玩的中英双语自托管网页游戏厅** —— 内置 **43 款**桌面棋牌、脑洞派对、聚会推理、实时动作与 3D 竞速游戏（42 款支持在线联机 + 1 套本机聚会小工具）。手机和电脑同一网址免注册开玩，支持同房中英各自切换界面、AI 补位与单人试玩，零数据库，Docker 一键启动。
+
+[Gameplay Screenshots](#gameplay) · [All 43 Games](#games) · [Quick Start](#quick-start) · [Bilingual & Scoring](docs/LANGUAGES.md) · [Deploy Guide](docs/DEPLOY.md) · [FAQ](#faq) · [English-Only README](README.en.md) · [Releases](https://github.com/Shell-human/Starry-Arcade/releases)
+
+</div>
+
+---
+
+<a id="lobby-preview"></a>
+## Lobby Preview · 大厅预览
+
+### English Lobby (`?lang=en`)
 
 <p align="center">
-  <img src="docs/preview/desktop.jpg" width="78%" alt="电脑端的游戏分类、搜索、开房和邀请">
-  <img src="docs/preview/phone.jpg" width="20%" alt="手机端的双列游戏卡片与快捷加入">
+  <img src="docs/preview/desktop-en.jpg" width="78%" alt="Starry Arcade self-hosted multiplayer browser game hall desktop English lobby showing categories, search, AI badges, and instant room join">
+  <img src="docs/preview/phone-en.jpg" width="20%" alt="Starry Arcade mobile English lobby with two-column game library and quick join">
 </p>
 
-## 用 Docker 启动
+### Chinese Lobby · 中文大厅 (`?lang=zh`)
 
-安装带 Compose v2 的 Docker，解压后进入含 `compose.yaml` 的目录。首次构建会下载 Python、Node 基础镜像和 Python 依赖。
+<p align="center">
+  <img src="docs/preview/desktop.jpg" width="78%" alt="星夜游戏厅 Starry Arcade 电脑端中文大厅：游戏分类筛选、搜索、开房码与好友邀请界面">
+  <img src="docs/preview/phone.jpg" width="20%" alt="星夜游戏厅 Starry Arcade 手机端中文大厅：双列游戏卡片与快捷加入房间">
+</p>
+
+---
+
+<a id="gameplay"></a>
+## Gameplay Screenshots · 实机游玩截图
+
+All screenshots below are captured directly from a running **Starry Arcade v4.4.0** instance in the browser (no external plugins or app installs required).  
+以下均为 **Starry Arcade v4.4.0** 浏览器实机运行截图，无需安装客户端或插件。
+
+| [Tabletop Racer · 桌面飞车](docs/games/webracing/README.md) | [Split Kart · 分屏卡丁车](docs/games/pitparty/README.md) |
+| :---: | :---: |
+| <img src="docs/preview/game-webracing.jpg" width="100%" alt="Tabletop Racer 桌面飞车 browser multiplayer chase-camera miniature racing game screenshot"> | <img src="docs/preview/game-pitparty.jpg" width="100%" alt="Split Kart 分屏卡丁车 3D multiplayer browser kart racing with drift and boost controls"> |
+| *Chase-camera drift racing on 6 tracks · 车后视角迷你赛道漂移竞速* | *3D kart racing with items, drift boost & mobile pedals · 3D 卡丁车漂移蓄能道具赛* |
+
+| [3D Pool · 3D 台球](docs/games/billiards/README.md) | [Wind Artillery · 弹弹堂](docs/games/artillery/README.md) |
+| :---: | :---: |
+| <img src="docs/preview/game-billiards.jpg" width="100%" alt="3D Pool 3D 台球 multiplayer Three.js browser billiards game with cue aiming and spin dial"> | <img src="docs/preview/game-artillery.jpg" width="100%" alt="Wind Artillery 弹弹堂 multiplayer browser turn-based artillery battle screenshot"> |
+| *Three.js 3D billiards with spin dial & cue view · 3D 台球瞄准走位与杆法控制* | *Wind-adjusted artillery duels on destructible hills · 借风抛射与地形破坏炮战* |
+
+| [Bubble Arena · 泡泡堂](docs/games/bomberman/README.md) | [Codenames · 行动代号](docs/games/codenames/README.md) |
+| :---: | :---: |
+| <img src="docs/preview/game-bomberman.jpg" width="100%" alt="Bubble Arena 泡泡堂 multiplayer Bomberman-style browser arena battle on Neon Hub map"> | <img src="docs/preview/game-codenames.jpg" width="100%" alt="Codenames 行动代号 bilingual multiplayer browser word association party game board"> |
+| *Up to 6 players across 9 maps with skill upgrades · 九张地图多人实时技能炸弹对战* | *Bilingual 5×5 Spymaster word grid with shared room deck · 双语词库团队猜词对决* |
+
+| [Island Settlers · 卡旦岛](docs/games/island/README.md) | [Gem Market · 宝石商会](docs/games/gems/README.md) |
+| :---: | :---: |
+| <img src="docs/preview/game-island.jpg" width="100%" alt="Island Settlers 卡旦岛 multiplayer hex resource trading and settlement strategy board game"> | <img src="docs/preview/game-gems.jpg" width="100%" alt="Gem Market 宝石商会 multiplayer engine-building gem and noble tabletop strategy game"> |
+| *Hex-grid resource trading, roads & settlements · 六边形资源拓荒与交易桌游* | *Gem engine-building, card reservations & nobles · 宝石筹码构筑与贵族卡竞争* |
+
+| [Texas Hold'em · 德州扑克](docs/games/poker/README.md) | [Sichuan Mahjong · 四川麻将](docs/games/mahjong/README.md) |
+| :---: | :---: |
+| <img src="docs/preview/game-poker.jpg" width="100%" alt="Texas Hold'em 德州扑克 multiplayer browser poker table with blinds, pot, and AI bots"> | <img src="docs/preview/game-mahjong.jpg" width="100%" alt="Sichuan Mahjong 四川麻将 4-player online browser mahjong table with Swap 3 phase"> |
+| *2–9 player poker table with rising blinds & hand history · 多人围桌博弈与涨盲赛* | *4-player Bloody-Battle Mahjong with Swap 3 & AI fill · 换三张定缺血战到底* |
+
+---
+
+<a id="highlights"></a>
+## Highlights · 核心特性
+
+| Feature / 特性 | English Overview | 中文说明 |
+| --- | --- | --- |
+| **43-in-1 Browser Game Hall**<br>43 款游戏一站式大厅 | 17 tabletop & board games, 7 party & word games, 12 real-time arcade/sports/3D racing games, 6 social deduction & score tools, plus a local party toolkit. | 涵盖 17 款棋牌桌游、7 款脑洞派对、12 款实时动作/体育/3D 竞速、6 款聚会推理与记分工具 + 1 套本机聚会工具箱。 |
+| **True Bilingual Same-Room Play**<br>真正的中英同房双语 (`v4.4.0`) | Switch languages anytime via the globe button or `?lang=en` / `?lang=zh`. **Players in the same room can use different UI languages** while sharing one deck locked at room creation. | 点击地球图标、房内顶栏/「更多」或访问 `?lang=en` / `?lang=zh` 随时切换；**同房玩家可用不同界面语言**，题库按建房语言统一锁定不串题。 |
+| **Zero-Friction Desktop & Mobile**<br>免注册跨端开房与练习 | Same URL on phones and computers. Invite via room code, URL, or QR code; auto-rejoin seats within 24 hours (up to 6 rooms); tap the **book icon** on any card for a solo interactive practice before hosting. | 手机电脑同址即玩，免登录；支持房间码、链接和二维码邀请与 24 小时断线回座（最多 6 房）；点卡片书本图标可先单人练习再开房。 |
+| **Chase-Camera Racing & Multitouch**<br>车后视角竞速与双端操控 | [Tabletop Racer](docs/games/webracing/README.md) and [Split Kart](docs/games/pitparty/README.md) use chase-camera steering—Arrow keys / WASD on desktop, simultaneous steering & pedal multitouch on mobile. | [桌面飞车](docs/games/webracing/README.md) 与 [分屏卡丁车](docs/games/pitparty/README.md) 采用车后跟随视角，电脑方向键/WASD，手机支持方向与踏板同时多点触控。 |
+| **AI Bots & Fair Assisted Scoring**<br>AI 补位与「辅助局」计分 | 25 games support AI bots and solo play. Seven tabletop games and co-op Minesweeper track autoplay/hint usage and label heavily assisted seats **Assisted** while keeping team results intact. | 25 款游戏支持 AI 补位与单人开局；7 款棋牌和合作扫雷统计托管/采纳提示比例，超半数记为「辅助局」，保留牌桌与队友结算。 |
+| **Zero-DB Self-Hosted Architecture**<br>零数据库轻量自托管 | In-memory rooms with no database, accounts, or cloud API keys. Includes **69 procedurally synthesized Web Audio sound effects** and a security-hardened Docker setup (`read_only`, `cap_drop: ALL`). | 纯内存房间，无需数据库、账号或外部 API 密钥；内置 **69 种 Web Audio 程序合成音效**；Docker 默认 `read_only` + `cap_drop: ALL` 安全加固。 |
+
+---
+
+<a id="games"></a>
+## All 43 Games · 43 款游戏全览
+
+Click any game title to open its maintenance & rules guide (rules, WebSocket actions, source files, and test checklist). See the full index in [docs/README.md](docs/README.md).  
+点击任意游戏名称可查看对应维护文档（含规则、协议、源码入口与测试清单），完整索引见 [docs/README.md](docs/README.md)。
+
+### Tabletop & Board Games · 棋牌益智 (17)
+
+| Game / 游戏 | ID | Players | AI | Description / 简介 |
+| --- | --- | :---: | :---: | --- |
+| [UNO](docs/games/uno/README.md) | `uno` | 2–10 | ✅ | Call UNO, challenge draws, multi-round points · 喊牌、质疑，挑战积分赛 |
+| [Dou Dizhu · 斗地主](docs/games/doudizhu/README.md) | `doudizhu` | 3 | ✅ | Fight the Landlord with card counter & drag selection · 记牌、滑选，打多局积分 |
+| [Texas Hold'em · 德州扑克](docs/games/poker/README.md) | `poker` | 2–9 | ✅ | Bluff, bet, optional automatic blind levels · 围桌博弈，可选自动涨盲 |
+| [Blackjack · 21 点](docs/games/blackjack/README.md) | `blackjack` | 1–7 | — | Beat the dealer without going bust · 要牌或停牌，别超过 21 |
+| [Minesweeper · 扫雷](docs/games/minesweeper/README.md) | `minesweeper` | 1–12 | — | Cooperative clearing or timed multiplayer race · 合作排雷，挑战限时通关 |
+| [Gomoku · 五子棋](docs/games/gomoku/README.md) | `gomoku` | 2 | ✅ | Classic five-in-a-row strategy board game · 横、竖、斜线先连五子 |
+| [Xiangqi · 中国象棋](docs/games/xiangqi/README.md) | `xiangqi` | 2 | ✅ | Chinese Chess with step-by-step replay · 楚河对弈，逐步复盘 |
+| [Connect Four · 四子棋](docs/games/connect4/README.md) | `connect4` | 2 | ✅ | Drop discs to line up four · 选列落子，抢先连四 |
+| [Reversi (Othello) · 黑白棋](docs/games/othello/README.md) | `othello` | 2 | ✅ | Trap and flip rival discs · 夹住对手，翻转棋子 |
+| [Battleship · 海战棋](docs/games/battleship/README.md) | `battleship` | 2 | ✅ | Hide your fleet and call coordinates · 布下舰队，盲猜对方坐标 |
+| [Sichuan Mahjong · 四川麻将](docs/games/mahjong/README.md) | `mahjong` | 4 | ✅ | Swap 3, drop a suit, bloody-battle scoring · 换三张，定缺，血战到底 |
+| [Guandan · 掼蛋](docs/games/guandan/README.md) | `guandan` | 4 | ✅ | 2v2 partnership climbing card game · 两两组队，争当头游 |
+| [Hex · 六贯棋](docs/games/hex/README.md) | `hex` | 2 | ✅ | Link opposite sides of the hex grid · 突破封锁，连通同色两边 |
+| [Chess · 国际象棋](docs/games/chess/README.md) | `chess` | 2 | ✅ | Full chess rules, castling & AI opponents · 王车易位，设局将杀 |
+| [Spell Clash · 魔法出包](docs/games/magic/README.md) | `magic` | 2–5 | ✅ | Deduce your own hidden spells from rivals · 看对手，猜自己的咒语 |
+| [Island Settlers · 卡旦岛](docs/games/island/README.md) | `island` | 2–4 | ✅ | Trade resources, build roads & settle · 修路建村，交换资源拓荒 |
+| [Gem Market · 宝石商会](docs/games/gems/README.md) | `gems` | 2–4 | ✅ | Collect gems, reserve cards & attract nobles · 积累宝石，经营你的商会 |
+
+### Party & Word Games · 脑洞派对 (7)
+
+| Game / 游戏 | ID | Players | AI | Description / 简介 |
+| --- | --- | :---: | :---: | --- |
+| [Draw & Guess · 你画我猜](docs/games/draw_guess/README.md) | `draw_guess` | 2–12 | — | Sketch a clue while friends race to guess · 画出关键词，让好友抢答 |
+| [Sketch Relay · 画画传声筒](docs/games/gartic/README.md) | `gartic` | 2–12 | — | Telephone drawing & caption chain · 传一句画一张，越传越歪 |
+| [Codenames · 行动代号](docs/games/codenames/README.md) | `codenames` | 2–12 | — | Give clues to find agents, avoid the assassin · 听线索找队友，避开杀手 |
+| [Word Bomb · 词语拆弹](docs/games/bombparty/README.md) | `bombparty` | 2–10 | ✅ | Fast word chain (English & Chinese decks) · 接上词，把炸弹传下去 |
+| [Wavelength · 波长](docs/games/wavelength/README.md) | `wavelength` | 2–12 | — | Turn the dial to match your team's thinking · 转动指针，猜队友的想法 |
+| [Code Intercept · 暗号截听](docs/games/encrypto/README.md) | `encrypto` | 4–8 | — | Transmit codes & crack the rival channel · 编暗号，截听对方频道 |
+| [Bluff Quiz · 真假答案](docs/games/fibfinder/README.md) | `fibfinder` | 3–12 | — | Make up a convincing fake answer to fool the room · 编个假答案，骗过所有人 |
+
+### Real-Time Arcade, Sports & Racing · 实时动作与竞速 (12)
+
+| Game / 游戏 | ID | Players | AI | Description / 简介 |
+| --- | --- | :---: | :---: | --- |
+| [Falling Blocks · 俄罗斯方块](docs/games/tetris/README.md) | `tetris` | 1–8 | ✅ | Competitive line-clearing & rock-digging battle · 连消对战，竞速挖穿石层 |
+| [Bubble Arena · 泡泡堂](docs/games/bomberman/README.md) | `bomberman` | 2–6 | ✅ | Bomberman-style arena across nine maps · 九张地图，升级技能封路 |
+| [Snake · 贪吃蛇](docs/games/snake/README.md) | `snake` | 2–8 | ✅ | Dash, cut off rivals & ferry pearls · 冲刺截击，运送珍珠 |
+| [Tank Battle · 坦克大战](docs/games/tank/README.md) | `tank` | 2–6 | ✅ | Pick vehicles to capture points or escort the core · 选战车，抢点或护送 |
+| [Wind Artillery · 弹弹堂](docs/games/artillery/README.md) | `artillery` | 2–6 | ✅ | Read the wind and survive the rising tide · 借风开炮，躲避涨潮 |
+| [Tabletop Racer · 桌面飞车](docs/games/webracing/README.md) | `webracing` | 1–4 | — | Chase-camera miniature track drift racing · 弯道漂移，竞速或集星 |
+| [Drone Front · 无人机前线](docs/games/drones/README.md) | `drones` | 1–4 | ✅ | Scout fog of war with air-ground tactics · 穿越迷雾，空地协同 |
+| [3D Pool · 3D 台球](docs/games/billiards/README.md) | `billiards` | 1–2 | ✅ | Three.js 3D billiards with dedicated physics worker · 瞄准走位，练习杆法 |
+| [Arcade Tennis · 街机网球](docs/games/webtennis/README.md) | `webtennis` | 1–2 | — | Anticipate bounces and charge curved shots · 预判落点，蓄力打弧线球 |
+| [Pixel Soccer · 像素足球](docs/games/websoccer/README.md) | `websoccer` | 1–2 | — | Through balls, shots & penalty shootouts · 直塞、射门和点球决胜 |
+| [Bubble Duel · 冰泡对决](docs/games/icepop/README.md) | `icepop` | 1–20 | ✅ | Bank shots and rescue stars up to 20 players · 反弹连消，救出星星 |
+| [Split Kart · 分屏卡丁车](docs/games/pitparty/README.md) | `pitparty` | 1–4 | ✅ | 3D kart drifting, boosts & track items · 漂移蓄能，冲向终点 |
+
+### Social Deduction & Party Tools · 聚会推理与工具 (7)
+
+| Game / 游戏 | ID | Players | AI | Description / 简介 |
+| --- | --- | :---: | :---: | --- |
+| [Avalon · 阿瓦隆](docs/games/avalon/README.md) | `avalon` | 5–10 | — | Assemble quest teams and protect Merlin · 组队做任务，掩护梅林 |
+| [Werewolf · 狼人杀](docs/games/werewolf/README.md) | `werewolf` | 6–15 | — | Night roles and daytime village votes · 夜里行动，白天找狼 |
+| [Undercover · 谁是卧底](docs/games/undercover/README.md) | `undercover` | 4–15 | — | Describe your secret word and spot the spy · 描述手中的词，揪出卧底 |
+| [Forbidden Actions · 害你在心口难开](docs/games/heart/README.md) | `heart` | 3–15 | — | Catch friends breaking their hidden taboo · 当心说出自己的禁忌 |
+| [Truth or Dare · 真心话大冒险](docs/games/truth/README.md) | `truth` | 2–20 | — | Prompts, dares & anonymous compatibility polls · 抽题挑战，匿名测默契 |
+| [Scoreboard · 记分板](docs/games/score/README.md) | `score` | 2–20 | — | Round-by-round high-score or low-score tracker · 分局记分，支持低分获胜 |
+| [Party Tools · 聚会小工具](docs/games/tools/README.md) | `tools` | Local | — | Dice, coin flip, spin wheel, teams & timer · 骰子、硬币、转盘和分组 |
+
+---
+
+<a id="quick-start"></a>
+## Quick Start · 快速部署与启动
+
+### Option 1: Docker Compose (Recommended · 推荐)
+
+Install Docker with Compose v2, clone this repository (or unpack the [latest release archive](https://github.com/Shell-human/Starry-Arcade/releases)), and run inside the directory containing [compose.yaml](compose.yaml):  
+安装带 Compose v2 的 Docker，克隆仓库或解压发布包后进入含 [compose.yaml](compose.yaml) 的目录执行：
 
 ```sh
 docker compose up --build -d
 docker compose ps
 ```
 
-服务显示 `healthy` 后打开 [本机大厅](http://127.0.0.1:8084/) 或 [English lobby](http://127.0.0.1:8084/?lang=en)。点击卡片上的书本可以先练习。要试联机，用另一个浏览器或隐私窗口加入同一个房间。
+Once `docker compose ps` reports `healthy`, open:
+- **English Lobby**: [http://127.0.0.1:8084/?lang=en](http://127.0.0.1:8084/?lang=en)
+- **中文大厅**: [http://127.0.0.1:8084/?lang=zh](http://127.0.0.1:8084/?lang=zh)
 
-默认只允许本机访问。如果需要同一局域网的手机访问，可以在 `compose.yaml` 同层新建 `.env`，写入以下两行，再运行 `docker compose up -d`。这样会监听所有网卡。只希望某个网卡接收连接时，改用那张网卡的局域网地址。已有程序占用 8084 时修改 `HOST_PORT`。
+Tap the **book icon** on any game card to practice solo, or open a private browser window to test two seats in the same room.
 
-```dotenv
-BIND_ADDRESS=0.0.0.0
-HOST_PORT=8084
-```
+> **LAN & Mobile Access · 局域网与手机访问**: By default Compose binds to `127.0.0.1` only. To let phones or friends on your LAN connect, create a `.env` file beside `compose.yaml` and run `docker compose up -d` (set `BIND_ADDRESS` to a specific LAN IP if preferred; change `HOST_PORT` if `8084` is busy):
+>
+> ```dotenv
+> BIND_ADDRESS=0.0.0.0
+> HOST_PORT=8084
+> ```
+>
+> Open the lobby via your host's **LAN IP** before sharing invitation links or QR codes (links generated from `127.0.0.1` point guests back to their own device).
 
-用手机访问电脑的局域网地址和对应端口。向朋友分享邀请时，先在手机能访问的地址打开大厅。若连接不上，检查两台设备是否在同一网络、路由器是否开启访客隔离、主机是否允许该端口的入站连接。
+Useful Docker commands / 常用容器命令:
 
 ```sh
-# 查看服务最近的日志
+# View recent logs / 查看最近日志
 docker compose logs --tail 40 arcade
 
-# 在独立的临时容器里，用中英两种题库分别启动 42 款联机游戏
+# Self-test all 42 online games in both EN and ZH inside a temporary container / 双语全量自检
 docker compose run --rm --no-deps arcade python qa/public.py --self-test
 
-# 关闭大厅，内存中的房间和战绩会随之结束
+# Stop the service (clears in-memory rooms & scores) / 关闭大厅
 docker compose down
 ```
 
-可在 [部署与维护](docs/DEPLOY.md) 查看反向代理、升级验证、问题排查和组件重建说明。
+---
 
-## 用 Python 和 Node.js 启动
+<a id="python-node"></a>
+### Option 2: Run with Python & Node.js · 直接运行源码
 
-安装 Python 3.11 或更高版本和 Node.js 22 或更高版本。前端和工作进程已编译，运行时无需 npm 安装依赖。无需数据库、云服务或外部 API 密钥。
+Requires **Python 3.11+** and **Node.js 22+**. Frontend assets and Node.js game workers are already built—no `npm install`, database, or external API key is needed at runtime.  
+需要 **Python 3.11+** 与 **Node.js 22+**；前端和工作进程已预编译，运行时**无需 `npm install`**，无需数据库或云 API 密钥。
 
-在项目根目录打开终端。macOS 与 Linux 可执行下面的命令。
+**macOS & Linux**
 
 ```sh
 node --version
@@ -64,7 +218,7 @@ python -m pip install -r requirements.txt
 python run.py 15929
 ```
 
-Windows PowerShell 可以直接使用虚拟环境里的解释器。
+**Windows PowerShell**
 
 ```powershell
 node --version
@@ -73,80 +227,119 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe run.py 15929
 ```
 
-打开 [本机大厅](http://127.0.0.1:15929/)。用一个普通窗口和一个隐私窗口，分别输入昵称、建房和填写房间码。也可以直接打开 [泡泡堂](http://127.0.0.1:15929/#game-bomberman) 或 [五子棋](http://127.0.0.1:15929/#game-gomoku)。房间码用于邀请，自己的座位凭据留在本机。没有其他玩家时可以在支持的游戏里点「人机开局」或「单人开局」。
+Open [http://127.0.0.1:15929/?lang=en](http://127.0.0.1:15929/?lang=en) or [http://127.0.0.1:15929/](http://127.0.0.1:15929/) (direct game anchors like [Bubble Arena](http://127.0.0.1:15929/#game-bomberman) or [Gomoku](http://127.0.0.1:15929/#game-gomoku) also work).
 
-## 让其他设备加入
+---
 
-[run.py](run.py) 只监听本机。启用虚拟环境后用 `python server.py` 启动联机版，默认监听所有网卡的 8084 端口。要更换端口，在启动前设置环境变量 `PORT`。同一局域网的其他设备应访问服务器的局域网地址。邀请链接取自打开大厅的地址，若从本机回环地址打开，其他设备无法直接使用这个链接。
+<a id="lan"></a>
+### LAN Play & Reverse Proxy · 局域网联机与反向代理
 
-- 一个实例同时处理页面、API 和 WebSocket。反向代理要转发 `/`、`/static/`、`/ui/`、`/api/`、`/health` 和 `/ws/`，保留 WebSocket 升级。浏览器按页面协议选择 ws 或 wss。程序本身只提供 HTTP。
-- 房间、座位、对局和战绩都在进程内存中。每个部署运行一个服务进程即可。多进程之间不共享房间，重启会结束正在进行的对局。
-- `GET /health` 返回运行版本和房间数。实际验收时再开一局使用 Node 的游戏，例如 3D 台球，确认子进程可用。虚拟筹码仅在当前房间内记分。
+- [run.py](run.py) listens on localhost only. For direct LAN play without Docker, run `python server.py` inside the virtual environment (binds all interfaces on port `8084` by default; override with `PORT`).
+- A single process serves pages, REST API, and WebSockets. Behind Nginx, Caddy, or Traefik, serve from root `/`, proxy `/static/`, `/ui/`, `/api/`, `/health`, and `/ws/`, and preserve WebSocket `Upgrade` headers on `/ws/` (the browser picks `ws://` or `wss://` automatically).
+- Rooms, seats, matches, and scores live in memory—run **one process per deployment** (restarting ends active matches).
+- Check `GET /health` for version & active room count, and start a 3D Pool match to confirm Node.js worker spawning. Full Nginx snippets, upgrade steps, and troubleshooting are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
-## 改动前先找对层
+---
 
-| 改动 | 入口 | 重点检查 |
+<a id="bilingual"></a>
+## Bilingual Rooms & Assisted Rounds · 中英双语与辅助局
+
+- **Mixed-language rooms (`v4.4.0`)**: Use the globe button on the home screen, the top-bar language toggle (or **More / 更多** on portrait phones), or `?lang=en` / `?lang=zh`. Each browser saves its own preference (`starry.lang`), while the host's language at **room creation** determines the shared word/question deck across game switches, host transfers, and reconnects. To change deck language, switch language first and create a new room.
+- **Upgrading from older versions**: Refresh already-open browser tabs after upgrading to `4.4.0`.
+- **Assisted-round badge (`Assisted / 辅助局`)**: In Dou Dizhu, Guandan, Sichuan Mahjong, Chess, Spell Clash, Island Settlers, Gem Market, and co-op Minesweeper, if over half of a seat's eligible decisions come from autoplay or explicitly accepted hints, table outcomes and teammate rewards remain intact, while that seat is marked **Assisted** without personal win credit or positive room points. Full details in [docs/LANGUAGES.md](docs/LANGUAGES.md).
+
+---
+
+<a id="architecture"></a>
+## Architecture & Protocol · 架构与联机协议
+
+### Codebase Layer Map · 代码分层入口
+
+| Layer / 模块 | Entry Points / 核心入口 | Focus Areas / 重点检查 |
 | --- | --- | --- |
-| 游戏列表和人数 | [注册表](games/__init__.py)、[基类](games/base.py) | 开局人数、AI 补位、棋类子项目以及各游戏的 README |
-| 大厅和按需加载 | [卡片与筛选](static/js/lobby.js)、[客户端](static/js/hub.js)、[资源分组](core/assets.py)、[入口](static/index.html) | 封面图集位置、依赖顺序、首次加载、切换后清理事件和动画 |
-| 教学和操作 | [练习框架](static/js/learn/core.js)、[说明](static/js/guide.js) | 练习只在本机进行。核对正式规则，测试横竖屏、触摸、键盘和减少动态效果 |
-| 邀请和回座 | [邀请卡](static/js/ticket.js)、[最近座位](static/js/seat_cache.js)、[连接](static/js/room_link.js) | 换游戏后的邀请复核、断线、多个标签页。仅保存最近 24 小时的至多 6 个房间 |
-| 联机和投票 | [入口协议](server.py)、[房间](core/hub.py)、[下一局](core/ballot.py) | 在服务端验证房主权限。投票只做建议，最终由房主换游戏 |
-| 我的对局 | [计算](core/rounds.py)、[显示](static/js/rounds.js) | 每个座位最多 24 条。离座清除个人战绩。新来者等下一局，原玩家的结算名单保持不变 |
+| Game Registry | [games/\_\_init\_\_.py](games/__init__.py), [games/base.py](games/base.py) | Seat limits, AI fill, `board` subgames, per-game READMEs |
+| Lobby & Lazy Assets | [lobby.js](static/js/lobby.js), [hub.js](static/js/hub.js), [assets.py](core/assets.py), [index.html](static/index.html) | Art atlas coordinates, bundle order, clean teardown on switch |
+| Bilingual i18n | [lang.js](static/js/i18n/lang.js), [english_words.py](games/english_words.py), [LANGUAGES.md](docs/LANGUAGES.md) | On-demand `en-*.js/css`, stable protocol keys, raw player text |
+| Practice & Guides | [learn/core.js](static/js/learn/core.js), [guide.js](static/js/guide.js) | Local solo practice, rule parity, touch/keyboard & reduced motion |
+| Invites & Rejoin | [ticket.js](static/js/ticket.js), [seat_cache.js](static/js/seat_cache.js), [room_link.js](static/js/room_link.js) | Invite verification after game switch, reconnects (up to 6 rooms / 24h) |
+| Rooms, Ballot & Rounds | [server.py](server.py), [hub.py](core/hub.py), [ballot.py](core/ballot.py), [rounds.py](core/rounds.py), [participation.py](games/participation.py) | Host auth, next-game vote, up to 24 rounds/seat & Assisted tracking |
 
-### 一次联机请求
+### API v2 & WebSocket Session Flow · 一次联机请求流程
 
-1. 调用 `GET /api/v2/catalog` 获取游戏和各自的 `ui` 依赖。`POST /api/v2/create` 接收形如 `{"game":"board","subgame":"xiangqi","name":"小星","lang":"zh","options":{}}` 的 JSON。其他玩家向 `POST /api/v2/join` 提交 `code` 和 `name`。若预览过邀请，加上 `expected_game`。收到 409 时重新展示最新的房间。
-2. 对各自的 `/ws/{code}` 建立 WebSocket，在 7 秒内发送第一帧 `{"type":"hello","pid":"座位ID","token":"该座位的凭据","tag":"24位小写十六进制串","resume":false}`。`pid` 和 `token` 来自响应的 `player_id` 与 `token`。自动重连沿用当前标签并设置 `resume=true`，不要重放尚未确认的操作。不要把凭据放进邀请、日志或截图。
-3. 房主发送 `{"type":"action","action":"start_game","data":{}}`。准备区可以用 `set_options` 改设置，用 `add_ai` 补位。具体游戏会检查回合号、动作序号或座位密钥，详见相应游戏的说明。
-4. 读取服务端 `type=state` 帧中的 `state.game`，浏览器里对应 `Hub.getState().game`。为不同座位分别生成可见状态。`back_to_lobby` 返回准备区，`switch_game` 携带 `game_id` 和 `options` 换游戏。
+1. Fetch `GET /api/v2/catalog` for games and `ui` bundles. Create a room with `POST /api/v2/create`, e.g. `{"game":"board","subgame":"xiangqi","name":"Nova","lang":"en","options":{}}` (`"en"` selects English decks; anything else defaults to `"zh"`). Guests join via `POST /api/v2/join` with `code`, `name`, and optional `expected_game` (refresh room info on `409`).
+2. Connect WebSocket to `/ws/{code}` and send `{"type":"hello","pid":"...","token":"...","tag":"24-hex-chars","resume":false}` within 7 seconds (`pid` and `token` come from the create/join response; reconnects keep `tag` with `resume:true`). Never expose seat tokens in invites, logs, or screenshots.
+3. Host sends `{"type":"action","action":"start_game","data":{}}` (lobby also supports `set_options` and `add_ai`).
+4. Read per-seat visible snapshots from `type=state` frames (`Hub.getState().game` in browser); use `back_to_lobby` or `switch_game` (`game_id`, `options`) to change games.
 
-## 验证
+---
 
-在启用虚拟环境的项目根目录执行以下命令。第一项会在随机本机端口启动临时实例，检查完自动关闭。第三项会临时使用 18084 端口。
+<a id="testing"></a>
+## Verification & Testing · 验证与回归测试
+
+### Python Core & Protocol Checks
+
+Run from the project root inside the virtual environment (first command runs a temporary loopback server; third command briefly uses port `18084`):
 
 ```sh
 python qa/public.py --self-test
 python -m unittest discover -s tests
 python tests/test_all_games.py
+python notices.py --check
 ```
 
-另开终端让 `python run.py 15929` 保持运行。下面的命令检验主页、游戏目录、所有静态文件和按需加载的脚本样式，再用真实 WebSocket 依次分别在中文房和英文房中切换并启动 42 个联机入口。
+Against a running `python run.py 15929` server (tests all 42 online entries in both EN and ZH rooms via real WebSockets):
 
 ```sh
 HOST=http://127.0.0.1:15929 python qa/public.py
+# Static assets & version check only (creates no rooms)
+HOST=http://127.0.0.1:15929 python qa/public.py --static-only
 ```
 
-只想检查现有站点的版本和文件时使用 `python qa/public.py --static-only`，并将 `HOST` 设置为该站点根地址。此模式不创建房间。本地目录要与所验收的版本一致。
+### Node.js Rules, Bilingual, Racing & Browser Suites
 
-`qa` 目录还提供浏览器测试。安装 Chrome，并在项目根目录安装可选开发依赖。浏览器自动化只用于自己的本机测试实例。手机尺寸与触屏测试使用浏览器模拟。
+Install Chrome and optional dev dependencies in the project root (browser scripts target `http://127.0.0.1:15929` by default; override with `HOST`):
 
 ```sh
 npm ci --ignore-scripts
-npm test
-npm run test:racing
-npm run test:language
-npm run test:browser
-npm run test:walk
+npm test                # SFX, seat cache, game rules, tennis & soccer physics
+npm run test:racing     # Throttle, steering, chase camera & kart engine invariants
+npm run test:language   # Mixed-language rooms, deck lock, reconnects & exports
+npm run test:browser    # Room shell & table settlement browser checks
+npm run test:walk       # Desktop & mobile viewport sweep
 ```
 
-浏览器脚本默认访问 `http://127.0.0.1:15929`，可设置 `HOST` 指向本机其他端口。开发时若需检查全部编译产物，可执行 `python qa/rebuild.py`，它在临时目录工作。详见[维护指南](docs/DEPLOY.md)。
+- **Full bilingual cold-start & live-switch sweep (macOS / Linux)**: `UI_LANG=en SWITCH_LANG=1 STRICT_LANG=1 node qa/walk.cjs`
+- **Racing track & camera checks**: with `python run.py 15929` running, execute `node qa/chase_view.cjs` and `node qa/kart_controls.cjs`.
+- **Byte-for-byte worker rebuild verification**: `python qa/rebuild.py` (see [docs/DEPLOY.md](docs/DEPLOY.md)).
+- When adding a game, update [docs/README.md](docs/README.md), the game's README, and verify [tests/test_game_docs.py](tests/test_game_docs.py).
 
-新增游戏时同步更新维护索引、对应 README 和[文档完整性测试](tests/test_game_docs.py)。使用组件的原始许可证和版权声明随附在 `static/packs` 中。修改自动生成的脚本时保留构建源文件和依赖锁。
+---
 
+<a id="faq"></a>
+## FAQ · 常见问题
 
-## 双语与辅助局复测
+**Q: Does Starry Arcade need a database, Redis, or user accounts? / 需要数据库或注册账号吗？**  
+No. All rooms, seats, and match history run in process memory; browsers only cache local preferences (volume, language, favorites, and 24-hour rejoin tokens).  
+不需要。房间与战绩全在内存中运行，浏览器仅本地保存偏好与最近 24 小时的回座凭据，无外部账号或追踪脚本。
 
-`npm run test:language` 使用本机测试实例，验证中英同房、切换界面、回座、共享题库和战报导出。想遍历全部入口，可以在 macOS 或 Linux 上运行 `UI_LANG=en SWITCH_LANG=1 STRICT_LANG=1 node qa/walk.cjs`。参见[语言与计分说明](docs/LANGUAGES.md)。
+**Q: Can English-speaking and Chinese-speaking friends play in the same room? / 中英文玩家可以同房联机吗？**  
+Yes! Since `v4.4.0`, every seat can switch its UI language independently at any time, while sharing the word/question deck chosen by the host when creating the room.  
+可以。`v4.4.0` 支持每人随时切换各自界面语言，题库按建房语言统一锁定，昵称、聊天和画作保留原文。
 
-`npm test` 包括网球站桩、足球断线和裁判回放。棋牌托管和合作扫雷的测试在 Python 测试集中。明确接受提示或由电脑代打的有效决策超过一半时，个人战绩会显示「辅助局」。队友按实际参与情况结算。
+**Q: Why won't the invite QR code load on my phone? / 手机扫码打不开怎么办？**  
+If you opened the lobby on `127.0.0.1` or `localhost`, the generated link points each guest back to their own phone. Open the lobby using your machine's LAN IP or domain first (with `BIND_ADDRESS=0.0.0.0` in Docker `.env` or `python server.py`).  
+在电脑上用 `127.0.0.1` 打开大厅会导致邀请链接指向手机本机；请先用局域网 IP 或域名打开大厅再分享邀请。
 
-## 赛车复测
+**Q: How are the 69 sound effects delivered? / 音效文件在哪里？**  
+All **69 sound effects** are synthesized in real time via the browser's Web Audio API ([docs/SOUND.md](docs/SOUND.md))—zero audio downloads needed. Tap/click once in the game if your browser requires a gesture to unlock audio.  
+全部 69 种音效由浏览器 Web Audio API 程序实时合成，无需外部音频文件；部分设备需首次点按页面后解锁声音。
 
-启用前面的开发依赖后，运行 `npm run test:racing`。测试会比较按住油门、主动转向和松开输入三种情况，并检查摄像机方向。所有模拟都在本机运行。测试里的驾驶脚本只用于复现输入，浏览器和裁判都不会加载它们。
+---
 
-另开终端运行 `python run.py 15929`，再用 `node qa/chase_view.cjs` 复测桌面飞车的六条正逆赛道，用 `node qa/kart_controls.cjs` 检查卡丁车视角和转向。两款游戏的 README 还列出了完整对局、重连和触屏测试。
+<a id="credits"></a>
+## Credits & Licensing · 项目来源与许可
 
-## 项目来源
-
-[第三方项目清单](THIRD_PARTY.md) 汇总原作者、组件许可和对应源码的位置。各组件保留自身的版权声明和许可。项目没有为整套代码和美术指定统一的开源许可证。
+- [THIRD_PARTY.md](THIRD_PARTY.md): Complete list of upstream projects, original authors, licenses (MIT, Apache-2.0, GPL-2.0, GPL-3.0, AGPL-3.0), and local adapter entry points.
+- [static/sources.html](static/sources.html): Also linked from the in-app lobby footer, including the downloadable [arena component source archive](static/packs/arena/sources.zip).
+- [docs/SOUND.md](docs/SOUND.md): Documentation for all 69 synthesized Web Audio sound effects.
+- Individual third-party components retain their original copyright notices and licenses (bundled in `static/packs` and `vendors`). **This repository does not apply a single unified license covering all code and artwork.** / 各组件保留自身的版权声明和许可，项目没有为整套代码和美术指定统一的开源许可证。
