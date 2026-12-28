@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="ridge" x1="0" x2="1" y1=".57" y2=".24">
+      <stop stop-color="#38bdfd"/>
+      <stop offset=".12" stop-color="#a3f7ff"/>
+      <stop offset=".29" stop-color="#f3ffff"/>
+      <stop offset=".51" stop-color="#83ebff"/>
+      <stop offset=".85" stop-color="#32affd"/>
+      <stop offset="1" stop-color="#5af7ff"/>
+    </linearGradient>
+    <linearGradient id="channel">
+      <stop stop-color="#1476d9"/>
+      <stop offset=".27" stop-color="#2654a4"/>
+      <stop offset=".68" stop-color="#12306d"/>
+      <stop offset="1" stop-color="#2e79ca"/>
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#264993"/>
+      <stop offset=".22" stop-color="#87c8ff"/>
+      <stop offset=".31" stop-color="#517cb4"/>
+      <stop offset=".53" stop-color="#293a73"/>
+      <stop offset=".85" stop-color="#172453"/>
+      <stop offset="1" stop-color="#45588f"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(45 32 32) translate(0 -1.25)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 38H50V49Q50 51 47 52L46 58Q32 66 18 58L17 52Q14 51 14 49Z" fill="url(#steel)" stroke="#111930" stroke-width="4"/>
+    <path d="M17 48Q31 55 47 48L46 53Q32 60 18 53Z" fill="#10204d"/>
+    <path d="M16 48Q32 55 48 48" stroke="url(#ridge)" stroke-width="3.4" fill="none"/>
+    <path d="M21 55L21 58M26 56V60M32 57V60M38 56V60M43 55V58" stroke="#16295a" stroke-width="2.4"/>
+    <path d="M32-6L52 35L53 40Q41 52 11 45L12 38Z" fill="url(#channel)" stroke="#11182f" stroke-width="3.5"/>
+    <g fill="url(#ridge)" stroke="#122754" stroke-width="2.2">
+      <path d="M32-6L38 9Q31 13 22 13Z"/>
+      <path d="M38 7L44 17Q28 25 16 24L21 14Q31 13 38 7Z"/>
+      <path d="M44 17L49 27Q29 36 10 36L15 26Q32 24 44 17Z"/>
+      <path d="M50 27L54 38Q40 49 10 46L10 39Q35 36 50 27Z"/>
+    </g>
+    <g fill="url(#channel)">
+      <path d="M23 13L35 7L38 8Q30 13 23 13Z"/>
+      <path d="M17 24Q33 19 42 13L44 17Q28 25 17 24Z"/>
+      <path d="M11 36Q36 30 47 23L49 27Q27 37 11 36Z"/>
+      <path d="M12 46Q39 43 52 34L54 38Q39 48 12 46Z"/>
+    </g>
+    <path d="M32-1L27 9M23 17L31 15M17 29L26 27M14 41L23 40" stroke="white" stroke-width="2.5"/>
+    <path d="M34 6L32 0M40 11L41 14M46 22L47 25M51 32L52 35" stroke="#b8fbff" stroke-width="1.65"/>
+  </g>
+</svg>

@@ -1,0 +1,98 @@
+/* Visual aids for local position, aim and timing drills. */
+.ls-grove{
+ position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:0;
+ width:min(100%,calc(var(--ls-height) * 1.61));aspect-ratio:7/4;
+ border:2px solid #183747;border-radius:13px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 40%,#448775,#226563);
+}
+.lesson .ls-grove button.ls-yard{
+ display:grid;grid-template-columns:100%;grid-template-rows:100%;place-items:center;
+ border:1px solid #d4ffee10;margin:0;padding:0;min-height:0;
+ position:relative;background:#acf4cd0b;border-radius:0;box-shadow:none;opacity:1;
+}
+.lesson button.ls-yard:nth-child(2n){background:#16333312}
+.ls-yard svg{width:89%;position:absolute;pointer-events:none}
+.ls-yard>.ls-diver{z-index:4;filter:drop-shadow(0 2px 2px #061d44a8)}
+.ls-yard .ls-water{z-index:5;width:84%}
+.ls-yard:has(.ls-diver) .ls-water{width:58%;right:0;bottom:0}
+.ls-yard.wall i,.ls-yard.box b{display:block;width:96%;height:96%;border-radius:18%;position:relative}
+.ls-yard.wall i{background:linear-gradient(140deg,#9cb9cb,#6b91ae);box-shadow:inset 0 -5px #365a79,inset 0 2px #cee6e8,inset 0 -7px #527c9e}
+.ls-yard.wall i:after{content:"";position:absolute;inset:20% 18% 26%;border:2px solid #41678a5e;border-radius:21%;box-shadow:0 2px #c8e7f444}
+.ls-yard.box b{border:3px solid #ffc179;border-radius:10%;box-shadow:inset 0 0 0 2px #96552a,0 3px #613f2b;background:
+ linear-gradient(46deg,transparent 44%,#faba71 44% 56%,transparent 56%),
+ linear-gradient(-46deg,transparent 44%,#faba71 44% 56%,transparent 56%),#ba713f}
+.lesson button.ls-yard.ls-spray{
+ background:radial-gradient(circle at 25% 30%,#e8ffff 4%,transparent 8%),radial-gradient(circle at 71% 74%,#c8fbff 3%,transparent 6%),
+ linear-gradient(142deg,#96ffea,#299fff);border-radius:22%;box-shadow:inset 0 0 5px #b7f6ff;
+}
+.ls-scene>.ls-fall{width:min(100%,calc(var(--ls-height)*1.08));background:#07162c;padding:6px;border-radius:11px;box-shadow:0 1px 5px #0003}
+.ls-map{width:min(100%,calc(var(--ls-height)*1.66));position:relative;isolation:isolate;aspect-ratio:32/17;border-radius:13px;overflow:hidden}
+.ls-map>svg{display:block;width:100%}
+.ls-map.ls-reef{background:radial-gradient(ellipse at 45% 90%,#146373,#0b2444 85%)}
+.lesson .ls-map button.ls-pin{
+ position:absolute;display:grid;grid-template-columns:100%;place-items:center;
+ translate:-50% -50%;padding:0;min-height:0;width:clamp(38px,15.5cqw,58px);
+ aspect-ratio:1;border-radius:50%;background:transparent;box-shadow:none;border:none
+}
+.ls-pin>svg{display:block;width:100%;filter:drop-shadow(0 0 4px #f4e5c345)}
+.ls-outskirts{background:linear-gradient(135deg,#244664,#142b40)}
+.lesson .ls-map button.ls-outpost{
+ background:#534633;border:2px solid #ffda75;color:#ffe495;
+ box-shadow:0 0 0 3px #ffdc6f24;font-size:18px;
+ width:clamp(38px,12.5cqw,49px)
+}
+.lesson .ls-map button.ls-outpost.enemy{background:#6b3039;color:#ffd9cc;border-color:#ff8b7f}
+.lesson .ls-map button.ls-outpost.ls-held{background:#10535a;color:#acffed;border-color:#89ffe6}
+
+
+/* Fine aim with a finger, a range thumb or arrow keys. */
+.ls-sight{
+ display:grid;place-items:center;position:relative;touch-action:none;cursor:ew-resize;
+ width:100%;border-radius:12px;overflow:hidden
+}
+.ls-sight>svg{--ls-shot:clamp(106px,calc(var(--ls-height) - 42px),225px);width:min(100%,calc(var(--ls-shot)*1.798));height:auto;display:block;border-radius:12px}
+.ls-sight>svg.ls-icetrack{width:min(100%,calc(var(--ls-shot)*1.295));background:linear-gradient(135deg,#233857,#17294c)}
+.ls-sight>svg.ls-range-land{background:#526884 url('/static/art/salvo/valley.webp') center 48%/cover}
+.ls-sight>svg.ls-bunker{background:linear-gradient(145deg,#246054,#123b42)}
+.ls-meter{display:flex;justify-content:space-between;align-items:center;gap:9px;width:100%;padding-inline:4px;font-size:14px}
+.ls-meter b{color:var(--amber)}
+.ls-meter b.ls-lined{color:var(--fresh)}
+.lesson .ls-actions:has([data-step=fire]) .ls-pick{flex:none;min-width:40px;padding-inline:8px;font-size:18px}
+.lesson .ls-actions:has([data-step=fire]) .ls-go{font-size:15px;min-width:62px}
+@media (orientation:landscape) and (max-height:550px){
+ .ls-sight>svg{--ls-shot:min(224px,calc(100svh - 171px))}
+ .ls-meter{font-size:13px}
+}
+
+
+.ls-scene>svg.ls-arena{width:min(100%,calc((var(--ls-height) - 31px)*1.78));border-radius:12px;background:#183147}
+.ls-bench{
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 70px;gap:13px;
+ width:100%;height:33px;padding-inline:7px;text-align:center
+}
+.ls-bench b{font-size:14px;color:var(--amber)}
+.ls-bench b.ls-timed{color:var(--fresh)}
+.ls-track{
+ display:block;position:relative;height:10px;width:100%;
+ border-radius:9px;box-shadow:0 0 0 3px #09152c;
+ background:linear-gradient(90deg,#5574a0 var(--low),#1fbe92 var(--low) var(--high),#de836a var(--high))
+}
+.ls-track i{
+ display:block;position:absolute;width:6px;height:24px;background:#f9fff9;top:50%;left:0;
+ border-radius:3px;translate:-50% -50%;box-shadow:0 0 0 1.5px #13223d,0 2px 5px #081b2966
+}
+.ls-bench input.ls-pause{
+ width:100%;min-width:0;height:33px;background:transparent;margin:0;padding:0;accent-color:var(--fresh);
+ touch-action:pan-y
+}
+.lesson .ls-actions .ls-hold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lesson .ls-actions:has(.ls-hold) button[data-step=steps]{max-width:74px;min-width:48px}
+.lesson[data-lesson=websoccer] .ls-actions button{padding-inline:4px;min-width:39px}
+.lesson[data-lesson=websoccer] .ls-actions .ls-hold{
+  flex:1.2;min-width:45px
+}
+@media(orientation:landscape) and (max-height:550px){
+ .ls-scene:has(.ls-bench)>svg.ls-arena{width:min(100%,calc((100svh - 185px)*1.88))}
+ .ls-scene:has(.ls-bench){gap:5px}
+ .ls-bench{height:31px}
+}

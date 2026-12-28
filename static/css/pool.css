@@ -1,0 +1,236 @@
+/* Night tables */
+.pq-choose{display:grid;gap:11px}
+.pq-select{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;text-align:left}
+.pq-select b{font-size:13px;color:#bacdea}
+.pq-select>div,.pq-scenes,.pq-confirm,.pq-end-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.pq-select button.sm,.pq-scenes button.sec{flex:auto;font-size:13px;padding:8px 11px;white-space:nowrap;min-height:36px}
+.pq-select button[aria-pressed=true],.pq-scenes button[aria-pressed=true],.pq-steps button[aria-pressed=true]{background:#164442;color:#93fae6;border-color:#53ac9e}
+.pq-select button[aria-pressed=true]:disabled{opacity:.91}
+#game-stage[data-game=billiards]:not([data-phase=lobby]){container-type:inline-size;min-height:0;padding:clamp(7px,1.1vw,16px)}
+.pq-match{display:grid;gap:9px;color:#edf6ff;user-select:none;-webkit-user-select:none;margin:auto;max-width:1040px;font-variant-numeric:tabular-nums;align-items:center}
+.pq-players{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:15px;text-align:center;font-weight:690;font-size:13px;color:#bbcde6}
+.pq-player{display:flex;gap:7px;align-items:center;padding:5px 9px;border-radius:10px;background:#182843;min-height:36px;color:#dbe6f6;min-width:0;border:1px solid #8dbff50f}
+.pq-player.on{background:#143a40;border-color:#55eed580;color:#fff}
+.pq-player.single{justify-content:center}
+.pq-player i{width:8px;height:8px;background:#8198b5;border-radius:50%;flex:none}
+.pq-player.on i{background:#65f3d2;box-shadow:0 0 14px #61f0bd99}
+.pq-player bdi,.pq-stat bdi,.pq-book bdi,.pq-last{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-player strong{font:830 18px/1.15 system-ui;color:#ffde93;margin-left:auto}
+.pq-player span{color:#e6f2ff;font-size:12px;white-space:nowrap}
+.pq-player:last-child{flex-direction:row-reverse}
+.pq-player:last-child strong{margin:0 auto 0 0}
+#game-stage .cue-wrap canvas.game-cv,.pq-final canvas,.pq-film{
+  display:block;width:100%;height:auto;border:0;outline:0;margin:auto;max-height:none;aspect-ratio:16/9;border-radius:15px;box-shadow:none;background:none
+}
+#game-stage .cue-wrap canvas.game-cv{cursor:crosshair;touch-action:none}
+#game-stage .cue-wrap canvas.game-cv.upright{aspect-ratio:9/16;width:min(100%,max(148px,calc((100svh - 380px)*.5625)))}
+.pq-ctrl{display:grid;gap:9px;align-items:center;max-width:580px;width:100%;min-width:0;margin:auto}
+.pq-task{display:flex;align-items:center;gap:15px;font-size:14px;line-height:1.25;min-height:21px;color:#d5eaff}
+.pq-task b{color:#91f6ce;font-weight:780}
+.pq-phase{font-size:13px;margin-left:auto;color:#abc5e2}
+.pq-match .urgent{color:#ff9990}
+.pq-micro,.cue-tools,.pq-train:not([hidden]){display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.pq-micro{grid-template-columns:48px minmax(0,1fr) 48px}
+.pq-match button{min-height:42px;font-size:14px;padding:6px 9px;white-space:nowrap;touch-action:manipulation}
+.pq-micro button{font-size:20px;line-height:1;touch-action:none}
+.pq-ruler{position:relative;cursor:ew-resize;text-align:center;border-radius:9px;min-height:39px;background:#09182e;border:1px solid #aacbff24;touch-action:none;overflow:hidden}
+.pq-ruler:before,.pq-ruler:after{content:"";position:absolute;bottom:0;left:-18px;right:-18px;height:6px;background:repeating-linear-gradient(90deg,#97aacc99 0 1px,transparent 1px 6px);transform:translateX(var(--roll))}
+.pq-ruler:after{height:10px;background:repeating-linear-gradient(90deg,#9fbfefaa 0 1px,transparent 1px 18px)}
+.pq-ruler i{position:absolute;bottom:-1px;left:calc(50% - 5px);border-bottom:9px solid #ffdf8d;border-left:5px solid transparent;border-right:5px solid transparent;z-index:1}
+.pq-contact{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:24px;font-size:13px;font-weight:730;white-space:nowrap}
+.pq-contact:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--ball)}
+.cue-set{display:grid;gap:14px;grid-template-columns:62px minmax(0,1fr) minmax(86px,25%);align-items:center;border-radius:17px;background:#08162bba;padding:8px 11px}
+.cue-set canvas{cursor:crosshair;touch-action:none;width:100%;height:auto}
+.cue-set label{font-size:13px;text-align:center;display:block;color:#c9dcf2}
+.cue-set label b{color:#ffdd96}
+.cue-set input[type=range]{accent-color:#8cf2d4;display:block;height:27px;grid-column:1/-1;padding:0;width:100%;min-width:0;margin:0;touch-action:pan-y;cursor:ew-resize}
+.pq-match button[data-hit]{font-size:16px;min-height:52px}
+.pq-train span:not([hidden]){grid-column:span 2;text-align:center;align-self:center;color:#e8d294;font-size:13px}
+.pq-last,.pq-keys{text-align:center;font-size:13px;color:#bbd2e9;margin:0;line-height:1.35;min-height:18px}
+.pq-keys{margin-top:5px;font-size:12px;color:#98aeca}
+.pq-rules-panel p{font-size:14px;line-height:1.65;color:#bed3e8}
+.pq-rules-panel h4{margin:17px 0 6px}
+.pq-scenes i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.pq-confirm{justify-content:space-between;margin-top:21px}
+.pq-confirm button[data-resign]{color:#ffa8aa}
+.pq-confirm button[data-again]{background:#933e50;color:#fff}
+.modal.pq-review{width:min(760px,97vw);max-width:calc(100vw - 24px)}
+.pq-review .ax-replay{display:grid;grid-template-columns:auto minmax(0,1fr) 56px auto;margin:5px 0 9px}
+.pq-review .ax-replay button{min-width:0;padding-inline:8px}
+.pq-steps{display:flex;gap:6px;flex-wrap:wrap}
+.pq-steps button.sec{font-size:13px;padding:6px 11px;min-height:34px}
+.pq-review-meta{display:flex;gap:13px;align-items:center;color:#d9eafd;font-size:14px}
+.pq-review-meta canvas{width:42px}
+.pq-review-meta p{color:#afc8e0;font-size:13px;margin:3px 0 0}
+.pq-alert{font-size:12px;color:#ffb681;margin-top:5px}
+.pq-end{max-width:880px;margin:auto}
+.pq-end-lines{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:15px;align-items:center}
+.pq-end h3{margin:8px 0;color:#8aede3}
+.pq-end p{font-size:13px;color:#c9d6f0;margin:6px 0 12px}
+.pq-stat{padding:11px 14px;margin-bottom:7px;font-size:14px;text-align:left;background:#182945;border-radius:12px}
+.pq-stat div,.pq-book summary{display:flex;justify-content:space-between;font-weight:740}
+.pq-stat b{color:#ffe496;white-space:nowrap}
+.pq-stat span{font-size:12px;color:#abc5e2}
+.pq-stat.self{background:#133747}
+.pq-book{font-size:13px;color:#bed1e5;padding:10px 6px}
+.pq-book summary{display:list-item;cursor:pointer;text-align:left}
+.pq-book div{display:grid;grid-template-columns:36px 1fr 2fr;text-align:left;padding:8px 0;border-bottom:1px solid #94b1d82b}
+.pq-end-buttons button{flex:1;font-size:14px;padding:8px 11px;min-height:43px}
+@container (min-width:760px){
+ .pq-match{grid-template-columns:minmax(0,1fr) minmax(238px,29%);gap:13px 16px}
+ .pq-players,.pq-keys{grid-column:1/-1}
+ .pq-ctrl{align-self:center;gap:12px}
+ .pq-match button{font-size:13px;padding:6px}
+ .pq-micro button{font-size:19px}
+ .pq-task{gap:6px}
+ .cue-set{grid-template-columns:53px minmax(0,1fr);gap:8px}
+ .cue-set button[data-hit]{grid-column:1/-1;min-height:44px;width:100%}
+ .pq-micro{grid-template-columns:40px minmax(0,1fr) 40px}
+ .pq-task,.pq-phase{font-size:12px}
+}
+@container (max-width:610px){
+ .pq-players{gap:8px;font-size:12px}
+ .pq-player{padding:5px 7px;gap:5px;min-height:33px}
+ .pq-player strong{font-size:16px}
+ .pq-player span{font-size:11px}
+ .pq-match,.pq-ctrl{gap:7px}
+ .pq-keys{display:none}
+ .pq-task{font-size:13px;gap:10px}
+ .pq-micro{grid-template-columns:45px minmax(0,1fr) 45px}
+ .cue-set{padding:6px 8px;gap:8px;grid-template-columns:56px minmax(0,1fr) 76px}
+ .pq-match button{font-size:13px}
+ .pq-micro button{font-size:18px}
+ .pq-end-lines{grid-template-columns:1fr;gap:7px}
+}
+@media (pointer:coarse){.pq-keys{display:none}}
+@media (min-height:650px) and (max-width:610px){
+  #game-stage .pq-match:has(.pq-train[hidden]) .cue-wrap canvas.game-cv.upright{width:min(100%,calc((100svh - 356px)*.5625))}
+  #game-stage .pq-match:has(.pq-train:not([hidden])) .cue-wrap canvas.game-cv.upright{width:min(100%,calc((100svh - 405px)*.5625))}
+}
+@media (max-width:610px) and (max-height:749px){
+  .pq-ctrl,.pq-match{gap:5px}
+  .pq-task{min-height:17px}
+  .pq-match button{min-height:37px}
+  .cue-set{grid-template-columns:47px minmax(0,1fr) 72px;padding-block:4px}
+  .cue-set button[data-hit]{min-height:43px}
+  .pq-player{min-height:28px}
+  .pq-last{font-size:12px}
+  .pq-ruler{min-height:36px}
+  .pq-contact{line-height:22px}
+  .pq-micro{grid-template-columns:39px minmax(0,1fr) 39px}
+  .pq-select{gap:4px;grid-template-columns:30px minmax(0,1fr)}
+  .pq-select button.sm{font-size:12px;padding:7px 8px}
+  #game-stage .pq-match:has(.pq-train[hidden]) .cue-wrap canvas.game-cv.upright{width:min(100%,max(146px,calc((100svh - 316px)*.5625)))}
+  #game-stage .pq-match:has(.pq-train:not([hidden])) .cue-wrap canvas.game-cv.upright{width:min(100%,max(140px,calc((100svh - 358px)*.5625)))}
+}
+@media(max-height:540px) and (min-width:526px){
+  .pq-match{grid-template-columns:minmax(0,1fr) minmax(203px,32%);gap:5px 9px}
+  .pq-players{grid-column:1;grid-row:1;font-size:12px;gap:6px}
+  .pq-player{min-height:30px;font-size:12px;padding:4px 8px}
+  .pq-player strong{font-size:14px}
+  .cue-wrap{grid-column:1;grid-row:2;align-self:start}
+  #game-stage .cue-wrap canvas.game-cv{width:min(100%,calc((100svh - 113px)*1.777))}
+  .pq-ctrl{grid-column:2;grid-row:1/3;gap:6px}
+  .pq-task{gap:5px;font-size:12px;min-height:16px}
+  .pq-phase{font-size:11px}
+  .pq-match button{padding:5px;min-height:36px;font-size:12px}
+  .pq-micro,.pq-train,.cue-tools{gap:4px}
+  .pq-micro{grid-template-columns:36px minmax(0,1fr) 36px}
+  .pq-micro button{font-size:17px}
+  .cue-set{grid-template-columns:44px minmax(0,1fr) 58px;gap:6px;padding:5px;border-radius:12px}
+  .cue-set button[data-hit]{min-height:39px;grid-column:auto;font-size:13px}
+  .cue-set label{font-size:11px}
+  .cue-set input[type=range]{height:25px}
+  .pq-last{font-size:12px}
+  .pq-keys{display:none}
+  .modal.pq-review{display:grid;grid-template-columns:1fr minmax(194px,34%);gap:5px;align-items:center}
+  .pq-review h3{margin:0}
+  .pq-steps{grid-column:2;grid-row:2}
+  .pq-review .pq-film{grid-column:1;grid-row:1/5;width:min(100%,115svh)}
+  .pq-review .ax-replay{grid-column:2;grid-template-columns:auto minmax(0,1fr);gap:4px;padding:5px}
+  .pq-review .ax-replay button{min-height:32px}
+  .pq-review .pq-review-meta{grid-column:2;gap:6px;font-size:12px}
+  .pq-review-meta p{font-size:11px}
+}
+@media (max-width:415px){
+ .pq-scenes button.sec{font-size:12px;padding-inline:6px}
+ .pq-review .ax-replay{gap:4px;grid-template-columns:auto minmax(0,1fr) auto auto;padding:5px}
+ .pq-review .ax-replay button{padding:4px 6px;font-size:12px}
+}
+
+@media (min-height:680px){
+ @container (min-width:660px){
+  .pq-match{grid-template-columns:minmax(0,1fr);gap:8px}
+  #game-stage .pq-match .cue-wrap canvas.game-cv{width:min(100%,calc((100svh - 280px)*1.77778))}
+  .pq-match .pq-players{width:min(100%,calc((100svh - 280px)*1.77778));margin:auto}
+  .pq-match .pq-ctrl{max-width:900px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.55fr) minmax(0,1fr);gap:6px 12px}
+  .pq-ctrl .pq-task{grid-column:1;grid-row:1}
+  .pq-ctrl .pq-micro{grid-column:1;grid-row:2}
+  .pq-ctrl .cue-set{grid-area:1/2/3/3;grid-template-columns:56px minmax(0,1fr) 75px;padding:8px 10px}
+  .pq-ctrl .cue-set button[data-hit]{grid-column:auto;font-size:15px;min-height:49px}
+  .pq-ctrl .pq-last{grid-column:3;grid-row:1;text-align:center}
+  .pq-ctrl .cue-tools{grid-column:3;grid-row:2;grid-template-columns:1.25fr .88fr 1.25fr}
+  .pq-ctrl .cue-tools button{font-size:12px;padding-inline:4px}
+  .pq-ctrl .pq-train{grid-column:1/-1;justify-self:center;width:min(100%,430px)}
+  #game-stage .pq-match:has(.pq-train:not([hidden])) .cue-wrap canvas.game-cv{width:min(100%,calc((100svh - 330px)*1.77778))}
+  .pq-keys{margin-top:0}
+ }
+}
+@media (min-height:680px){
+ @container (min-width:660px) and (max-width:759px){
+ .pq-ctrl .pq-micro{grid-template-columns:36px minmax(0,1fr) 36px}
+ .pq-ctrl .cue-set{grid-template-columns:46px minmax(0,1fr) 64px;padding:7px;gap:7px}
+ .pq-ctrl .cue-tools button{padding:6px 4px;font-size:11px}
+ .pq-ctrl .cue-tools{gap:4px}
+ .pq-ctrl .pq-task{font-size:12px;gap:5px}
+ .pq-ctrl .pq-phase{font-size:11px}
+ }
+}
+@media(max-height:679px) and (min-height:541px){
+ @container (min-width:525px){
+  .pq-match{grid-template-columns:minmax(0,1fr) minmax(200px,33%);gap:6px 12px}
+  .pq-players{grid-column:1/-1}
+  .pq-ctrl{gap:6px}
+  .pq-ctrl button{font-size:12px;min-height:36px;padding:6px}
+  .pq-micro{grid-template-columns:37px minmax(0,1fr) 37px}
+  .pq-task{font-size:12px;gap:6px}
+  .pq-phase{font-size:11px}
+  .cue-set{grid-template-columns:44px minmax(0,1fr) 58px;gap:6px;padding:5px}
+  .cue-set button[data-hit]{grid-column:auto;min-height:41px;width:100%;font-size:13px}
+  .pq-keys{display:none}
+ }
+}
+@media (min-width:611px) and (min-height:666px){
+ @container (max-width:659px){
+ #game-stage .cue-wrap canvas.game-cv:not(.upright){width:min(100%,max(328px,calc((100svh - 417px)*1.777)))}
+ }
+}
+.pq-ctrl{position:relative}
+.pq-last.pq-coaching{color:#aaf5e0;font-weight:720}
+.pq-spin-note:not([hidden]){
+  position:absolute;display:grid;justify-items:center;gap:3px;
+  background:#09182ef5;box-shadow:0 3px 14px #03091273;
+  border:1px solid #9fd5ef78;border-radius:14px;
+  padding:5px 10px 7px;z-index:2;pointer-events:none;
+  font-size:12px;color:#fff2c9;
+}
+#game-stage .pq-spin-note canvas{
+  display:block;width:68px;height:68px;max-height:none;box-shadow:none;
+  margin:0;border-radius:50%;border:0;
+}
+@media(max-height:420px){
+  #game-stage .pq-spin-note canvas{width:52px;height:52px}
+}
+
+/* Keep the pocket recommendation and placement feedback above the fold on
+   short upright screens without shrinking the cue ball or the controls. */
+@media(orientation:portrait) and (max-height:612px) and (max-width:610px){
+  .pq-ctrl:has(.pq-train:not([hidden])){
+    grid-template-columns:max-content minmax(0,1fr);
+    gap:3px 5px;
+  }
+  .pq-ctrl:has(.pq-train:not([hidden])) :is(.pq-micro,.cue-set,.pq-train,.cue-tools){grid-column:1/-1}
+  .pq-ctrl:has(.pq-train:not([hidden])) .pq-task{grid-area:1/1;gap:5px;font-size:12px}
+  .pq-ctrl:has(.pq-train:not([hidden])) .pq-last{grid-area:1/2;text-align:right;font-size:11px}
+  .pq-ctrl:has([data-pq-tip]) .pq-phase{display:none}
+}

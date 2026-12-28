@@ -1,0 +1,60 @@
+/* Local match prints */
+.modal.print-panel{max-width:415px;width:100%;padding:18px}
+.print-panel h3{margin:0 0 13px}
+.print-art{display:block;width:auto;max-height:56dvh;max-width:100%;margin:0 auto;border-radius:14px;box-shadow:0 3px 14px #0a1226ab;-webkit-touch-callout:default;user-select:auto}
+.print-panel .motion-choice{min-height:42px;margin-top:6px;font-size:14px}
+.print-panel .motion-choice input{accent-color:var(--mint)}
+.print-panel .sheet-note{margin-bottom:12px;font-size:13px}
+.save-print{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;font-size:15px;font-weight:760;color:#082e3a;text-decoration:none;background:linear-gradient(135deg,#9af1da,#65ddc4);border-radius:11px}
+@media(orientation:landscape) and (max-height:540px){
+ .modal.print-panel{display:grid;grid-template-columns:minmax(0,42%) 1fr;column-gap:14px;max-width:600px;align-items:center}
+ .print-panel h3{grid-column:2;align-self:end;margin:0}
+ .print-panel .print-art{grid-row:1/3;grid-column:1;max-height:calc(100dvh - 74px)}
+ .print-panel .print-foot{grid-column:2;align-self:start}
+}
+
+/* Shared public trick log and transient touch preview. */
+.card-burst{position:absolute;top:50%;left:50%;width:0;height:0;pointer-events:none;z-index:5}
+.card-burst i{position:absolute;inset:-2px;display:block;width:4px;height:8px;border-radius:3px;box-shadow:0 0 5px #fff8}
+.card-burst .spark-star{inset:-6px;width:13px;height:13px;clip-path:polygon(50% 0,60% 36%,100% 50%,60% 64%,50% 100%,40% 64%,0 50%,40% 36%)}
+.ld-throw,.ld-result>strong{position:relative}
+.table-journal ol{list-style:none;display:grid;gap:7px;padding:0;margin:10px 0 0}
+.table-journal li{background:#101e33;border-radius:12px;border:1px solid #8cadd52e;padding:10px}
+.table-journal header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.table-journal header b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.table-journal header span{flex:none;color:#ffda99}
+.table-journal li>div{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.table-journal i,.card-cursor .paper-art,.ld-bottom i,.ld-card{
+ display:block;aspect-ratio:5/7;background:linear-gradient(145deg,#fff,#fff9ed);box-shadow:0 2px #b1b7bf,0 4px 8px #03111740;
+ border-radius:5px}
+.table-journal i{width:clamp(33px,10vw,49px)}
+.table-live [data-journal-back]{
+  display:block;position:sticky;top:0;z-index:3;min-height:41px;width:100%;
+  border-radius:12px;font-size:14px;box-shadow:0 0 0 5px #1c2d4b;overflow-anchor:none;
+}
+.table-live [data-journal-back].sec{background:#293d5b;color:#bdece6}
+.table-live [data-journal-body]{overflow-anchor:none}
+.table-journal i svg,.ld-card svg,.ld-bottom svg{width:100%;height:100%;display:block;pointer-events:none}
+.card-cursor{position:fixed;z-index:900;padding:7px 8px;display:grid;place-items:center;gap:4px;min-width:84px;border-radius:13px;box-shadow:0 4px 22px #03112287;border:1px solid #a6f2e3b8;background:#09192ff5;color:#f6faff;pointer-events:none;font-size:14px}
+.card-cursor .paper-art{display:block;width:clamp(55px,min(21vw,16dvh),101px);margin-bottom:3px}
+.card-cursor small{font-size:12px;color:#c4dfef}
+.card-cursor:after{content:'';position:absolute;bottom:-6px;width:10px;height:10px;background:#09192f;transform:rotate(45deg);border:solid #a6f2e3b8;border-width:0 1px 1px 0}
+
+.av-choice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:8px 0}
+.av-choice b{font-size:13px;color:#bfd3eb}
+.av-status{font-size:13px;min-height:23px;color:#becfea;text-align:center;line-height:1.65;padding:4px 0}
+
+/* Options shared by the ice and drone lobbies. */
+.ic-options{display:grid;gap:10px}
+.ic-option{display:grid;grid-template-columns:46px minmax(0,1fr);text-align:left;align-items:center;gap:8px}
+.ic-option>b{font-size:13px;color:#b9cbe5}
+.ic-option>div{display:flex;gap:5px;flex-wrap:wrap}
+.ic-option button.sm{min-width:46px;padding:7px 10px;min-height:36px;flex:1 0 auto;white-space:nowrap}
+.ic-option button[aria-pressed=true]{background:#a4eafa;color:#081d38;border-color:#c4f8ff}
+.ic-option button:disabled{opacity:.84}
+@media(max-width:395px){
+  .ic-option{grid-template-columns:32px minmax(0,1fr);gap:4px}
+  .ic-option>div{gap:4px}
+  .ic-option button.sm{font-size:12px;min-width:38px;padding:6px}
+}
+.badge,.lobby-hero button{overflow-wrap:anywhere;max-width:100%}

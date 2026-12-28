@@ -1,0 +1,230 @@
+/* Kart workshop. The curves are sampled from the racing line itself. */
+.kr-garage { display:grid; gap:12px; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); text-align:left }
+.kr-garage .sec { border:1px solid #c9e7ff30 }
+.kr-location { display:flex; gap:6px; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap }
+.kr-location b { color:var(--kc); font-size:18px; line-height:1.15 }
+.kr-location small { color:#c4d8ed; font-size:12px }
+.kr-routes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+.kr-routes button { min-height:46px; font-weight:600; padding:5px 1px; letter-spacing:0; color:#e4eaff; font-size:13px; border-radius:10px; background:linear-gradient(125deg,#14213c,#202e4a); line-height:1.3 }
+.kr-routes svg { width:100%; height:36px; color:var(--kc); display:block; margin-bottom:4px }
+.kr-routes button:disabled { opacity:1 }
+.kr-routes [aria-pressed=true] { border-color:var(--kc); background:linear-gradient(160deg,#42506d,#22334e); color:var(--kc); box-shadow:inset 0 -2px var(--kc) }
+.kr-map { grid-column:1; grid-row:1/3; align-self:center }
+.kr-mode { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:9px }
+.kr-mode button,.kr-tune button { min-height:39px; padding:5px 10px; font-size:14px; font-weight:620 }
+.kr-mode .pp-picks { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0 }
+.kr-mode b { font-size:13px; color:var(--mint) }
+.kr-pace .pp-picks { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.kr-pace .pp-picks button:disabled { opacity:1 }
+.kr-model { display:grid; align-items:center; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:15px; background:linear-gradient(130deg,#1d304d,#101a31); padding:9px 12px; border-radius:13px; border:1px solid #98b9f431 }
+.kr-stand { min-height:95px; position:relative; isolation:isolate; text-align:center; background:radial-gradient(ellipse at 50% 51%,#9eb7cf46,transparent 70%) }
+.kr-stand::after { content:""; position:absolute; width:91%; height:29%; border:1px solid var(--paint); border-radius:50%; background:linear-gradient(170deg,#334470,#2e3d61); bottom:21%; left:5%; z-index:-1; box-shadow:inset 0 -6px #182844,0 4px #0c1932 }
+.kr-sample { height:clamp(80px,16cqi,113px) }
+.kr-sample canvas,.kr-sample svg { display:block; height:100%; width:100%; touch-action:pan-y; cursor:grab }
+.kr-sample canvas:active { cursor:grabbing }
+.kr-stand small { color:#f8fbff; font-size:13px; font-weight:650 }
+.kr-attributes { display:grid; gap:4px }
+.kr-attributes span { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:650; color:#d6e7ff }
+.kr-attributes i { flex:1; height:7px; background:#0c172b; border-radius:6px }
+.kr-attributes b { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#2faea6,#72f6d9) }
+.kr-attributes span:nth-child(even) b { background:linear-gradient(90deg,#b882d6,#f8c9ec) }
+.kr-tune .pp-picks { margin:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px }
+.kr-tune button { font-size:13px; padding:4px 2px; background:#1c2b48; color:#f3f8ff; border-radius:9px }
+.kr-tune button.teal { color:#07332f; background:#87ebd7 }
+.kr-tune .pp-colors { display:grid; gap:5px; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:7px }
+.kr-tune .pp-colors button { display:flex; align-items:center; gap:5px; justify-content:center; border:1px solid #b0dffe26 }
+.kr-tune .pp-colors i { width:11px; height:11px; background:var(--paint); border-radius:50%; box-shadow:inset 0 2px #fff6,inset 0 -2px #0003 }
+.kr-tune .pp-colors [aria-pressed=true] { border-color:var(--paint); background:#304463; box-shadow:inset 0 -2px var(--paint) }
+.kr-garage>p:last-child { grid-column:1/-1; margin:0 auto; text-align:center; font-size:13px; color:#b9cbe4 }
+.kr-title { padding:12px; border-radius:13px; border:1px solid var(--kc); background:radial-gradient(circle at top right,#8fe6ff22,transparent),repeating-linear-gradient(120deg,#182946 0 16px,#162640 16px 32px) }
+.kr-title h3 { color:var(--kc); font-size:22px; margin:3px auto }
+.kr-title p { margin:4px auto 0 }
+.pp-podium { display:grid; gap:7px; margin:11px auto }
+.pp-podium section { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:11px; text-align:left; align-items:center; background:#1a263d; border:1px solid var(--line); border-radius:11px }
+.pp-podium section.me { border-color:var(--mint) }
+.pp-podium section.finished:first-child { color:var(--honey); background:linear-gradient(135deg,#3a292a,#312838) }
+.pp-podium strong { font-variant-numeric:tabular-nums }
+.pp-podium .dnf i { color:#b7c5d8 }
+.pp-podium .dnf strong { color:#ffcdab; text-align:right }
+.pp-podium .dnf small { display:block; color:#c9d4e5; font-size:12px; font-weight:500 }
+.kr-laps { display:grid; gap:5px; grid-template-columns:repeat(3,minmax(0,1fr)); margin:11px auto; font-variant-numeric:tabular-nums }
+.kr-laps div { display:grid; gap:4px; background:#243555; border-radius:11px; padding:9px 4px }
+.kr-laps b { font-size:16px }
+.kr-laps em { font-style:normal; color:#ffb690; font-size:13px }
+.kr-laps em.faster { color:var(--mint) }
+.kr-laps small,.kr-data { color:#bfd0ed; font-size:13px }
+.kr-data { margin:10px 0 }
+.pp-racing { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-variant-numeric:tabular-nums }
+.pp-racing button { min-height:40px; font-size:14px; padding:7px 13px }
+.pp-dash { margin:0 0 7px; font-size:18px }
+.pp-dash>div { display:flex; gap:6px }
+.pp-dash strong { color:#f6fbff; display:flex; align-items:center; gap:8px }
+.pp-dash strong::before { content:""; width:23px; height:15px; background:repeating-conic-gradient(#dcddef 0 25%,#08101e 25% 50%) 0 0/10px 10px; transform:skew(-9deg); border-radius:3px }
+.pp-road { position:relative; width:100%; isolation:isolate; height:clamp(225px,min(66cqi,calc(100dvh - 325px)),680px); background:#10182d; border-radius:14px; overflow:hidden; touch-action:none }
+.pp-world,.pp-world canvas,.pp-panes { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none }
+.pp-panes span { position:absolute; border:1px solid #091633 }
+.pp-panes b { display:block; padding:4px 8px; background:#0d132ac9; font-size:13px; color:#fcfaff; text-shadow:0 1px 2px #10182d; position:absolute; bottom:8px; left:6px; border-radius:5px; max-width:85%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.pp-mini { position:absolute; right:11px; top:12px; width:clamp(80px,17.8cqi,144px); border-radius:14px; background:#081323aa; border:1px solid #ffffff38; pointer-events:none }
+.pp-readout,.pp-velocity,.pp-flare,.kr-turbo,.kr-turn { position:absolute; color:white; font-weight:750; border-radius:10px; background:#071325c9; padding:7px 12px; pointer-events:none; line-height:1.35 }
+.pp-readout { top:12px; left:11px; display:grid; align-items:center; justify-items:start; gap:1px; min-width:92px; text-align:left; font-size:14px }
+.pp-readout time { font-size:22px; font-weight:800; color:#ffeba7; letter-spacing:.02em }
+.pp-readout small { color:#acf5ef; font-size:12px }
+.pp-readout small:empty { display:none }
+.kr-progress { position:absolute; top:0; left:0; width:100%; height:4px; transform-origin:left; transform:scaleX(var(--progress,0)); background:linear-gradient(90deg,#89ffdf,#ffe580); box-shadow:0 0 10px #81e3d4a0; pointer-events:none }
+.pp-velocity { bottom:11px; right:11px; font-style:italic; display:flex; gap:6px; align-items:baseline; color:#d4fef8; padding:5px 12px 8px }
+.pp-velocity strong { font-size:26px; font-weight:880 }
+.pp-velocity small { color:#9bfbd3 }
+.pp-velocity i { position:absolute; inset:auto 9px 5px; height:3px; background:linear-gradient(to right,#72facc,#ffd866); transform-origin:left; transform:scaleX(var(--speed,0)) }
+.kr-turn { top:13px; left:50%; transform:translateX(-50%); padding:6px 10px; font-size:15px; color:#d0ffc3; white-space:nowrap }
+.kr-turn:empty { display:none }
+.pp-flare { left:50%; top:27%; transform:translate(-50%,-50%); color:#ffe799; font-size:17px; white-space:nowrap; text-shadow:0 1px 2px #271532; max-width:100%; overflow:hidden; text-overflow:ellipsis }
+.pp-flare:empty { display:none }
+.pp-flare.count { font-size:40px; border-radius:50%; padding:0; line-height:68px; width:68px; height:68px; top:36%; box-shadow:0 0 0 3px #f8cf7580 }
+.kr-turbo { display:flex; align-items:center; gap:4px; bottom:11px; left:11px; color:#ffcd8d; line-height:27px }
+.kr-turbo[hidden],.kr-steer[hidden] { display:none }
+.kr-turbo i { display:inline-block; width:29px; height:11px; background:#49334a; transform:skew(-15deg); border-radius:2px; overflow:hidden }
+.kr-turbo i:before { content:""; display:block; width:100%; height:100%; transform-origin:left; transform:scaleX(var(--load,0)); background:#ffbf61 }
+.kr-turbo i:nth-child(3):before { background:#fe8cb7 }
+.kr-turbo i:last-child:before { background:#7ff9ea }
+.pp-road.boosting:not(:has(.pp-panes span))::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 22px 8px #7fedff6b; background:repeating-conic-gradient(#acf7ff77 0 .3deg,transparent .5deg 8deg,#acf7ff33 8deg 8.6deg,transparent 9deg 19deg); mask-image:radial-gradient(ellipse,transparent 59%,black); pointer-events:none }
+.kr-steer { position:absolute; height:9px; background:#0e142ba1; border:1px solid #cbf9ff88; border-radius:10px; transform:translate(-50%,-50%); pointer-events:none }
+.kr-steer i { display:block; width:20px; height:20px; position:absolute; top:50%; left:calc(50% + 50% * var(--angle,0)); transform:translate(-50%,-50%); background:#c9ffed; box-shadow:0 1px 6px #05112780; border-radius:50% }
+.pp-controls,.pp-switches { margin-top:9px; display:flex; justify-content:space-between; gap:9px }
+.pp-controls>div { display:flex; gap:8px }
+.pp-controls button { min-width:clamp(46px,12cqi,84px); min-height:clamp(52px,10cqi,65px); font-size:16px; touch-action:none; border:1px solid #accbfc40; box-shadow:inset 0 -4px 0 #020a1840; padding-inline:5px; background:#203250 }
+.pp-controls svg { display:block; margin:auto }
+.pp [data-drive=drift] { background:#573e9c; color:#fff0d5 }
+.pp [data-drive=brake] { background:#43283e; color:#ffced3 }
+.pp [data-drive=item].loaded { color:#341e04; background:var(--honey) }
+.pp [data-drive].down { background:var(--mint); color:#0e2533; transform:translateY(2px); box-shadow:inset 0 1px 8px #21555540 }
+.pp-switches { justify-content:center; align-items:center; flex-wrap:wrap; gap:6px }
+.pp [data-drive=gas] { display:none; background:linear-gradient(145deg,#278a70,#11634e); border-color:#52deb890 }
+.pp-racing.manual [data-drive=gas] { display:block }
+.pp-racing [aria-pressed=true] { background:#1e444c; color:#98fadf; border-color:#78e5c257 }
+.pp-racing.split .pp-mini,.pp-racing.split .pp-velocity,.pp-racing.split .kr-progress,.pp-racing.split .pp-panes span:first-child b { display:none }
+.pp-panes span:first-child { box-shadow:inset 0 0 0 2px #9fffee }
+.pp-panes span::after { content:""; position:absolute; inset:0 0 auto; height:3px; background:#fff; transform-origin:left; transform:scaleX(var(--progress,0)) }
+.pp-panes span.leading::after { background:#ffdb6f }
+.pp-panes span:first-child::after { background:#49ffe6 }
+.pp-panes span.lower b { top:7px; bottom:auto; left:auto; right:7px }
+.pp-panes b i { display:inline-block; text-align:center; min-width:1.35em; margin-right:5px; background:#cbf5ff; color:#172139; border-radius:4px; font-weight:850; font-style:normal; font-size:.93em; text-shadow:none }
+.pp-panes span.leading b i { background:#ffe59b }
+.pp-racing.split .pp-readout { padding:4px 8px; left:6px; top:6px; font-size:12px }
+.pp-racing.split .pp-readout time { font-size:15px }
+.pp-racing.split .pp-flare { top:16%; font-size:13px; line-height:18px; border-radius:35px; padding:5px; max-width:46% }
+.pp-racing.split .pp-flare.count { font-size:21px; line-height:41px; height:41px; width:41px; padding:0 }
+.pp-expanded { overflow:hidden }
+.pp-racing.expanded { position:fixed; inset:0; width:auto; background:#081025; height:100dvh; z-index:2500; padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); display:flex; flex-direction:column }
+.pp-racing.expanded .pp-road { flex:1 1 auto; min-height:0 }
+.pp-racing.expanded p { display:none }
+.pp-racing .kr-directions { font-size:13px; margin:8px 0 0 }
+.kr-directions span+span { display:none }
+@media (pointer:coarse){
+  .kr-directions span:first-child { display:none }
+  .kr-directions span+span { display:inline }
+}
+
+
+@container (max-width:730px){
+  .kr-garage { gap:10px; grid-template-columns:minmax(0,1fr) }
+  .kr-map { grid-row:auto }
+  .kr-routes { grid-template-columns:repeat(7,minmax(0,1fr)) }
+  .kr-routes button { font-size:12px }
+  .kr-sample { height:94px }
+  .kr-model { grid-template-columns:minmax(0,1.2fr) 1fr; padding:5px 10px; gap:10px }
+  .kr-attributes { gap:2px }
+  .kr-tune .pp-colors { grid-template-columns:repeat(9,minmax(0,1fr)) }
+  .kr-tune .pp-colors button { gap:4px }
+  .pp-controls,.pp-controls>div { gap:6px }
+  .pp-controls button { padding:6px 3px; font-size:15px }
+}
+@container (max-width:510px){
+  .kr-routes { grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px }
+  .kr-routes button { min-height:51px }
+  .kr-routes svg { height:26px; margin-bottom:1px }
+  .kr-tune .pp-colors { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px }
+  .kr-tune .pp-colors button { gap:3px }
+  .kr-tune .pp-colors i { width:9px; height:9px }
+  .kr-mode button,.kr-tune button { min-height:40px; padding:5px 3px; font-size:13px }
+  .kr-mode>.sec,.kr-mode>.gold { min-width:80px; padding-inline:6px }
+  .kr-location { gap:3px; margin-bottom:7px }
+  .kr-location b { font-size:16px }
+  .pp-road { height:clamp(246px,min(107cqi,calc(100dvh - 290px)),510px) }
+  .pp-racing .pp-dash { font-size:15px }
+  .pp-dash>div { gap:5px }
+  .pp-racing .pp-dash button { font-size:13px; padding:6px 10px }
+  .pp-readout,.pp-velocity { font-size:12px; padding:5px 7px; min-width:0 }
+  .pp-readout { top:9px; left:7px }
+  .pp-readout time { font-size:17px }
+  .pp-readout small { font-size:11px }
+  .pp-velocity { padding-bottom:8px; gap:3px }
+  .pp-velocity strong { font-size:19px }
+  .pp-velocity small { font-size:11px }
+  .pp-mini { top:9px; right:8px; width:clamp(61px,22cqi,88px) }
+  .kr-turn { top:10px; padding:5px; font-size:13px }
+  .kr-turbo { font-size:13px; padding:4px 9px }
+  .kr-turbo i { width:21px }
+  .pp-flare { font-size:15px }
+  .pp-controls,.pp-controls>div { gap:5px }
+  .pp-controls>div:first-child { flex:2 }
+  .pp-controls>div:last-child { flex:3 }
+  .pp-controls button { flex:1; min-width:0; padding:6px 1px; font-size:15px }
+  .pp-racing.trial:not(.manual) .pp-controls>div:last-child { flex:2 }
+  .pp-racing.manual:not(.trial) .pp-controls>div:last-child { flex:4 }
+  .pp-switches { justify-content:center; flex-wrap:nowrap; gap:5px }
+  .pp-switches button { padding:6px; font-size:13px; flex:1; min-width:0 }
+  .kr-laps b { font-size:14px }
+  .kr-laps small,.kr-laps em,.kr-data { font-size:12px }
+}
+@container (max-width:355px){
+  .kr-sample { height:77px }
+  .kr-tune button { font-size:12px }
+  .kr-tune .pp-colors button { flex-direction:column; padding:3px }
+  .kr-tune .pp-colors i { height:5px; width:80%; border-radius:4px }
+  .pp-dash strong::before { display:none }
+  .pp-racing .pp-dash button { padding:5px 7px }
+  .pp-controls button { font-size:14px }
+  .pp-controls,.pp-controls>div { gap:3px }
+  .pp-switches button { padding:5px 3px; font-size:12px }
+  .pp-velocity { bottom:6px; right:6px }
+  .pp-racing .kr-directions { font-size:12px }
+  .pp-flare { top:31%; font-size:14px; padding:5px 8px }
+  .pp-podium section { gap:7px; padding:8px; font-size:14px }
+}
+@media (orientation:landscape) and (max-height:550px) {
+  .pp-racing .pp-road { height:calc(100dvh - 118px); min-height:190px }
+  .pp-racing .pp-controls { position:absolute; pointer-events:none; left:12px; right:12px; bottom:13px; margin:0; z-index:3 }
+  .pp-racing:not(.expanded) .pp-controls { bottom:calc(13px + 0px) }
+  .pp-racing { position:relative }
+  .pp-racing .pp-dash { margin-bottom:5px; font-size:15px }
+  .pp-racing .pp-dash button { min-height:36px; font-size:13px; padding:4px 10px }
+  .pp-racing .pp-controls button { pointer-events:auto; min-width:clamp(43px,9cqi,67px); padding:5px 2px; min-height:51px; border:1px solid #c6ddff9c; opacity:.91; font-size:14px }
+  .pp-racing .pp-controls>div { flex:0 0 auto!important }
+  .pp-racing .pp-controls button.down { opacity:1 }
+  /* Keep the entire second row of the split visible behind both thumbs. */
+  .pp-racing.split:not(.expanded) .pp-road { height:max(136px,calc(100dvh - 175px)); min-height:0 }
+  .pp-racing.split .pp-controls { position:static; margin-top:6px; flex-shrink:0 }
+  .pp-racing.split .pp-panes b { top:7px; bottom:auto; font-size:12px; padding:3px 5px }
+  .pp-racing .pp-switches { position:absolute; left:50%; transform:translateX(-50%); top:0; flex-wrap:nowrap; margin:0 }
+  .pp-racing .pp-switches button { font-size:12px; padding:4px 7px; min-height:36px; white-space:nowrap; flex:none }
+  .pp-racing.expanded .pp-switches { top:max(6px,env(safe-area-inset-top)) }
+  .pp-racing.expanded .pp-controls { bottom:max(12px,env(safe-area-inset-bottom)); left:max(16px,env(safe-area-inset-left)); right:max(16px,env(safe-area-inset-right)) }
+  .pp-racing .pp-velocity { right:10px; bottom:68px; padding:3px 9px 7px }
+  .pp-racing .pp-velocity strong { font-size:18px }
+  .pp-racing .kr-turbo { bottom:69px; padding:2px 8px; font-size:12px }
+  .pp-racing .pp-panes b { bottom:7px; top:auto; left:auto; right:7px; max-width:55% }
+  .pp-racing .pp-readout { top:7px; left:7px; font-size:12px; padding:4px 8px }
+  .pp-racing .pp-readout time { font-size:16px }
+  .pp-racing .pp-mini { width:clamp(58px,28dvh,88px); top:7px; right:8px }
+  .pp-racing .pp-flare { top:21%; font-size:14px; padding:5px 9px }
+  .pp-racing .pp-flare.count { top:35%; width:48px; height:48px; line-height:48px; padding:0; font-size:26px }
+  .pp-racing .kr-turn { top:5px; font-size:12px; padding:4px 6px }
+  .pp-racing .kr-directions { display:none }
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:620px){
+  .pp-racing .pp-switches button { padding-inline:4px; font-size:11px }
+  .pp-racing .pp-dash strong { font-size:13px }
+  .pp-racing .pp-dash strong::before { display:none }
+  .pp-racing .pp-dash button { font-size:12px; padding:3px 6px }
+}
+@media (prefers-reduced-motion:reduce){ .pp-road.boosting::after { content:none !important } }

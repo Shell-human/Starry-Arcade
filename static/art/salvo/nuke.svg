@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="heat" x1=".03" x2=".95" y1=".23" y2=".51">
+      <stop stop-color="#ff6715"/>
+      <stop offset=".23" stop-color="#ffb63a"/>
+      <stop offset=".46" stop-color="#ff6d0d"/>
+      <stop offset=".77" stop-color="#f23216"/>
+      <stop offset="1" stop-color="#931433"/>
+    </linearGradient>
+    <linearGradient id="scarlet">
+      <stop stop-color="#960c35"/>
+      <stop offset=".18" stop-color="#ff6555"/>
+      <stop offset=".38" stop-color="#fc2d1f"/>
+      <stop offset=".79" stop-color="#ba1326"/>
+      <stop offset="1" stop-color="#ff5549"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#38263b"/>
+      <stop offset=".19" stop-color="#ada1b0"/>
+      <stop offset=".34" stop-color="#675069"/>
+      <stop offset=".68" stop-color="#2d2036"/>
+      <stop offset="1" stop-color="#514057"/>
+    </linearGradient>
+    <radialGradient id="warning" cx=".34" cy=".22" r=".85">
+      <stop stop-color="#fff9af"/>
+      <stop offset=".58" stop-color="#ffda38"/>
+      <stop offset="1" stop-color="#ff8c12"/>
+    </radialGradient>
+  </defs>
+  <g transform="rotate(45 32 32) translate(2.24 2.24) scale(.93)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M21 39L13 44L11 52Q11 54 14 55L23 52L25 59L32 65L39 59L41 52L50 55Q53 54 53 52L51 44L43 39Z" stroke="#1d1328" stroke-width="4" fill="#1d1328"/>
+    <path d="M21 39L13 44L11 52Q11 54 14 54L23 51Z" fill="#ff4624"/>
+    <path d="M13 51L15 45L19 43" fill="none" stroke="#ffba66" stroke-width="2.5"/>
+    <path d="M43 39L51 44L53 52Q53 54 50 54L41 51Z" fill="#dd1730"/>
+    <path d="M50 45L52 52" stroke="#ff8d4a" stroke-width="2"/>
+    <path d="M19 37H45L42 55Q32 61 22 55Z" fill="url(#metal)" stroke="#29172d" stroke-width="2.8"/>
+    <path d="M20 45Q32 52 44 45L43 51Q32 58 21 51Z" fill="#231827"/>
+    <path d="M32 43L38 57L32 65L26 57Z" fill="url(#scarlet)" stroke="#211327" stroke-width="2.9"/>
+    <path d="M29 57L32 49V61Z" fill="#ff9433"/>
+    <path d="M32-2C46-2 54 11 54 23C54 36 45 46 32 46C19 46 10 36 10 23C10 11 18-2 32-2Z" fill="url(#heat)" stroke="#1d1328" stroke-width="3.6"/>
+    <path d="M14 12Q32 20 50 12Q45 0 32 0T14 12Z" fill="url(#scarlet)"/>
+    <path d="M14 12Q32 20 50 12" fill="none" stroke="#921530" stroke-width="2"/>
+    <path d="M15 14Q23 18 32 18" fill="none" stroke="#ffc340" stroke-width="1.4"/>
+    <path d="M16 19C19 7 28 2 35 2C27 8 24 13 23 20Q20 24 16 19Z" fill="#ffd77e"/>
+    <path d="M17 15Q21 4 32 3Q24 8 22 15Q18 19 17 15Z" fill="#fff9ec"/>
+    <circle cx="15.8" cy="24" r="1.55" fill="#fff3b5"/>
+    <path d="M52 22Q52 41 34 44Q47 38 52 22Z" fill="#ff7432"/>
+    <circle cx="33" cy="28.5" r="14.6" fill="#931127"/>
+    <circle cx="33" cy="27" r="14" fill="url(#warning)" stroke="#30172a" stroke-width="2"/>
+    <g fill="#201526" transform="translate(33 27)">
+      <path id="fan" d="M-5.65 9.8A11.3 11.3 0 0 0 5.65 9.8L2.1 3.64A4.2 4.2 0 0 1-2.1 3.64Z"/>
+      <use href="#fan" transform="rotate(120)"/>
+      <use href="#fan" transform="rotate(240)"/>
+      <circle r="2.7"/>
+    </g>
+  </g>
+</svg>

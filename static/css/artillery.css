@@ -1,0 +1,254 @@
+/* Artwork is cached at device resolution. Keep the field independent of its
+   backing bitmap so a pixel-density change cannot resize the controls. */
+#game-stage[data-game=artillery] {--gold-ink:#ffda87;--field-width:900px}
+#game-stage #art-cv.game-cv{
+  width:min(100%,var(--field-width));max-height:none;height:auto;aspect-ratio:20/11;
+  border:0; box-shadow:0 0 0 1px #9fb7ff4d,0 0 0 5px #060f23b8,0 12px 24px #04092270;
+  cursor:crosshair;isolation:isolate;
+}
+#game-stage[data-game=artillery] :is(.salvo-head,.arena-meta,#art-ctrl){max-width:var(--field-width);margin-inline:auto}
+#game-stage[data-game=artillery] .salvo-head {margin-bottom:12px}
+.salvo-head .salvo-fuel{display:inline-flex;gap:4px;align-items:center}
+.salvo-head .salvo-fuel svg{width:14px;height:17px}
+#game-stage[data-game=artillery] .arena-meta {margin-block:10px 7px;min-height:19px}
+#game-stage #art-ctrl{background:linear-gradient(175deg,#142340,#0c182e 80%);border-color:#84abe032;box-shadow:inset 0 1px #cedfff0a}
+#art-ctrl .art-ammo button[data-ammo]{
+  --shell:#ffd37d;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  border-radius:11px;padding:5px 4px;
+  background:linear-gradient(160deg,#203657,#152540);
+  border:1px solid #93b8ff26;color:#f2f5ff;font-size:14px;box-shadow:inset 0 -2px #08112444;
+}
+#art-ctrl .art-ammo button[data-ammo=triple]{--shell:#ffabeb}
+#art-ctrl .art-ammo button[data-ammo=nuke]{--shell:#ff9877}
+#art-ctrl .art-ammo button[data-ammo=drill]{--shell:#86efff}
+#art-ctrl .art-ammo [data-ammo] img{height:34px;width:34px;flex:none;filter:drop-shadow(0 2px 2px #070b1d66)}
+#art-ctrl .art-ammo button[data-ammo] b{min-width:21px;padding:3px;border-radius:7px;font-size:13px;color:var(--shell);background:#04112988;line-height:1.25}
+#art-ctrl .art-ammo button[data-ammo=normal] b{font-size:17px;line-height:1}
+#art-ctrl .art-ammo button[data-ammo][aria-pressed=true] {
+  border-color:var(--shell);color:var(--shell);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--shell) 24%,#152338),#12213d);
+  box-shadow:inset 0 0 0 .65px var(--shell),inset 0 -3px #ffffff0a;
+}
+#art-ctrl .art-ammo button:disabled{opacity:.5;filter:saturate(.55)}
+#art-ctrl .art-spec{display:flex;align-items:center;justify-content:center;gap:18px;font-variant-numeric:tabular-nums;color:#acc1e3}
+.art-spec b{color:#e5efff}.art-spec span:last-child b{color:var(--gold-ink)}
+#art-ctrl .salvo-adjust{gap:16px;justify-content:center;margin-top:8px}
+#art-ctrl :is(#art-av,#art-pv){font-size:14px;font-variant-numeric:tabular-nums}
+#art-ctrl #art-p-rng{accent-color:var(--gold-ink)}
+#art-ctrl #art-pv{color:var(--gold-ink)}
+#game-stage #art-ctrl .art-wait{min-height:180px}
+#game-stage[data-game=artillery] [data-arcade-mode=classic]{--sky:url('/static/art/salvo/valley.webp')}
+#game-stage [data-arcade-mode=lunar]{--sky:url('/static/art/salvo/moon.webp')}
+#game-stage[data-game=artillery] .ax-modes button{
+  min-height:104px;display:flex;align-items:flex-end;justify-content:center;
+  padding:12px 2px;color:white;font-size:16px;background:linear-gradient(#060a1a0a 30%,#10132cde 100%),var(--sky) center 15%/cover;
+  text-shadow:0 2px 3px #0b1430;opacity:.68
+}
+#game-stage[data-game=artillery] .ax-modes button[aria-pressed=true]{border-color:#77ffef;box-shadow:inset 0 0 0 1.5px #77ffef;opacity:1}
+.salvo-last{display:block;max-width:100%;height:auto;margin:18px auto;border-radius:12px}
+#game-stage[data-game=artillery] .ax-results{max-width:620px;margin-top:0}
+@media(min-width:941px) and (max-height:885px){
+  #game-stage[data-game=artillery] {--field-width:clamp(570px,calc(181.8svh - 684px),900px)}
+  #game-stage[data-game=artillery] .salvo-head{padding-block:7px}
+}
+@media(max-width:1050px){
+  #art-ctrl .art-ammo button[data-ammo]{font-size:13px;gap:5px}
+  #art-ctrl .art-ammo [data-ammo] img{width:29px;height:29px}
+}
+@media(max-width:700px){
+  #art-ctrl .art-ammo{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #art-ctrl .art-ammo button[data-ammo]{justify-content:space-between;gap:3px;min-height:44px;padding:5px 9px}
+  #art-ctrl .art-ammo [data-ammo] img{width:30px;height:30px}
+  #game-stage #art-ctrl .art-wait{min-height:260px}
+  #game-stage[data-game=artillery] .salvo-head{margin-bottom:10px}
+  #art-ctrl .art-spec{font-size:12px;gap:12px}
+  #game-stage[data-game=artillery] .ax-modes button{min-height:87px}
+}
+@media(max-width:365px){
+  #art-ctrl .art-ammo button[data-ammo]{font-size:12px;padding-inline:4px}
+  #art-ctrl .art-ammo button[data-ammo] img{width:26px;height:26px}
+  #art-ctrl .art-spec{font-size:11px;gap:9px}
+}
+@media(orientation:landscape) and (max-height:510px) and (max-width:940px){
+  #game-stage[data-game=artillery] .salvo-head{margin:0}
+  #game-stage #art-cv.game-cv{width:min(100%,108svh);margin:auto}
+  #game-stage #art-ctrl .art-ammo button[data-ammo]{font-size:11px;gap:3px;min-height:34px;padding:1px}
+  #art-ctrl .art-ammo button[data-ammo] b{font-size:11px;padding:1px;min-width:14px}
+  #art-ctrl .art-ammo [data-ammo] img{width:23px;height:23px}
+  #art-ctrl .art-spec{font-size:11px;gap:6px}
+  #game-stage #art-ctrl .art-wait{min-height:217px}
+  #game-stage[data-game=artillery] .arena-meta {margin-block:0}
+}
+
+
+#art-ctrl .salvo-wait{display:inline-flex;align-items:center;gap:8px}
+.salvo-wait img{width:40px;height:40px}
+.salvo-wait svg{color:#8af0e8}
+#art-ctrl .art-hps div{border-radius:10px;border:1px solid #96aeda33;background:linear-gradient(160deg,#213757,#112139)}
+.art-hps progress::-webkit-progress-bar{background-color:#09142a;border-radius:6px}
+.art-hps progress::-webkit-progress-value{border-radius:6px;background:linear-gradient(90deg,var(--unit),color-mix(in srgb,var(--unit),#fff 41%))}
+.art-hps progress::-moz-progress-bar{border-radius:6px;background:var(--unit)}
+
+/* Wind layers, team selection, precision aiming and flight review. */
+#game-stage[data-game=artillery] { min-width:0; }
+.ar-settings { max-width:630px; margin:auto; }
+#game-stage[data-game=artillery] [data-arcade-mode=aurora] { --sky:url('/static/art/salvo/aurora.webp'); }
+#game-stage[data-game=artillery] [data-arcade-mode=tide] { --sky:url('/static/art/salvo/tide.webp'); }
+#game-stage[data-game=artillery] .ax-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#game-stage[data-game=artillery] .ax-modes button { background-position:center; min-height:92px; font-size:14px; }
+.ar-seats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:10px; }
+.ar-seats button.sec { display:flex; gap:6px; min-width:0; align-items:center; box-shadow:none; font-size:12px; padding:9px 8px;
+  background:color-mix(in srgb,var(--side) 11%,#112238); color:#e3efff; border:1px solid color-mix(in srgb,var(--side) 56%,transparent); }
+.ar-seats button.sec:disabled { opacity:.8; }
+.ar-seats button.sec i { flex:none; border-radius:50%; width:8px; height:8px; background:var(--side); }
+#art-ctrl .art-hps progress { appearance:none; border:none; background:none; }
+#art-ctrl .art-hps span { color:color-mix(in srgb,var(--unit),#fff 52%); }
+.ar-seats button.sec span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ar-seats button.sec b { flex:none; font-size:11px; color:var(--side); }
+.ar-team-note,.ar-tip { line-height:1.5; margin:9px 0 1px; color:#abc3e2; font-size:12px; }
+.ar-team-note.uneven { color:#ffda8d; }
+#game-stage #art-cv { touch-action:none; display:block; margin:0 auto; }
+#game-stage[data-game=artillery] .salvo-head { flex-wrap:nowrap; gap:8px; width:100%; }
+#game-stage #art-turn-lbl { max-width:40%; min-width:0; flex:0 1 auto; }
+.salvo-head>span:not(#art-turn-lbl) { flex:none; }
+#art-time { color:#bbcee7; font-size:12px; }
+#art-time.ar-urgent { color:#ffac8d; font-weight:750; }
+.salvo-fuel i { font-style:normal; }
+#art-upper { color:#80f8db; }
+#art-last[data-aim=danger] { color:#ffb79e; }
+#art-last[data-aim=hit] { color:#8ce9b9; }
+#game-stage[data-game=artillery] #art-ctrl { margin-top:7px; width:100%; }
+#art-ctrl .salvo-adjust { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+#art-ctrl .salvo-adjust > div { min-width:0; }
+.ar-nudge { display:flex; align-items:center; justify-content:space-between; font-size:13px; }
+#game-stage #art-ctrl .ar-nudge button { display:grid; place-items:center; padding:0; min-width:36px; min-height:30px; font-size:17px;
+  box-shadow:none; border-radius:9px; line-height:1; background:#1d3350; }
+.ar-nudge label { color:#c0d8f5; }
+#art-ctrl input[type=range] { touch-action:none; }
+#art-ctrl .art-move.pressed { filter:brightness(1.36); }
+#art-ctrl .art-wait small { font-size:12px; color:#a7bddf; text-align:center; }
+#art-ctrl .art-hps .next { border-color:#ffe39b8c; }
+#art-ctrl .art-hps .out { filter:grayscale(1); opacity:.48; }
+#game-stage #art-ctrl .art-wait { min-height:188px; }
+#game-stage .art-hps:has(:nth-child(5)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.ar-still { margin:auto; width:100%; max-width:720px; }
+#art-final { display:block; width:100%; border-radius:12px; aspect-ratio:20/11; }
+.ar-recent { display:flex; justify-content:center; gap:6px; padding-top:12px; }
+.ar-recent button.sec { display:flex; flex:1; min-width:0; align-items:center; justify-content:center; gap:4px; max-width:110px;
+  font-size:12px; color:#ccdaef; border-radius:10px; padding:6px 3px; background:#132440; border:1px solid #95b9ed33; box-shadow:none; }
+.ar-recent img { width:26px; }
+.ar-recent button[aria-pressed=true] { color:#aaf9db; border-color:#8cf0da88; background:#173b45; }
+.ar-clip-info { text-align:center; font-size:13px; color:#bfd5f2; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#game-stage[data-game=artillery] .ax-results { margin:10px auto; padding-block:3px; }
+#game-stage[data-game=artillery] .ax-results h3 { margin-top:12px; }
+#game-stage [data-salvo-print] { display:block; margin:16px auto 0; }
+@media(min-width:941px) {
+  #game-stage[data-game=artillery]:has(#art-cv) { --field-width:min(900px,max(480px,calc(181.81svh - 805px))); padding:12px; }
+  #game-stage[data-game=artillery] .salvo-head { padding-block:6px; margin-bottom:10px; }
+  #game-stage[data-game=artillery] .arena-meta { margin-block:7px 0; }
+  #game-stage[data-game=artillery] #art-ctrl { padding:9px 12px; }
+  #game-stage[data-game=artillery] .pc-hint { margin-top:7px; }
+  #game-stage[data-game=artillery] .art-spec { margin-block:4px; }
+  #art-ctrl .salvo-adjust { margin-top:5px; }
+  #art-ctrl .art-fire { margin-top:4px; }
+}
+@media(min-width:1230px) {
+  #game-stage[data-game=artillery]:has(#art-final) { display:grid; grid-template-columns:1.16fr 1fr; align-items:center; gap:20px; min-height:0; }
+  #game-stage[data-game=artillery] .ax-results { min-width:0; width:100%; padding:0; }
+  .ar-still { min-width:0; }
+  .ar-recent button.sec { font-size:11px; gap:3px; }
+  .ar-recent img { width:19px; }
+}
+@media(max-width:940px) and (orientation:portrait) {
+  #game-stage[data-game=artillery] .salvo-head { gap:7px; }
+  #game-stage #art-ctrl .art-wait { min-height:241px; }
+}
+@media(max-width:700px) {
+  #game-stage #art-ctrl .art-wait { min-height:288px; }
+  #game-stage .art-hps { gap:5px; }
+  #art-ctrl .salvo-adjust { gap:11px; }
+  #game-stage #art-ctrl .ar-nudge button { min-width:32px; min-height:33px; }
+  #game-stage #art-ctrl input[type=range] { height:33px; }
+  #game-stage[data-game=artillery] .ax-modes button { min-height:72px; font-size:13px; }
+  #game-stage[data-game=artillery] .salvo-head { gap:5px; padding:7px 6px; }
+  .salvo-fuel i { display:none; }
+  .ar-nudge,.ar-clip-info { font-size:12px; }
+  .ar-recent button.sec { flex-direction:column; padding:5px 1px; font-size:11px; }
+  .ar-recent img { width:24px; }
+}
+@media(max-width:365px) {
+  #game-stage #art-ctrl .ar-nudge button { min-width:32px; min-height:34px; }
+  #game-stage #art-ctrl .ar-nudge label,#game-stage #art-ctrl .ar-nudge b { font-size:11px; }
+  #game-stage #art-ctrl .salvo-adjust { gap:8px; }
+  #game-stage[data-game=artillery] .salvo-head,#game-stage[data-game=artillery] .salvo-head b,
+  #game-stage #art-turn-lbl,#art-time { font-size:11px; }
+  #game-stage .ar-seats button { padding-inline:4px; gap:3px; font-size:11px; }
+  #game-stage #art-ctrl .art-ammo button[data-ammo] { min-height:38px; }
+}
+@media(orientation:portrait) and (max-height:690px) {
+  #game-stage[data-game=artillery]:has(#art-cv) { padding-block:5px; }
+  #game-stage[data-game=artillery] .salvo-head { padding-block:5px; margin-bottom:7px; }
+  #game-stage[data-game=artillery] .arena-meta { margin-block:6px 0; }
+  #game-stage[data-game=artillery] #art-ctrl { margin-top:4px; padding:6px; }
+  #game-stage #art-ctrl .art-spec { margin-block:3px; }
+  #game-stage #art-ctrl .salvo-adjust { margin-top:4px; }
+  #game-stage #art-ctrl .art-fire { margin-top:3px; }
+  #game-stage #art-ctrl .art-ammo button[data-ammo] { padding-block:2px; min-height:38px; }
+  #game-stage #art-ctrl .art-wait { min-height:255px; }
+}
+@media(orientation:portrait) and (max-height:610px) {
+  #game-stage[data-game=artillery]:has(#art-cv) { padding-block:3px; }
+  #game-stage[data-game=artillery] #art-ctrl { padding:4px 6px; }
+  #game-stage #art-ctrl .art-spec { margin-block:2px; }
+  #game-stage #art-ctrl .art-fire button { min-height:36px; padding-block:5px; }
+  #game-stage #art-ctrl input[type=range] { height:29px; }
+  #game-stage #art-ctrl .art-ammo,#game-stage #art-ctrl .art-fire { row-gap:4px; }
+}
+@media(orientation:landscape) and (max-height:610px) {
+  #game-stage[data-game=artillery]:has(#art-cv) {
+    --field-width:100%; display:grid; grid-template-columns:minmax(0,1.42fr) minmax(232px,1fr); grid-template-rows:auto 1fr auto;
+    gap:6px 10px; padding:7px; align-items:center; min-height:0;
+  }
+  #game-stage[data-game=artillery] .salvo-head { grid-column:1 / -1; padding-block:5px; margin:0; }
+  #game-stage[data-game=artillery] .arena-meta { grid-column:1; width:100%; margin:0; min-width:0; gap:4px; }
+  #game-stage[data-game=artillery] #art-cv.game-cv {
+    width:min(100%,max(245px,calc(181.81svh - 260px))); margin:auto; max-height:none; }
+  #game-stage[data-game=artillery] #art-ctrl { grid-row:2 / span 2; grid-column:2; padding:6px; margin:0; width:100%; }
+  #game-stage[data-game=artillery] .pc-hint { display:none; }
+  #game-stage .art-ammo, #game-stage .art-fire { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  #game-stage #art-ctrl button { padding:4px 2px; min-height:32px; font-size:12px; }
+  #game-stage #art-ctrl .art-ammo button[data-ammo] { min-height:33px; padding:2px; font-size:11px; gap:3px; }
+  #art-ctrl .art-ammo [data-ammo] img { width:23px; height:23px; }
+  #game-stage #art-ctrl .ar-nudge button { min-height:34px; min-width:33px; font-size:16px; }
+  #art-ctrl .salvo-adjust { gap:6px; margin-top:5px; }
+  .ar-nudge label,#art-ctrl .ar-nudge label b { font-size:11px; }
+  #game-stage #art-ctrl input[type=range] { height:24px; }
+  #game-stage #art-ctrl .art-spec { font-size:11px; margin:3px 0; gap:5px; }
+  #game-stage #art-ctrl .art-wait { min-height:203px; gap:7px; }
+  #game-stage #art-ctrl .art-hps { gap:5px; }
+  #game-stage #art-ctrl .art-hps span,#art-ctrl .art-wait small { font-size:10px; }
+  #game-stage #art-ctrl .art-hps div { padding:5px 3px; }
+  #game-stage #art-ctrl .salvo-wait { font-size:12px; }
+  #game-stage[data-game=artillery]:has(#art-final) { display:grid; grid-template-columns:1.12fr 1fr; gap:9px; align-items:start; min-height:0; padding:8px; }
+  #game-stage[data-game=artillery] .ax-results { margin:0; min-width:0; padding:0; width:100%; }
+  #game-stage[data-game=artillery] .ax-results .banner.win { font-size:14px; padding:8px; }
+  #game-stage[data-game=artillery] .ax-result-row { font-size:12px; gap:5px; padding:9px 3px; }
+  .ar-still { min-width:0; }
+  .ar-recent { padding-top:7px; gap:4px; }
+  .ar-recent button.sec { font-size:10px; padding:5px 1px; }
+  .ar-recent img { width:17px; }
+}
+@media(orientation:landscape) and (max-height:362px) {
+  #game-stage #art-ctrl .ar-nudge button { min-height:30px; min-width:30px; }
+  #game-stage #art-ctrl .art-spec,#game-stage #art-ctrl .charge-track { display:none; }
+  #game-stage #art-ctrl .art-wait { min-height:190px; }
+  #game-stage[data-game=artillery] #art-ctrl { padding:4px; }
+  #game-stage #art-ctrl .art-fire button { min-height:30px; font-size:11px; }
+  #game-stage #art-ctrl .art-ammo button[data-ammo] { min-height:29px; }
+  #game-stage #art-ctrl .salvo-adjust { margin-top:4px; }
+  #game-stage #art-ctrl .art-fire { margin-top:4px; }
+  #game-stage .ar-nudge label,#game-stage #art-ctrl .ar-nudge label b { font-size:10px; }
+}
+
+#game-stage #art-ctrl .ar-nudge button {touch-action:none;user-select:none;-webkit-touch-callout:none}
+#game-stage #art-ctrl .ar-nudge button.pressed {background:#207465;color:#effffb;border-color:#78ebce}

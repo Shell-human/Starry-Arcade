@@ -1,0 +1,240 @@
+/* Shared court frame and compact touch controls; the playing field is native
+   canvas. Keep room controls accessible outside the optional enlarged view. */
+.sp-options{max-width:640px;margin:8px auto;display:grid;gap:13px}
+.sp-options>div{display:flex;align-items:center;gap:12px}
+.sp-options strong{font-size:13px;min-width:40px;color:#b8cbe6}
+.sp-options>div>div{display:flex;flex-wrap:wrap;gap:6px}
+.sp-options button.sm,.sport button.sm{padding:7px 11px;min-height:32px;font-size:12px;border-radius:10px;white-space:nowrap}
+.sp-options [aria-pressed=true],.sport [aria-pressed=true]{border-color:#5addce!important;color:#8affeb!important;background:rgba(57,217,188,.15)!important}
+.sp-options small,.sp-credit{font-size:12px;line-height:1.65;color:#adc2dd}
+.sp-credit{justify-self:center;text-decoration:underline;text-underline-offset:4px;opacity:.85}
+.sp-runner span{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:1;min-width:0}
+.sport{display:flex;flex-direction:column;gap:8px;color:#e3edff;max-width:100%;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--space:clamp(275px,calc(100dvh - 286px),670px);font-variant-numeric:tabular-nums}
+.sport[data-pads=true]{--space:clamp(232px,calc(100dvh - 395px),570px)}
+.sp-menu{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.sp-menu strong{font-weight:800;white-space:nowrap;color:var(--paint);padding-left:8px;border-left:3px solid var(--paint)}
+.sp-menu b{color:#fff1c6;white-space:nowrap;letter-spacing:.3px}
+.sp-menu>div{display:flex;align-items:center;gap:5px}
+.sport .sp-board{position:relative;display:block;min-width:0;height:var(--space);max-height:78vw;width:100%;margin:auto;overflow:hidden;border-radius:15px;isolation:isolate;background:linear-gradient(160deg,#203952,#0f1b31);box-shadow:0 0 0 1px #5c90ad44,0 10px 22px #03081957}
+.sport.sp-webtennis .sp-board{max-height:none;width:min(100%, calc(var(--space) * .65));align-self:center;background:#0d1b20}
+.sp-websoccer .sp-board{max-height:115vw}
+.sp-board canvas{display:block;width:100%;height:100%;cursor:crosshair;outline:none;touch-action:none}
+.sp-blocker{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:#020c21a6;cursor:pointer}
+.sp-blocker[hidden],.sp-blocker button[hidden],.sport[data-pads=false] .sp-pads,.sport[data-pads=true] .sp-keys{display:none!important}
+.sp-blocker strong{color:#fff;border:1px solid #a8cbed75;background:#0a142cda;border-radius:24px;font-size:15px;padding:10px 19px}
+.sp-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font-size:13px}
+.sp-runner{display:flex;align-items:center;gap:6px;background:#0c192f;border:1px solid #263957;border-radius:10px;padding:8px 10px;min-width:0}
+.sp-runner b{color:var(--paint);white-space:nowrap}
+.sp-runner.sp-self{border-color:var(--paint);font-weight:700}
+.sp-runner i{width:9px;height:9px;flex:none;border-radius:50%;background:var(--paint);box-shadow:0 0 10px color-mix(in srgb,var(--paint) 42%,transparent)}
+.sp-tip,.sp-keys{font-size:13px;color:#b3c7e1;text-align:center;line-height:1.6}
+.sp-tip{color:#8af2dd;font-weight:700}
+.sp-pads,.sp-acts{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sp-pads{width:100%;max-width:590px;border-radius:20px;border:1px solid #2e4466;padding:8px clamp(9px,4vw,32px);background:linear-gradient(132deg,#102545,#0b1528);margin:auto;touch-action:none}
+.sp-stick{position:relative;width:104px;height:104px;flex-shrink:0;border:1px solid #54769c;border-radius:50%;background:radial-gradient(circle,#1f4762,#09182d 68%);box-shadow:inset 0 0 16px #02091d8e;cursor:grab;touch-action:none}
+.sp-stick::after{content:'';position:absolute;inset:8px;border-radius:50%;border:1px dashed #7193b1a6}
+.sp-stick i::before,.sp-stick i::after{position:absolute;content:'';border-radius:4px;background:#78aacc48;top:calc(50% - 2px);height:4px;width:80%;left:10%}
+.sp-stick i::after{transform:rotate(90deg)}
+.sp-stick b{position:absolute;z-index:1;width:44px;height:44px;top:calc(50% - 22px);left:calc(50% - 22px);background:radial-gradient(circle at 33% 24%,#aefff1 1%,#5df2cc 42%,#1da594);border:2px solid #adfff3;border-radius:50%;box-shadow:0 4px 0 #18786d,0 6px 12px #07162a}
+.sp-webracing .sp-stick{--rim:#85a7c3;--steer:#84ffdc;width:clamp(114px,34vw,155px);height:69px;border-radius:26px;cursor:ew-resize;overflow:hidden;background:linear-gradient(180deg,#05142a,#152d45);box-shadow:inset 0 3px 12px #010719d9,0 1px #6783ad44}
+.sp-webracing .sp-stick::after{inset:10px 21px;border:0;border-radius:22px;background:linear-gradient(#132c41,#091931);box-shadow:inset 0 0 0 1px #78abcf40}
+.sp-webracing .sp-stick i::before,.sp-webracing .sp-stick i::after{background:none;width:9px;height:9px;border-radius:2px;top:calc(50% - 5px);border-top:3px solid var(--rim);border-left:3px solid var(--rim);left:10px;transform:rotate(-45deg)}
+.sp-webracing .sp-stick i::after{right:10px;left:auto;transform:rotate(135deg)}
+.sp-webracing[data-turn=left] .sp-stick i::before,.sp-webracing[data-turn=right] .sp-stick i::after{border-color:var(--steer);filter:drop-shadow(0 0 4px #2ff9b5)}
+.sp-webracing[data-lock=half] .sp-stick{border-color:#57afac}
+.sp-webracing[data-lock=full] .sp-stick{border-color:var(--steer)}
+.sp-webracing .sp-stick b{display:grid;place-items:center;pointer-events:none;box-shadow:0 3px 0 #14765e,0 3px 10px #020719}
+.sp-webracing .sp-stick b::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid #0e5949;background:conic-gradient(from 82deg,#0e5949 17deg,transparent 17deg 89deg,#0e5949 89deg 106deg,transparent 106deg 180deg,#0e5949 180deg 197deg,transparent 197deg)}
+.sp-webracing .sp-stick b::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#0e5949}
+.sport .sp-action{width:64px;height:64px;padding:0;border:2px solid #d2d6ff;border-radius:50%;background:radial-gradient(circle at 30% 15%,#d4dcff 0%,#a2a9ff 60%,#868eea);box-shadow:0 4px #555fa9;color:#0d1941;font-size:16px;font-weight:800;touch-action:none}
+.sport .sp-primary{width:78px;height:78px;border-color:#ffe6ad;background:radial-gradient(circle at 30% 20%,#ffecbc,#ffcb6e 60%,#ec9d35);box-shadow:0 4px #b4772d;color:#512c08}
+.sport .sp-down.sp-action{box-shadow:inset 0 2px 8px #0a122f52;transform:translateY(3px)}
+.sport.sp-recovering .sp-action{filter:saturate(.25);opacity:.74}
+.sport .sp-action.sp-prime{border-color:#f5ffff;outline:3px solid #76f6db;outline-offset:2px}
+html.sp-focus-open,html.sp-focus-open body{overflow:hidden}
+.sport.sp-focus{position:fixed;inset:0;height:100dvh;z-index:960;background:#08142b;overflow:auto;padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));--space:calc(100dvh - 180px)}
+.sport.sp-focus[data-pads=true]{--space:calc(100dvh - 288px)}
+.sport.sp-focus>*{width:min(1100px,100%);align-self:center;flex-shrink:0}
+@media(min-width:900px){
+ .sp-webracing .sp-score{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .sport{gap:6px}
+ .sport .sp-menu button.sm{font-size:12px;padding:6px 8px;min-height:34px}
+ .sp-menu,.sp-tip,.sp-keys,.sp-score{font-size:12px}
+ .sp-menu strong{padding-left:5px}
+ .sp-menu>div{gap:3px}
+ .sp-runner{padding:6px 7px;gap:4px}
+ .sport[data-pads=true]{--space:clamp(250px,calc(100dvh - 360px),460px)}
+ .sp-webracing .sp-board{max-height:89vw}
+ .sport.sp-focus[data-pads=true]{--space:calc(100dvh - 305px)}
+ .sp-pads{padding:8px 11px}
+}
+@media(max-width:370px){
+ .sport .sp-menu button.sm{font-size:11px;padding:6px}
+ .sp-score,.sp-menu,.sp-tip{font-size:11px}
+ .sp-stick{width:86px;height:86px}
+ .sp-webracing .sp-stick{width:88px}
+ .sp-acts{gap:8px}
+ .sport .sp-primary{width:65px;height:65px}
+ .sport .sp-action:not(.sp-primary){width:53px;height:53px;font-size:14px}
+ .sp-options>div{gap:5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .sport.sp-focus[data-pads=true]{--space:calc(100dvh - 145px);padding-left:128px;padding-right:160px}
+ .sport.sp-focus .sp-pads{position:fixed;display:contents}
+ .sport.sp-focus .sp-acts,.sport.sp-focus .sp-stick{position:fixed;bottom:26px}
+ .sport.sp-focus .sp-stick{left:8px}
+ .sport.sp-focus .sp-acts{right:10px;gap:6px}
+}
+.sport.sp-focus .sp-board{max-height:none}
+
+/* Results are local. The playback rail uses the same controls as the action games. */
+#game-stage:is([data-game=webtennis],[data-game=websoccer],[data-game=webracing]):not([data-phase=lobby]){padding:clamp(7px,1vw,14px);min-height:0}
+#game-stage[data-phase=ended]:has(.sp-result){container-type:inline-size}
+.sp-result{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;justify-content:center;gap:16px;font-variant-numeric:tabular-nums;color:#e0efff}
+.sp-result:has(.sp-film[hidden]){grid-template-columns:minmax(0,500px)}
+.sp-result [hidden]{display:none!important}
+.sp-film{min-width:0;align-self:center}
+.sp-film canvas{display:block;border:0;border-radius:14px;width:100%;aspect-ratio:1.3;max-height:65svh;background:#0a1428;box-shadow:0 10px 24px #050e275c}
+.sp-result[data-game=webtennis]{grid-template-columns:minmax(0,min(50%,418px)) minmax(0,352px)}
+.sp-result[data-game=webtennis] canvas{width:min(100%,calc(64svh * .64));max-height:none;aspect-ratio:.64;margin:0 auto}
+.sp-clips{display:flex;gap:5px;overflow-x:auto;white-space:nowrap;overscroll-behavior:contain;padding:2px 0 7px;scrollbar-width:thin}
+.sp-clips button.sec{flex:none;min-height:36px;color:#c3d8f3;padding:5px 10px;font-size:12px}
+.sp-clips button[aria-pressed=true]{background:#b6f2de;color:#122c40}
+.sp-table{min-width:0;display:grid;gap:9px}
+.sp-caption,.sp-card header{display:flex;justify-content:space-between;gap:8px;font-size:15px;align-items:center}
+.sp-caption small{color:#bcd2e3;font-size:13px}
+.sp-card{border-radius:14px;overflow:hidden;background:#0d1c34;border:1px solid #30405e;border-left:4px solid var(--hue);padding:10px 12px}
+.sp-card header b{color:var(--hue);min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.sp-card header strong{color:#f7fcff;font-weight:810;flex:none}
+.sp-card dl{display:flex;gap:9px;justify-content:space-between;margin:8px 0 0;font-size:13px}
+.sp-card dl div{display:grid;gap:3px}
+.sp-card dt{color:#abc5e0;font-size:11px;white-space:nowrap}.sp-card dd{margin:0;color:#e5f9ff;white-space:nowrap;font-weight:680}
+.sp-result[data-game=webtennis] dl{display:grid;grid-template-columns:repeat(3,1fr)}
+.sp-result+.sp-credit{display:block;width:max-content;margin:14px auto 0}
+@container (max-width:759px){
+  .sp-result,.sp-result[data-game=webtennis]{grid-template-columns:minmax(0,530px);gap:10px}
+  .sp-card{padding:8px 10px}.sp-card dl{font-size:12px;gap:5px}
+}
+@container (max-width:348px){.sp-card dl{font-size:11px}}
+
+
+/* Miniature racing. Speed and radar are drawn by the renderer. */
+.sp-options .sp-preview{background:#0c1c31;border:1px solid #9fd8ef28;gap:12px;border-radius:14px;padding:7px}
+.sp-preview canvas{display:block;width:min(38%,148px);height:auto;border-radius:12px}
+.sp-preview b{font-size:15px;color:#e0fff3}
+.sp-race-tools{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.sp-race-tools span{font-size:13px;color:#ddfaff;font-weight:670;text-align:center;font-variant-numeric:tabular-nums}
+.sp-race-tools button{white-space:nowrap}
+.sport button.sm[data-sp=mode][aria-pressed=true]{background:#143637;border-color:#6afbd080;color:#96f1dc;box-shadow:inset 0 -2px #55e3b977}
+.sport button.sm[data-sp=mode][aria-pressed=false]{color:#b5c2d6;background:#182338}
+.sp-webracing .sp-tip{font-variant-numeric:tabular-nums}
+.sp-webracing .sp-board canvas{cursor:pointer}
+.sport.sp-webracing .sp-action:not(.sp-primary){background:radial-gradient(circle at 35% 22%,#ffdac9,#ff9e8c 62%,#ed775e);box-shadow:0 4px #954938;color:#52201d;border-color:#ffd7c5}
+.sport.sp-webracing .sp-down.sp-action:not(.sp-primary){box-shadow:inset 0 3px 7px #6d252752}
+.sp-race-tools [data-sp=straight]:disabled{opacity:.6}
+.sp-out{opacity:.62}
+.sp-runner.sp-cut{background:#412335;border-color:#ff8981;box-shadow:inset 0 2px #ff9f81}
+.sp-runner.sp-following{background:#173d4e;border-color:var(--paint);box-shadow:inset 0 2px var(--paint)}
+.sport.sp-watching .sp-pads{display:none}
+.sport.sp-watching .sp-race-tools{gap:4px}
+.sport.sp-watching .sp-race-tools button.sm{padding-inline:6px;color:#a5f3e2}
+.sport.sp-watching .sp-board canvas{cursor:default}
+@media(orientation:portrait) and (max-width:850px){
+  .sport.sp-watching[data-pads=true] .sp-board{height:clamp(215px,calc(100svh - 275px),725px)}
+}
+.sport ::selection{background:transparent}
+.sp-pads,.sp-acts{pointer-events:auto}
+.sport canvas{display:block;max-height:none;outline:none}
+.sp-pads .sp-action,.sp-pads .sp-stick{user-select:none;-webkit-user-select:none;transition:filter .14s ease}
+.sport.sp-webracing{--space:clamp(260px,calc(100svh - 297px),724px)}
+.sport.sp-webracing[data-pads=true]{--space:clamp(226px,calc(100svh - 412px),672px)}
+.sport.sp-webracing.sp-focus:not([data-pads=true]){--space:calc(100dvh - 202px)}
+.sport.sp-webracing.sp-focus[data-pads=true]{--space:calc(100dvh - 337px)}
+.sport.sp-webracing .sp-board{max-height:none}
+@media(min-width:900px){
+  .sport.sp-webracing{gap:7px}
+  .sport .sp-menu button.sm,.sport .sp-race-tools button.sm{padding:8px 14px}
+  .sp-webracing .sp-menu strong{font-size:16px}
+  .sp-webracing .sp-race-tools span{font-size:14px}
+}
+@media(max-width:589px){
+  .sport.sp-webracing .sp-score{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .sp-webracing .sp-runner{padding:5px 4px;gap:0;text-align:center;display:grid;align-content:center}
+  .sp-webracing .sp-runner i{display:none}
+  .sp-webracing .sp-runner span{font-size:11px}
+  .sp-webracing .sp-runner b{font-size:13px}
+  .sport.sp-webracing .sp-race-tools button.sm{min-height:34px;padding:6px 13px}
+  .sport.sp-webracing[data-pads=true]:not(.sp-focus){--space:clamp(214px,calc(100svh - 379px),571px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .sport.sp-webracing.sp-focus .sp-stick{width:112px}
+  .sport.sp-focus[data-pads=true]{padding-top:5px;padding-bottom:5px;gap:5px}
+  .sport.sp-webracing.sp-focus[data-pads=true]{--space:calc(100dvh - 106px)}
+  .sport.sp-focus .sp-score{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sport.sp-webracing.sp-focus .sp-score{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  .sport.sp-webracing.sp-focus .sp-runner{display:flex;align-items:center;gap:3px;padding:4px 5px;font-size:11px;line-height:15px}
+  .sport.sp-webracing.sp-focus .sp-runner i{display:none}
+  .sport.sp-webracing.sp-focus[data-pads=true] .sp-race-tools{position:absolute;right:9px;top:20px;width:136px;display:grid;grid-template-columns:1fr 1fr}
+  .sport.sp-webracing.sp-focus[data-pads=true] .sp-race-tools span{grid-row:2;grid-column:1/-1;font-size:12px}
+  .sport.sp-focus[data-pads=true] .sp-menu button.sm{min-height:34px;padding:6px 9px}
+  .sport.sp-focus[data-pads=true] .sp-menu strong{padding-left:5px;font-size:12px}
+  .sport.sp-focus[data-pads=true] .sp-menu b{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px) and (max-width:735px){
+  .sport.sp-focus[data-pads=true]{padding-left:106px;padding-right:129px}
+  .sp-focus .sp-stick{width:91px;height:90px}
+  .sport.sp-focus.sp-webracing .sp-stick{width:91px;height:62px}
+  .sport.sp-focus .sp-action{width:51px;height:51px;font-size:13px}
+  .sport.sp-focus .sp-primary{width:59px;height:59px;font-size:15px}
+  .sport.sp-webracing.sp-focus[data-pads=true] .sp-race-tools{width:113px}
+}
+
+/* Tennis adapts the playing direction to the available canvas. */
+.sport.sp-webtennis .sp-board{width:min(100%,calc(var(--space) * 1.7));max-height:none}
+.sport.sp-webtennis[data-pads=false]:not(.sp-focus){--space:clamp(285px,calc(100svh - 268px),730px)}
+.sport.sp-webtennis[data-pads=true]:not(.sp-focus){--space:clamp(237px,calc(100svh - 344px),765px)}
+.sport.sp-webtennis .sp-menu b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px) and (orientation:portrait){
+  .sport.sp-webtennis[data-pads=true]:not(.sp-focus){--space:clamp(225px,calc(100svh - 335px),590px)}
+}
+@media(max-width:370px){
+  .sport.sp-webtennis .sp-menu {gap:3px}
+  .sport.sp-webtennis .sp-menu button.sm{padding:4px 5px}
+  .sport.sp-webtennis .sp-menu strong{padding-left:3px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .sport.sp-webtennis.sp-focus[data-pads=true]{--space:calc(100dvh - 110px)}
+  .sport.sp-webtennis.sp-focus .sp-board{width:min(100%,calc(var(--space) * 1.8))}
+  .sp-webtennis.sp-focus .sp-runner{padding:4px 6px}
+  .sp-webtennis.sp-focus .sp-menu button.sm{min-height:34px;padding:5px 7px}
+  .sport.sp-webtennis.sp-focus .sp-score{width:min(100%,calc(var(--space) * 1.8))}
+  .sp-result[data-game=webtennis] canvas{width:min(100%,calc(61svh * 1.67));aspect-ratio:1.67}
+}
+
+.sport.sp-websoccer .sp-board{width:min(100%,calc(var(--space) * 1.84));max-height:none}
+.sport.sp-websoccer[data-pads=false]:not(.sp-focus){--space:clamp(270px,calc(100svh - 266px),760px)}
+.sport.sp-websoccer[data-pads=true]:not(.sp-focus){--space:clamp(238px,calc(100svh - 347px),769px)}
+.sport.sp-websoccer .sp-menu b{font-size:clamp(12px,1.7vw,15px);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sp-result[data-game=websoccer] dl{display:grid;grid-template-columns:repeat(3,1fr)}
+.sport .sp-menu [hidden]{display:none!important}
+.sp-options [data-field=blue] strong{color:#8ec9ff}
+.sp-options [data-field=red] strong{color:#ff958b}
+@media(max-width:590px){
+  .sp-options [data-field=blue] button.sm,.sp-options [data-field=red] button.sm{padding:7px 9px}
+  .sp-options>div[data-field=blue],.sp-options>div[data-field=red]{align-items:baseline}
+}
+@media(max-width:371px){
+  .sport.sp-websoccer .sp-menu{gap:4px}
+  .sport.sp-websoccer .sp-menu strong{padding-left:3px;font-size:11px}
+  .sport.sp-websoccer .sp-menu b{font-size:11px}
+  .sport.sp-websoccer .sp-menu button.sm{font-size:11px;padding:3px 5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .sport.sp-websoccer.sp-focus[data-pads=true]{--space:calc(100dvh - 109px)}
+  .sp-websoccer.sp-focus .sp-runner{padding:4px 6px}
+  .sport.sp-websoccer.sp-focus .sp-menu button.sm{min-height:34px;padding:5px 8px}
+  .sport.sp-websoccer.sp-focus .sp-score{width:min(100%,calc(var(--space) * 1.84))}
+  .sp-result[data-game=websoccer] canvas{aspect-ratio:1.63}
+}

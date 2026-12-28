@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="nose" x1="0" x2=".95" y1=".23" y2=".55">
+      <stop stop-color="#ff9b15"/>
+      <stop offset=".23" stop-color="#ffe96a"/>
+      <stop offset=".45" stop-color="#ffc72e"/>
+      <stop offset=".76" stop-color="#ff8e08"/>
+      <stop offset="1" stop-color="#b4370a"/>
+    </linearGradient>
+    <linearGradient id="copper">
+      <stop stop-color="#a53e13"/>
+      <stop offset=".12" stop-color="#ff9534"/>
+      <stop offset=".28" stop-color="#ffe28b"/>
+      <stop offset=".38" stop-color="#ffbd47"/>
+      <stop offset=".7" stop-color="#e96916"/>
+      <stop offset=".88" stop-color="#a03316"/>
+      <stop offset="1" stop-color="#ff9941"/>
+    </linearGradient>
+    <linearGradient id="iron">
+      <stop stop-color="#2d1f37"/>
+      <stop offset=".23" stop-color="#695466"/>
+      <stop offset=".42" stop-color="#443346"/>
+      <stop offset=".85" stop-color="#241b31"/>
+      <stop offset="1" stop-color="#513045"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(45 32 32) translate(2.24 -2.68) scale(.93)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 33Q13 8 30-1Q32-2 34-1Q51 8 51 33V43L49 47V55Q53 57 51 60Q49 65 32 65T13 60Q11 57 15 55V47L13 43Z" fill="#1c1328" stroke="#1c1328" stroke-width="3.8"/>
+    <path d="M13 34Q13 8 30-1Q32-2 34-1Q51 8 51 34Q35 45 13 34Z" fill="url(#nose)"/>
+    <path d="M14 29Q16 6 32 0Q22 9 19 31Z" fill="#fff6a1"/>
+    <path d="M16 26Q18 12 29 5Q22 13 22 25Q20 30 16 26Z" fill="#fffdf0"/>
+    <path d="M42 8Q52 21 50 34Q32 43 14 34Q39 39 43 23Q45 17 42 8Z" fill="#c94a0c" opacity=".67"/>
+    <path d="M48 23L49 30M31 7L29 10" stroke="#ffe675" stroke-width="2"/>
+    <path d="M15 42H49V56Q32 64 15 56Z" fill="url(#copper)"/>
+    <path d="M15 47Q31 55 49 47V51Q29 57 15 49Z" fill="#8d2f17"/>
+    <path d="M13 32Q32 41 51 32V43Q32 53 13 43Z" fill="url(#iron)" stroke="#27182a" stroke-width="2"/>
+    <path d="M14 33Q32 41 50 33" stroke="#fff19d" stroke-width="2.3" fill="none"/>
+    <path d="M26 44L32 38L38 44L32 42Z" fill="#ffd83d"/>
+    <path d="M16 37L20 38V44L16 42Z" fill="#968890"/>
+    <path d="M15 55Q32 62 49 55Q52 55 51 60Q48 65 32 65Q16 65 13 60Q12 55 15 55Z" fill="url(#copper)" stroke="#401d21" stroke-width="2"/>
+    <path d="M15 56Q29 63 48 56" stroke="#ffda63" stroke-width="1.8" fill="none"/>
+    <path d="M16 56L21 58" stroke="#fffbd4" stroke-width="2.4"/>
+  </g>
+</svg>

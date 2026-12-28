@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e20">
+<title>好友联机游戏大厅 · 星夜游戏厅</title>
+<link rel="icon" href="/static/art/star.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/lounge.css?v=430">
+<script defer src="/ui/lounge.js?v=430"></script>
+</head>
+<body>
+<div id="app"><div class="center muted" style="margin-top:30vh">正在打开游戏厅…</div></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>document.addEventListener('DOMContentLoaded',()=>{
+  if(window.Hub&&window.RoomUI)Hub.boot();
+  else document.getElementById('app').innerHTML='<div class="empty-state">游戏厅加载遇到问题<button class="teal" onclick="location.reload()">重新加载</button></div>';
+});</script>
+</body>
+</html>

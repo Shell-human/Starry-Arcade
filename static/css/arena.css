@@ -1,0 +1,115 @@
+.av-main{max-width:980px;margin:0 auto;position:relative;color:#ecf5ff;user-select:none;-webkit-user-select:none}
+.av-hud,.av-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:8px 0}
+.av-hud{justify-content:space-between;min-height:34px;font-size:14px;font-variant-numeric:tabular-nums}
+.av-hud b{max-width:38%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:5px 8px;border-radius:9px}
+.av-hud b.current{background:#40548352;box-shadow:inset 0 -2px currentColor}
+.av-main canvas{margin:auto;display:block;touch-action:none;cursor:crosshair;max-width:100%}
+.av-controls button{min-height:40px;font-size:14px;padding:8px 15px}
+.av-controls input[type=range]{width:auto;max-width:37%;padding:0;accent-color:#5de5cc}
+.hxsvg{width:100%;display:block;overflow:visible;touch-action:manipulation}
+@media(max-width:650px){.av-hud{font-size:12px;gap:2px}.av-hud b{padding:4px}.av-controls button{padding:8px 11px}}
+/* Hex. Reuse the same axial grid for touch, keyboard, the lens and review. */
+#game-stage[data-game=hex]:not([data-phase=lobby]){
+  background:radial-gradient(ellipse at 74% 40%,#173c5f66,transparent 64%),
+    radial-gradient(ellipse at 23% 67%,#40234748,transparent 61%),#0e192f;
+}
+.av-main:has(.av-hx){max-width:850px}
+.av-hx{position:relative;width:min(100%,max(334px,calc(138dvh - 445px)));max-width:100%;margin:12px auto 9px}
+.hxsvg{font:650 14px system-ui;display:block;-webkit-touch-callout:none;user-select:none}
+.hxsvg.hx-on{touch-action:none}
+.hxsvg .hx-axis,.hxsvg .hx-seq{font-variant-numeric:tabular-nums;text-anchor:middle;dominant-baseline:central;fill:#a1b9d0;font-weight:680}
+.hxsvg .hx-seq{font-size:17px;font-weight:810;fill:#101c32;stroke:#ffffff70;stroke-width:.7px;paint-order:stroke}
+.hxcell{outline:none;cursor:default}
+.hxcell[aria-disabled=false]{cursor:crosshair}
+.hxcell:is(:hover,:focus){filter:none}
+.av-hx{--hx-tint:#fb8c86;--hx-bg:#9c434f;--hx-glow:#fbd6a7}
+.av-hx[data-color="blue"]{--hx-tint:#7cdeff;--hx-bg:#2164a1;--hx-glow:#c2f1ff}
+.hxcell:is(.hx-aim,.hx-pinned):not([aria-disabled=true]) .hx-face{
+  fill:var(--hx-bg);stroke:var(--hx-glow);stroke-width:3.8;filter:brightness(1.16)
+}
+.hxcell:focus-visible .hx-face{stroke:#faf9bc;stroke-width:3.8}
+.hxcell:is(.hx-1,.hx-2) .hx-face{filter:drop-shadow(0 1.75px 2px #040d205c)}
+.hx-connected .hx-face{filter:brightness(1.22)}
+@media(prefers-reduced-motion:no-preference){
+ .hxcell.hx-rise .hx-face{animation:hx-land .24s ease-out}
+ .hx-line{stroke-dasharray:1;animation:hx-win .6s ease-out both}
+ @keyframes hx-land{from{transform:scale(.56);opacity:.4}70%{transform:scale(1.08)}to{transform:scale(1);opacity:1}}
+ @keyframes hx-win{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+.hx-mag:not([hidden]){position:absolute;z-index:4;display:block;pointer-events:none;transform:translate(-50%,-50%);width:96px;height:96px;border:3px solid var(--hx-glow);border-radius:50%;background:#122441;box-shadow:0 6px 20px #0007;overflow:hidden}
+.hx-mag svg{display:block;width:100%;height:100%}
+.hx-mag b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:12px;background:#121d34f5;color:white;border-radius:8px;padding:2px 7px}
+.av-main:has(.av-hx) .av-hud{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);gap:8px;max-width:670px;margin:4px auto 10px}
+.av-main:has(.av-hx) .av-hud b{max-width:100%;justify-self:start;padding:8px 13px;background:#0f1b2f;border:1px solid #293957;border-radius:13px;font-size:14px}
+.av-main:has(.av-hx) .av-hud b:last-child{justify-self:end}
+.av-main:has(.av-hx) .av-hud b.current{border-color:currentColor;box-shadow:none;background:#1a2840}
+.hx-caption{white-space:nowrap;font-size:13px;color:#dde5f7}
+.hx-choices>div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;margin:0 auto 10px;font-variant-numeric:tabular-nums}
+.hx-choices p{font-size:13px;color:#d6c5a0;text-align:center;line-height:1.5;max-width:460px;margin:8px auto}
+.hx-choices strong{color:#8bedd8}
+.hx-choices span:empty{display:none}
+.hx-choices span{font-weight:700;color:#ffdf9b}
+.av-main:has(.av-hx) .av-controls{gap:7px}
+.av-main:has(.av-hx) .av-controls button{font-size:13px;padding-inline:13px}
+.av-controls button[data-hxp][aria-pressed=true]{background:#164249;color:#85f9d2;border-color:#46b9a2}
+.av-controls button[data-hx-ok]{min-width:85px}
+.hx-play-row{display:flex;align-items:center;gap:7px;width:min(100%,360px);justify-content:center}
+.hx-play-row input[type=range]{flex:1;max-width:none;min-width:70px}
+.av-main:has(.av-hx) .av-status{font-size:13px;color:#bbcee3}
+@media(max-width:530px){
+ .av-main:has(.av-hx) .av-hud{gap:4px}
+ .av-main:has(.av-hx) .av-hud b{font-size:12px;padding:8px}
+ .hx-caption{font-size:12px}
+ .av-main:has(.av-hx) .av-controls button{padding:7px 10px}
+ .av-hx{margin:22px auto}
+}
+@media(max-width:359px){
+ .av-main:has(.av-hx) .av-controls button{padding:6px 8px;font-size:12px}
+ .av-main:has(.av-hx) .av-hud b{padding:7px}
+ .hx-play-row{gap:5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .av-main:has(.av-hx){
+   display:grid;grid-template-columns:min(55vw,calc((100dvh - 83px - env(safe-area-inset-bottom))*1.48)) minmax(0,318px);
+   grid-template-rows:1fr repeat(6,max-content) 1fr;align-items:center;column-gap:14px;justify-content:center
+ }
+ .av-main:has(.av-hx):before,.av-main:has(.av-hx):after{content:'';grid-column:2;grid-row:1}
+ .av-main:has(.av-hx):after{grid-row:8}
+ .av-main:has(.av-hx) .av-body{display:contents}
+ .av-main:has(.av-hx)>:is(.av-hud,.av-end,.av-status),.av-body:has(.av-hx)>:is(.av-controls,.hx-choices){grid-column:2;min-width:0;width:100%;margin:3px 0}
+ .av-main:has(.av-hx) .av-hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .av-main:has(.av-hx) .av-hud b{font-size:12px;padding:6px 8px}
+ .av-hud .hx-caption{grid-row:2;grid-column:1/-1;text-align:center}
+ .av-main:has(.av-hx) .av-controls button{min-height:37px;padding:6px 9px;font-size:12px}
+ .av-body .av-hx{width:100%;grid-row:1/9;grid-column:1;margin:0}
+ .hx-choices>div{margin-bottom:3px;font-size:13px}
+ .hx-choices p{font-size:12px;margin:2px auto}
+ .av-main:has(.av-hx) .av-status{font-size:12px;padding:2px 0}
+ .av-main:has(.av-hx) .result-line{font-size:12px;margin:3px auto}
+ .av-main:has(.av-hx) .hx-play-row button{font-size:12px;padding:4px 7px}
+}
+/* Turn the geometry by 90° on tall phones, keeping labels upright. */
+.av-main .av-hud .hx-caption {
+  display:inline-flex;justify-content:center;align-items:center;gap:5px;
+  font-size:13px;font-weight:650;line-height:1.4;min-height:38px;
+  padding:4px 8px;box-shadow:none;border:1px solid #384e67;
+  color:#e1f5ff;background:#142840;border-radius:12px;
+}
+.av-main .av-hud .hx-caption span {font-size:18px;color:#82ebce;line-height:1}
+.av-main .av-hud .hx-caption:hover {background:#1f4453}
+.av-hx[data-direction=tall] {
+  width:min(100%,max(178px,calc((100dvh - var(--hx-reserve,258px) - env(safe-area-inset-bottom) - env(safe-area-inset-top))*var(--hx-ratio))));
+  margin:8px auto 10px;
+}
+.av-main:has([data-swap]) .av-hx[data-direction=tall] { --hx-reserve:318px }
+.av-main:has(.result-line) .av-hx[data-direction=tall] { --hx-reserve:357px }
+@media (max-width: 417px) {
+  .av-main .av-hud .hx-caption {font-size:12px;padding-inline:6px}
+  .av-main:has([data-swap]) .av-hx[data-direction=tall] { --hx-reserve:348px }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .av-main .av-hud .hx-caption {min-height:32px;justify-self:center;font-size:12px}
+  .av-main .av-hx[data-direction=tall] {
+    width:calc((100dvh - 84px - env(safe-area-inset-bottom))*var(--hx-ratio));margin:auto;
+  }
+}

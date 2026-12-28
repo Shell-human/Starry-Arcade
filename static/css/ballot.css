@@ -1,0 +1,111 @@
+/* Private room votes; a fresh switch menu is the only place that can launch. */
+button.next-vote,button.view-ballot {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;
+  background:#819eff0b;box-shadow:none;color:#c9d6ff;border:1px solid #9daff529;
+  font-size:13px;font-weight:700;padding:6px 12px;line-height:1.5;border-radius:12px;
+}
+button.next-vote:hover,button.view-ballot:hover {background:#4e5e8f52;color:white}
+button.next-vote svg,button.view-ballot svg {font-size:14px;flex:none}
+button.next-vote {margin:4px auto 11px}
+button.view-ballot {margin-inline-start:12px;padding:4px 10px;min-height:34px;vertical-align:middle}
+button.view-ballot[hidden],[data-tally][hidden] {display:none}
+.room-bar button.has-votes,.room-options button.has-votes,.sw-item {position:relative}
+.room-bar button.has-votes::after,.room-options button.has-votes::after {
+  content:'';position:absolute;top:2px;right:2px;background:#ac9fff;border-radius:50%;width:8px;height:8px;
+  box-shadow:0 0 0 2px #20304b;pointer-events:none;
+}
+.room-bar button.room-more.has-votes::after {display:none}
+[data-tally] {font-weight:750;font-size:12px;line-height:1.5;color:#a1f8e2;white-space:nowrap}
+.sw-item [data-tally] {position:absolute;z-index:1;right:3px;top:3px;background:#143b45;padding:2px 5px;border-radius:8px}
+.vote-modal {
+  width:min(100%,702px);max-width:702px;display:flex;flex-direction:column;
+  padding:22px;max-height:min(87dvh,785px);overflow:hidden;
+}
+.vote-modal h3 {margin-bottom:5px;line-height:1.45}
+.vote-modal h3 small {font-size:13px;font-weight:600;color:var(--muted);margin-left:8px}
+.vote-modal>p,.vote-progress {font-size:14px;line-height:1.55;margin:0 0 14px;color:#c3d3f2}
+.vote-find,.vote-progress,.vote-modal footer {display:flex;align-items:center;gap:10px}
+.vote-find input {flex:1;min-width:0}
+.vote-find select {width:137px}
+.vote-progress {min-height:40px;justify-content:space-between;font-size:13px;margin:0;padding:5px 1px}
+.vote-progress .vote-rank {
+  min-height:35px;background:none;box-shadow:none;border:0;text-align:left;color:#ffeeac;
+  font-size:inherit;padding:4px 0;line-height:1.4;opacity:1;
+}
+.vote-progress .vote-rank:enabled {text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffeeac61}
+.vote-progress .vote-rank:disabled {color:#b5c7e8}
+.vote-progress b {color:#a9efdc;text-align:right}
+.vote-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overscroll-behavior:contain;
+  padding:5px;overflow-y:auto;scroll-padding:8px;scrollbar-width:thin;overflow-anchor:none}
+.vote-list button {
+  background:#101d36;box-shadow:none;border:1px solid #9bb7ff29;
+  color:#f3f6ff;font-size:15px;font-weight:700;min-width:0;gap:6px;position:relative;
+  display:flex;align-items:center;justify-content:flex-start;text-align:left;
+  line-height:1.4;min-height:74px;padding:9px 8px;overflow-wrap:anywhere;
+}
+.vote-list button[aria-pressed=true] {background:#153742;border-color:#7ee8c9}
+.vote-list button:hover {border-color:#94ebd991;box-shadow:none}
+.vote-list .game-art {width:48px;flex:none;margin:0}
+.vote-list small {display:block;font-size:12px;color:#b5c7e8;font-weight:550;margin-top:4px}
+.vote-list strong {position:absolute;right:6px;bottom:5px}
+.vote-list button .ui-ico {
+  position:absolute;bottom:5px;left:5px;width:19px;height:19px;
+  border-radius:50%;padding:3px;background:#8bf2d0;color:#112f38;stroke-width:3px;
+}
+.vote-list button[aria-pressed=false] .ui-ico {display:none}
+.vote-list .empty-state {grid-column:1/-1;padding:24px 6px;margin:0}
+.vote-modal footer {padding-top:13px}
+.vote-modal footer button {flex:1;min-height:45px}
+@media(max-width:725px) {
+  .vote-modal {padding:16px}
+  .vote-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .vote-list button {font-size:14px;padding:6px;gap:4px;min-height:66px}
+  .vote-list .game-art {width:39px}
+  .vote-find select {width:115px;font-size:15px;padding-inline:6px}
+  .vote-find input {font-size:16px;padding-inline:8px}
+  .vote-progress {font-size:12px}
+}
+@media(max-width:640px) {
+  .room-bar button.room-more.has-votes::after {display:block}
+  .modal-bg:has(.vote-modal) {align-items:flex-end}
+  .modal.vote-modal {max-height:90dvh}
+  .vote-modal>p {font-size:13px}
+  .vote-list button {position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);padding:8px 5px}
+  .vote-list button strong {right:5px;bottom:4px}
+  .vote-list small {margin:5px 0 0}
+  .vote-list .game-art {width:40px}
+}
+@media(max-width:360px) {
+  .vote-modal {padding:13px 10px}
+  .vote-modal h3 {margin-right:8px}
+  .vote-modal h3 small {margin-left:0;font-size:12px}
+  .vote-modal footer button {font-size:14px;white-space:nowrap;padding:7px}
+  .vote-list button {grid-template-columns:31px minmax(0,1fr);font-size:13px;align-items:start;min-height:79px}
+  .vote-list .game-art {width:31px;align-self:center}
+  .vote-progress {gap:4px}
+  .vote-find {gap:6px}
+  .vote-find select {width:105px}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .modal.vote-modal {
+    max-height:calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    display:grid;gap:4px 15px;grid-template-columns:minmax(142px,30%) 1fr;
+    grid-template-rows:auto auto 1fr auto;padding:13px;
+  }
+  .vote-modal .sheet-x {left:10px;right:auto;top:8px}
+  .vote-modal h3 {grid-row:1;grid-column:1;padding:0 0 0 43px;margin:0;font-size:17px}
+  .vote-modal h3 small {display:block;margin-left:0;font-size:12px}
+  .vote-modal>p {grid-column:1;grid-row:2;margin:4px 0;font-size:12px}
+  .vote-progress {grid-column:1;grid-row:3;display:grid;align-content:center;gap:3px;margin:0;font-size:12px}
+  .vote-progress b {text-align:left}
+  .vote-find {grid-column:2;grid-row:1}
+  .vote-find select {width:115px;font-size:14px}
+  .vote-find input,.vote-find select {min-height:36px;padding:6px}
+  .vote-list {grid-column:2;grid-row:2/5;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:6px}
+  .vote-list button {min-height:65px;padding:6px;gap:4px;font-size:13px}
+  .vote-list .game-art {width:36px}
+  .vote-modal footer {grid-row:4;grid-column:1;flex-direction:column;gap:5px;padding:0}
+  .vote-modal footer button {min-height:36px;font-size:13px;width:100%;padding:5px}
+  .vote-progress .vote-rank {min-height:29px;padding:0}
+  button.next-vote {margin-bottom:3px}
+}

@@ -1,0 +1,1 @@
+export const keys=('x y z heading speed human lap rank offroad wrongT drifting driftDir driftTier boostT spinT spinDir shockT invulnT falling fallT item itemCharges finished place finishTime steerVis wheelSpin driftCharge idx lastCp braking').split(' ')

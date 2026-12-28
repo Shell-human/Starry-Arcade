@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e20">
+<meta name="referrer" content="no-referrer">
+<title>开源项目、许可与源码 · 星夜游戏厅</title>
+<link rel="icon" href="/static/art/star.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+html{background:#090e20;color-scheme:dark;scroll-padding-top:18px}
+body{margin:0 auto;max-width:1016px;padding:env(safe-area-inset-top) max(4%,env(safe-area-inset-right)) calc(42px + env(safe-area-inset-bottom)) max(4%,env(safe-area-inset-left));background:radial-gradient(ellipse 560px 420px at 36% 0,#202b5859,transparent);color:#f3f6ff;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#83eede;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#83eede62;overflow-wrap:anywhere}
+a:hover,a:focus-visible{color:white;text-decoration-color:currentColor}
+a:focus-visible{outline:3px solid #ffd478;outline-offset:2px;border-radius:6px}
+header,footer,nav,.links,.back,.download{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:12px;padding:11px 0}
+.back{color:inherit;text-decoration:none;font-weight:800;gap:9px;min-height:44px}
+header span,footer{color:#b6c4e1;font-size:14px}
+.hero{padding:34px 30px;isolation:isolate;position:relative;background:#060933;border:1px solid #a598e330;overflow:hidden;border-radius:22px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#192856 0%,#131d4bda 35%,#090d3300 64%),url(/static/art/cosmos.avif) right center/auto 100% no-repeat;z-index:-1}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4.8vw,40px);letter-spacing:.03em;line-height:1.15}
+h1 span{color:#71efce}
+.hero p{color:#e1e8ff;font-size:15px;max-width:min(48%,370px);margin-top:14px}
+.package{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#132841;border:1px solid #50868185;border-radius:17px;padding:19px 22px;margin-top:14px}
+.package h2{font-size:17px}
+.package p,article p{font-size:14px;color:#becbe7;margin-top:4px}
+.download,nav a,.license{border-radius:11px;text-decoration:none;min-height:44px;justify-content:center;font-size:14px;font-weight:650}
+.download{flex-shrink:0;padding:0 18px;gap:8px;color:#0a2633;background:#74ebce}
+.download:hover,.download:focus-visible{color:#0a2633;background:#b6ffed}
+nav{gap:9px;flex-wrap:wrap;margin-top:20px}
+nav a,.license{display:inline-flex;align-items:center;color:#e0e8ff;background:#18243b;border:1px solid #374764;padding:0 15px}
+nav a:hover,.license:hover{background:#243654}
+section{margin-top:28px}
+section h2{display:flex;gap:10px;align-items:center;font-size:19px;line-height:1.35;margin-bottom:13px}
+section h2::before{content:"";height:17px;width:5px;border-radius:5px;background:#71efce}
+article{display:grid;grid-template-columns:78px minmax(0,1fr) auto;column-gap:21px;align-items:center;border-top:1px solid #809bd232;padding:19px 0}
+h3{font-size:17px;line-height:1.42}
+.art{background:url(/static/art/set3.avif) var(--x) var(--y)/400% 300% no-repeat;width:100%;aspect-ratio:1;border-radius:17px;mix-blend-mode:screen}
+.links{justify-content:space-between;margin:6px 0 -8px;gap:12px;font-size:14px}
+.links a{display:inline-flex;align-items:center;min-height:39px}
+.project::after{content:"↗";margin-left:.4em}
+.license{font-variant-numeric:tabular-nums;font-size:13px;min-width:105px;text-align:center}
+footer{border-top:1px solid #809bd232;padding-top:21px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:651px){
+ .links{display:contents}
+ .project{grid-column:2;justify-self:start;margin-bottom:-8px}
+ .license{grid-column:3;grid-row:1/3;align-self:center}
+ .art{grid-row:1/3}
+}
+@media(min-width:1200px){body{padding-left:48px;padding-right:48px}}
+@media(max-width:800px){
+ .hero{padding:24px 20px}.hero::before{background-size:auto,auto 87%}
+ .package{gap:12px;padding:16px}
+ article{grid-template-columns:66px minmax(0,1fr) auto;column-gap:15px}
+}
+@media(max-width:650px){
+ .hero{padding:0;background:#141f3b}
+ .hero::before{height:108px;background-size:auto,auto 100%;background-position:0 0,right center}
+ .hero h1{min-height:108px;padding-left:16px;display:flex;flex-direction:column;justify-content:center}
+ .hero p{max-width:none;font-size:14px;margin:0;padding:12px 16px}
+ h1 span{display:block;margin-top:4px}
+ .package{display:block}.download{margin-top:13px}
+ nav{flex-wrap:nowrap;gap:6px}nav a{flex:1;padding:0 4px;font-size:13px}
+ article{grid-template-columns:52px minmax(0,1fr);gap:4px 13px;align-items:start;padding-block:16px}
+ .art{border-radius:12px}
+ h3{font-size:16px}
+ article p{margin-top:3px}
+ .links{grid-column:1/-1;margin:0;gap:8px}
+ .links a{min-height:42px}.license{font-size:12px;min-width:auto;padding:0 11px;white-space:nowrap}
+ section{margin-top:24px}
+ footer{font-size:13px}
+}
+@media(max-width:390px){.hero::before{background-size:auto,auto 87%}.links .project{font-size:13px}}
+@media(max-width:350px){.hero::before{background-size:auto,auto 78%}.hero h1{padding-left:12px;font-size:25px}nav a{font-size:12px}.links{font-size:12px}.license{padding:0 7px}}
+@media(forced-colors:active){.download{border:1px solid ButtonText}.art{mix-blend-mode:normal}}
+</style>
+</head>
+<body id="top">
+<header><a class="back" href="/"><img alt="" src="/static/art/star.svg" width="28" height="28">星夜游戏厅</a><span>版本 4.3.1</span></header>
+<main>
+<div class="hero">
+<h1>开源项目<span>与许可</span></h1>
+<p>这里列出大厅使用的项目、原作者的许可和我们所做的改动。感谢每一位贡献者。</p>
+</div>
+<div class="package">
+<div><h2>竞技游戏组件源码</h2><p>包含 3D 台球、六贯棋、冰泡对决和无人机前线的源码、改动与构建说明。</p></div>
+<a class="download" href="/static/packs/arena/sources.zip" download="Starry-Arena-Sources.zip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.1" aria-hidden="true"><path d="M12 3v11M7 9l5 5 5-5M4 15v5h16v-5"/></svg>下载源码 ZIP</a>
+</div>
+<nav aria-label="按用途浏览"><a href="#tables">棋牌与聚会</a><a href="#arcade">动作与体育</a><a href="#shared">通用组件</a></nav>
+<section id="tables" aria-labelledby="title-0"><h2 id="title-0">棋牌与聚会</h2>
+<article>
+<span class="art" aria-hidden="true" style="--x:33.333333333333336%;--y:0%"></span>
+<div><h3>桌游规则与电脑对手</h3><p>采用 DeskPark 的规则和电脑对手，重做斗地主、四川麻将、掼蛋、国际象棋、魔法出包、宝石商会和卡旦岛的界面与联机，并接入德州扑克电脑玩家。</p></div>
+<div class="links"><a class="project" href="https://github.com/solitern/DeskPark" rel="noreferrer">solitern/DeskPark</a>
+<a class="license" href="/static/packs/desk/LICENSE.txt" aria-label="桌游规则与电脑对手的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:33.333333333333336%;--y:50%"></span>
+<div><h3>暗号截听</h3><p>移植两队传递暗号与截听的规则，另写中文词库和电台界面。</p></div>
+<div class="links"><a class="project" href="https://github.com/ZinkLu/decrypto-the-game" rel="noreferrer">ZinkLu/decrypto-the-game</a>
+<a class="license" href="/static/packs/partyplus/LICENSE.txt" aria-label="暗号截听的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:66.66666666666667%;--y:100%"></span>
+<div><h3>真假答案、分屏卡丁车</h3><p>重新编写中文题库。卡丁车沿用原赛道和道具，改进物理、手动转向、追车视角、场景光照与多人同步。</p></div>
+<div class="links"><a class="project" href="https://github.com/virgilvox/doot-games" rel="noreferrer">virgilvox/doot-games</a>
+<a class="license" href="/static/packs/partyplus/LICENSE.txt" aria-label="真假答案、分屏卡丁车的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:0%;--y:100%"></span>
+<div><h3>六贯棋</h3><p>用棋盘和路径组件标示连通的最短胜路，加入在线对局与逐手复盘。</p></div>
+<div class="links"><a class="project" href="https://github.com/playhex/playhex" rel="noreferrer">playhex/playhex</a>
+<a class="license" href="/static/packs/arena/hex-LICENSE.txt" aria-label="六贯棋的 AGPL-3.0 许可">AGPL-3.0 许可</a></div></article>
+</section>
+<section id="arcade" aria-labelledby="title-1"><h2 id="title-1">动作与体育</h2>
+<article>
+<span class="art" aria-hidden="true" style="--x:0%;--y:0%"></span>
+<div><h3>桌面飞车</h3><p>改进赛车物理，重绘透视赛道与立体车身，加入手动转向、弯道提示、房间同步、淘汰和集星赛。</p></div>
+<div class="links"><a class="project" href="https://github.com/markclausing/webracing" rel="noreferrer">markclausing/webracing</a>
+<a class="license" href="/static/packs/sports/webracing/LICENSE" aria-label="桌面飞车的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:66.66666666666667%;--y:50%"></span>
+<div><h3>街机网球</h3><p>沿用球场运动模拟，加入训练、击球时机提示和双人联机。</p></div>
+<div class="links"><a class="project" href="https://github.com/markclausing/webtennis" rel="noreferrer">markclausing/webtennis</a>
+<a class="license" href="/static/packs/sports/webtennis/LICENSE" aria-label="街机网球的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:100%;--y:50%"></span>
+<div><h3>像素足球</h3><p>沿用球员和足球运动模拟，加入传球指示、点球大战和双人联机。</p></div>
+<div class="links"><a class="project" href="https://github.com/markclausing/websoccer" rel="noreferrer">markclausing/websoccer</a>
+<a class="license" href="/static/packs/sports/websoccer/LICENSE" aria-label="像素足球的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:66.66666666666667%;--y:0%"></span>
+<div><h3>无人机前线</h3><p>采用战斗模拟、地图生成器和电脑指挥官，加入小队编组、定时赛和触控指挥。</p></div>
+<div class="links"><a class="project" href="https://github.com/simonw/battledrones" rel="noreferrer">simonw/battledrones</a>
+<a class="license" href="/static/packs/arena/drones-LICENSE.txt" aria-label="无人机前线的 Apache-2.0 许可">Apache-2.0 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:100%;--y:0%"></span>
+<div><h3>3D 台球</h3><p>使用击杆、摩擦和碰撞模型，重新设计球桌、视角、旋转控制与练习模式。</p></div>
+<div class="links"><a class="project" href="https://github.com/tailuge/billiards" rel="noreferrer">tailuge/billiards</a>
+<a class="license" href="/static/packs/arena/pool-LICENSE.txt" aria-label="3D 台球的 GPL-3.0 许可">GPL-3.0 许可</a></div></article>
+<article>
+<span class="art" aria-hidden="true" style="--x:33.333333333333336%;--y:100%"></span>
+<div><h3>冰泡对决</h3><p>移植连通消除和悬空判断，另做瞄准、计分、对战和救援玩法。</p></div>
+<div class="links"><a class="project" href="https://github.com/dchau360/frozen-bubble-sdl3" rel="noreferrer">dchau360/frozen-bubble-sdl3</a>
+<a class="license" href="/static/packs/arena/ice-COPYING.txt" aria-label="冰泡对决的 GPL-2.0 许可">GPL-2.0 许可</a></div></article>
+</section>
+<section id="shared" aria-labelledby="title-2"><h2 id="title-2">通用组件</h2>
+<article>
+<span class="art" aria-hidden="true" style="--x:100%;--y:100%"></span>
+<div><h3>三维图形与向量运算</h3><p>用于分屏卡丁车的场景渲染与 3D 台球的向量运算。</p></div>
+<div class="links"><a class="project" href="https://github.com/mrdoob/three.js" rel="noreferrer">mrdoob/three.js</a>
+<a class="license" href="/static/packs/arena/three-LICENSE.txt" aria-label="三维图形与向量运算的 MIT 许可">MIT 许可</a></div></article>
+<article>
+<img class="art" src="/static/art/star.svg" alt="" style="background:none">
+<div><h3>房间邀请二维码</h3><p>用本机浏览器将邀请链接转成二维码，无需向第三方发送房间号。</p></div>
+<div class="links"><a class="project" href="https://github.com/kazuhikoarase/qrcode-generator" rel="noreferrer">kazuhikoarase/qrcode-generator 1.4.4</a>
+<a class="license" href="/static/packs/qr/LICENSE.txt" aria-label="房间邀请二维码的 MIT 许可">MIT 许可</a></div></article>
+</section>
+</main>
+<footer><a href="/">← 回到游戏厅</a><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "starry-arcade",
+  "version": "4.3.1",
+  "private": true,
+  "description": "星夜游戏厅的可选本地测试工具",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node qa/sfx_bank.cjs && node qa/seat_cache.cjs && node qa/spell_pairs.cjs && node qa/gem_plan.cjs && node qa/island_harvest.cjs && node qa/tennis_physics.mjs && node qa/soccer_rules.mjs && node qa/shootout.mjs",
+    "test:racing": "node qa/chase_camera.mjs && node qa/racing_invariants.mjs && node qa/test_kart_engine.cjs",
+    "test:browser": "node qa/room_shell.cjs && node qa/table_result.cjs",
+    "test:walk": "node qa/walk.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "chess.js": "1.4.0",
+    "jsqr": "1.4.0",
+    "playwright-core": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}

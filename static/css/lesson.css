@@ -1,0 +1,127 @@
+/* One contained exercise, reachable from the rulebook. No page-level selectors. */
+.modal.lesson{
+ --ink:#eff6ff;--fresh:#84f5dc;--amber:#ffda93;--text2:#bed0ee;
+ --field:#0d1931;--pad:clamp(10px,2.7vw,20px);
+ --ls-height:min(296px,37svh);
+ width:min(100%,496px);max-width:none;max-height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:14px;
+ padding:var(--pad);color:var(--ink);line-height:1.55;font-size:15px;
+ border-color:#89bced55;box-shadow:0 22px 95px #020519a6,inset 0 1px 0 #afd8ff14;
+ background:
+ radial-gradient(ellipse at 0 -8%,#3551797a,transparent 60%),
+ linear-gradient(163deg,#1b2a46,#0e182f 88%);
+ font-variant-numeric:tabular-nums;
+}
+.ls-head{display:flex;gap:12px;align-items:center;padding-right:36px}
+.ls-head .game-art{width:61px;flex:none;margin:0;filter:drop-shadow(0 4px 11px #08122370)}
+.ls-head small{color:var(--fresh);letter-spacing:.5px;font-size:13px;font-weight:650}
+.ls-head i{color:#adbdd9;font-style:normal;margin-inline:2px}
+.ls-head h2{font-size:23px;margin:2px 0 0;line-height:1.36}
+.ls-goal{font-size:16px;line-height:1.6;font-weight:630;text-wrap:pretty}
+.ls-note{
+ display:flex;align-items:flex-start;gap:9px;min-height:4.2em;line-height:1.55;
+ border-radius:13px;color:#d1e3ff;background:#88aeef10;
+ padding:10px 12px;font-size:14px;font-weight:500;text-wrap:pretty
+}
+.ls-note i{color:#92bcfa;font-size:15px}
+.ls-note[data-tone=ok]{background:#62ffd01a;color:#b4ffed}
+.ls-note[data-tone=ok] i{color:var(--fresh)}
+.ls-note[data-tone=hint]{color:#ffe4b3;background:#ffc15b13}
+.ls-note[data-tone=hint] i{color:#ffd274}
+.ls-note[data-tone=retry]{color:#ffd6c4;background:#ff975615}
+.ls-note[data-tone=retry] i{color:#ffb08e}
+.ls-note .ui-ico{vertical-align:-.2em}
+.ls-pad{
+ container-type:inline-size;position:relative;isolation:isolate;
+ overflow:hidden;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);
+ padding:13px;border-radius:17px;
+ background:radial-gradient(ellipse at center,#1c3856,#0a152b);
+ border:1px solid #86abdb3d;box-shadow:inset 0 1px 10px #02081d66;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.lesson[data-complete] .ls-pad{border-color:#79f2d4a3;box-shadow:0 0 20px #74f1dc14,inset 0 0 26px #54e9ac12}
+.lesson[data-complete] .ls-pad :is(button,input,textarea,select){pointer-events:none}
+.ls-scene,.ls-actions{min-width:0;width:100%;text-align:center}
+.ls-scene{display:grid;align-content:center;justify-items:center;gap:10px;grid-template-columns:minmax(0,1fr);position:relative}
+.ls-actions:not(:empty){margin-top:11px}
+.ls-actions,.ls-row,.ls-buttons{display:flex;align-items:center;justify-content:center;gap:8px}
+.ls-scene .ls-row{width:100%}
+.ls-buttons{justify-content:flex-start}
+.ls-buttons button,.lesson .ls-pick{
+ display:inline-flex;align-items:center;justify-content:center;min-width:0;font-size:15px;
+ line-height:1.25;min-height:43px;gap:5px;padding:8px 13px;touch-action:manipulation;
+ border-radius:12px;
+}
+.lesson .ls-pick{padding-inline:9px}
+.lesson .ls-pick,.ls-buttons button:not(.teal){
+ border:1px solid #96bbf137;color:#e2edff;
+ background:linear-gradient(154deg,#294364,#1e3250);
+ box-shadow:inset 0 1px 0 #b7ceff0c,0 2px 4px #04091b38
+}
+.lesson .ls-pick:disabled{opacity:.52}
+.lesson .ls-pick[aria-pressed=true],.lesson .ls-loud{
+ color:#0b3836;border-color:#98f8de;background:linear-gradient(160deg,#b5fae7,#65dfc2);font-weight:800
+}
+.lesson .ls-go{background:linear-gradient(145deg,#ffe3a4,#ffc56e);color:#3a2608;border-color:#ffdc8d}
+.ls-buttons [data-ls-back]{flex:1;margin-left:auto;max-width:58%}
+.ls-buttons .ui-ico{width:16px;height:16px}
+.ls-actions>.ls-pick{flex:1}
+.ls-actions input[type=range]{width:100%;margin:0;min-width:0;height:40px;padding:0;border:0;background:transparent;accent-color:var(--fresh);touch-action:pan-y}
+.lesson .ls-pad button:focus-visible,.lesson .ls-pad input:focus-visible{outline:3px solid #92f4ff;outline-offset:0;z-index:5}
+.lesson .ls-pad .ls-beacon:not(:focus-visible){outline:3px solid #ffd477;outline-offset:-3px;box-shadow:inset 0 0 14px #ffc44b90,0 0 10px #feae5850;z-index:3}
+.ls-pad [hidden]{display:none!important}
+.ls-scene>svg,.ls-scene>canvas{display:block;max-width:100%;height:auto}
+.ls-caption{color:var(--text2);font-size:13px;text-align:center;line-height:1.46}
+.ls-caption b{color:var(--amber)}
+@media(max-width:520px),(max-height:650px) {
+ .modal.lesson{gap:11px;--pad:15px;font-size:14px;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .ls-pad{padding:10px;border-radius:15px}
+ .ls-head .game-art{width:51px}
+ .ls-head h2{font-size:21px}
+ .ls-goal{font-size:15px}
+ .ls-buttons button,.lesson .ls-pick{font-size:14px;padding-inline:8px;min-height:42px}
+}
+@media(max-width:367px),(max-height:616px) {
+ .modal.lesson{--pad:11px;gap:8px}
+ .ls-head{gap:9px}
+ .ls-head h2{font-size:19px}
+ .ls-head small{font-size:12px;letter-spacing:0}
+ .ls-head .game-art{width:43px}
+ .ls-goal{font-size:14px;line-height:1.5}
+ .ls-note{padding:7px 9px;font-size:13px;gap:5px;min-height:4.17em}
+ .ls-pad{padding:8px}
+ .ls-buttons,.ls-actions,.ls-row{gap:6px}
+ .ls-buttons button,.lesson .ls-pick{font-size:13px;padding-inline:6px;min-height:39px}
+ .ls-actions:not(:empty){margin-top:8px}
+ .ls-buttons button{gap:3px}
+ .ls-buttons .ui-ico{width:15px}
+ .ls-scene{gap:7px}
+ .ls-caption{font-size:12px}
+}
+@media (orientation:landscape) and (max-height:550px) and (min-width:520px){
+ .modal.lesson{
+   width:min(100%,870px);--ls-height:min(305px,calc(100svh - 86px));
+   grid-template-columns:minmax(192px,0.84fr) minmax(0,1.16fr);
+   grid-template-areas:'head pad' 'goal pad' 'note pad' 'buttons pad';
+   grid-template-rows:auto 1fr auto auto;
+   max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+   align-items:center;column-gap:14px;
+ }
+ .lesson .sheet-x{left:calc(42% - 43px);right:auto;top:8px;width:34px;height:34px}
+ .ls-pad{grid-area:pad}
+ .ls-head{grid-area:head}
+ .ls-goal{grid-area:goal}
+ .ls-note{grid-area:note}
+ .ls-buttons{grid-area:buttons}
+ .ls-buttons button{padding-inline:6px}
+ .ls-buttons .ui-ico{display:none}
+ .ls-head .game-art{width:38px}
+ .ls-head h2{font-size:18px}
+ .ls-head small{font-size:12px}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:637px){
+ .ls-head .game-art{display:none}
+ .ls-buttons button{font-size:13px}
+ .modal.lesson{column-gap:9px}
+ .ls-head h2{font-size:17px}
+}
