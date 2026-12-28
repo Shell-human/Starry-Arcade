@@ -20,6 +20,12 @@
 
 草稿按队隔离，`words` 只含本队，`all_words` 仅在终局提供。未填写的位置必须保留 0，不能因数组压缩把 C 格挪到 A 格。遮挡本队词时一并隐藏发报号码，切换窗口、离开页面、断线回座和 20 秒到期都应重新遮挡。打开房间设置时禁用解码快捷键。
 
+## Code Intercept · 双语界面
+
+The CODES deck in [english_words.py](../../../games/english_words.py) supplies four private words per team. A team with no complete transmission or guess cannot win by waiting for its opponents to time out.
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。胜方若从未发出完整线索、也没提交过完整猜测，则 `no_contest` 为真。两队全部挂机也不计战绩。有效的完整超时草稿按正常提交处理。英文线索按独立单词检查泄题，标点和大小写不能绕过检查。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 四人局发报后先填 C 格并刷新，另一队不能读取草稿。设置面板按数字应无影响。核对前三回合截听权限，在小屏展开规则后应仍能看到倒计时。
@@ -28,6 +34,7 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。`EXPIRE=1` 会等待一次真实的猜测超时。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_radio_quiz.py'
 export HOST=http://127.0.0.1:15929 OUT=qa-results/encrypto
 EXPIRE=1 node qa/radio_quiz_play.cjs radio

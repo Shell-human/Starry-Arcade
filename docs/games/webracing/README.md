@@ -42,6 +42,10 @@
 
 原作 Mark Clausing，保留 [MIT 许可](../../../static/packs/sports/webracing/LICENSE)。
 
+## 双语回放
+
+[英文词表](../../../static/js/i18n/sports.js) 和 [回放](../../../static/js/sports_review.js) 共享比赛术语。可在对局或回放中切换中英文，复测时同时检查车手昵称、回放进度和导出的图片。
+
 ## 复测
 
 从项目根运行。先完成项目的 Python 环境配置，使用可运行 ES 模块的 Node.js。以下测试不需要启动服务器。
@@ -57,6 +61,7 @@ node qa/chase_camera.mjs
 
 ```sh
 export HOST=http://127.0.0.1:15929
+UI_LANG=en node qa/tiny_play.cjs reverse star drop
 node qa/racing_manual.cjs steer throttle laps reverse
 node qa/racing_manual.cjs idle coast
 node qa/tiny_play.cjs solo reverse desk star drop pool

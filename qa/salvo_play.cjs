@@ -134,7 +134,7 @@ async function fight(browser,mode,devices,opts={}){
   await option(p,'mode',mode);
   if(opts.ai){
     for(let i=0;i<opts.ai;i++){
-      await p.hit('button:has-text("添加 AI")');
+      await p.hit('.lobby-actions button[onclick*="add_ai"]');
       await p.until(n=>Hub.getState().players.length===n,sides.length+i+1);
     }
     await option(p,'level','easy');

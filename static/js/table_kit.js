@@ -2,6 +2,32 @@
 window.TableKit=(()=>{
   'use strict';
   const H=Hub;
+  const helpRule='托管或直接照用电脑提示超过一半决策时，不记个人胜利和房间加分。';
+  let noticeDeal;
+  function assistNotice(g){
+    if(noticeDeal===g.deal)return;
+    noticeDeal=g.deal;
+    H.toast(helpRule,4300);
+  }
+  function delegate(g){
+    if(!g.auto)assistNotice(g);
+    H.sendAction('desk_auto',{on:!g.auto});
+  }
+  const assisted=(g,i)=>!!g.winner?.assisted?.includes(g.seats[i]);
+  // A six-character cut loses the final letter of short names like "Nova AI".
+  // Match the available width in East Asian cells and compact Latin letters.
+  function compactName(value){
+    let used=0,label='';
+    for(const ch of value){
+      used+=ch.codePointAt(0)<128 ? 1 : 2;
+      if(used>12)break;
+      label+=ch;
+    }
+    return H.esc(label.trimEnd());
+  }
+  const markerFor=(g,i)=>assisted(g,i)?' · 辅助':'';
+  const helpResult=g=>g.winner?.assisted?.length
+    ?'<p class="sheet-note">辅助席保留桌面成绩，不记个人胜利和房间加分。扣分照常。</p>':'';
   const load=(key,def=false)=>{try{const raw=localStorage.getItem('table:'+key);return raw==null?def:raw==='1'}catch{return def}};
   const save=(key,value)=>{try{localStorage.setItem('table:'+key,value?'1':'0')}catch{}};
   function record({key,title,frame,detail,columns,rows,accent='#72edce',label}) {
@@ -293,12 +319,16 @@ window.TableKit=(()=>{
     const label=g.phase==='ended'?'本盘结束 · 查看结算':active?'轮到你了 · 返回牌桌':'实时更新 · 返回牌桌';
     if(back.textContent!==label)back.textContent=label;
     back.className=active?'gold':'sec';
+    window.ArcadeLang?.refresh?.(back);
     const old=dialog.scrollTop,edge=back.getBoundingClientRect().bottom;
     const anchor=old>6&&[...body.querySelectorAll('[data-keep]')].find(el=>el.getBoundingClientRect().bottom>edge);
     const top=anchor&&anchor.getBoundingClientRect().top;
     const details=body.querySelector('details');
     const expanded=details?.open,focused=details?.contains(document.activeElement);
     body.innerHTML=paint(g,g.desk);
+    // Measure only the final translated rows so a new play never scrolls
+    // a reader away from the entry they are reviewing.
+    window.ArcadeLang?.refresh?.(body);
     const updated=body.querySelector('details');
     if(expanded&&updated)updated.open=true;
     if(focused)updated?.querySelector('summary')?.focus({preventScroll:true});
@@ -359,5 +389,6 @@ window.TableKit=(()=>{
     const a=layer.animate([{opacity:1},{opacity:1}],{duration:700});
     a.onfinish=a.oncancel=()=>layer.remove();
   }
-  return {record,peek,save,load,paper,pips,portrait,tone,matchMoves,rackKeys,liveSheet,syncSheet,logCards,marker,burst};
+  return {record,peek,save,load,paper,pips,portrait,tone,matchMoves,rackKeys,liveSheet,syncSheet,logCards,marker,burst,
+    delegate,assistNotice,assisted,markerFor,helpRule,helpResult,compactName};
 })();

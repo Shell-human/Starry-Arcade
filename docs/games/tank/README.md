@@ -21,11 +21,16 @@
 2. [控制与渲染](../../../static/js/g_tank.js) 的 `mount` 将输入换算到 800×560 世界坐标。竖图向右旋转了 90°，转向、触屏坐标和摇杆都要做逆变换。`hull` 和 `angle` 分别表示车身与炮塔方向。示例 `Hub.sendRaw({type:"tk_input",round:Hub.getState().game.round,dx:1,dy:0,aim:1.57,fire:true,held:false})` 表示向右移动、朝下单发。`held` 控制持续射击。回座或复活时释放旧输入。
 3. 初始数据取 `game.snap`，后续帧取 `tk_tick.state`。`zone` 和 `core` 只在对应模式存在。[瞄准线](../../../static/js/tank_path.js) 应与服务端的边界穿越、反弹和穿箱逻辑一致。[样式](../../../static/css/tank.css) 管理车库、画布、比分与操作区。
 
+## 参赛判定
+
+车体实际移动或开火成功后才算参赛。转动视角、调整炮塔、自动占点和倒计时结束都不能单独带来胜场。[结算](../../../games/participation.py) 先比较实战成绩，再核对领先者的操作。无人参赛的零分平局不发战绩。
+
 ## 复测
 
 从项目根目录执行。浏览器测试使用 Playwright Core 和本机 Chrome，另开终端运行 `python3 run.py 15929`。
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_tank_run.py'
 python3 qa/tank_paths.py
 python3 qa/tank_return.py

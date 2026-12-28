@@ -38,7 +38,7 @@ const credit='<a class="ds-credit" href="/static/packs/desk/LICENSE.txt" target=
 const btn=(cmd,title,style='sec',disabled=false)=>'<button class="sm '+style+'" data-desk="'+cmd+'"'+(disabled?' disabled':'')+'>'+title+'</button>';
 const list=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const sum=m=>Object.values(m).reduce((a,b)=>a+b,0);
-const short=n=>esc([...n].slice(0,6).join(''));
+const short=n=>TableKit.compactName(n);
 const colors=['#ff9167','#6bd7ff','#ffdf71','#df9aff','#98ebc4'];
 function modal(title,body,exit=null) {
   return RoomUI.open('ds-modal dx-sheet',title,'<h3>'+esc(title)+'</h3>'+body,exit);
@@ -206,7 +206,11 @@ function map(v,q,view='field'){
       const [px,py]=pt(VERTICES[k]);
       return `<line x1="${px}" y1="${py}" x2="${portX}" y2="${portY}" stroke="#dce7c6" stroke-width="3" stroke-dasharray="3 3"/>`;
     }).join('');
-    return dock+`<g transform="translate(${portX} ${portY})"><rect x="-20" y="-12" width="40" height="24" rx="7" fill="${mine?'#6b4521':'#0b314a'}" stroke="${mine?'#ffda8a':'#6ca6aa'}" stroke-width="1.5"/><text fill="${mine?'#fff1bd':'#c1f6fc'}" y="6" style="font-size:16px">${names[kind]}${kind==='any'?3:2}</text></g>`;
+    const ratio=kind==='any'?3:2;
+    return dock+`<g class="dx-port" transform="translate(${portX} ${portY})">
+      <title>${names[kind]}港 ${ratio}∶1</title>
+      <rect x="-20" y="-12" width="40" height="24" rx="7" fill="${mine?'#6b4521':'#0b314a'}" stroke="${mine?'#ffda8a':'#6ca6aa'}" stroke-width="1.5"/>
+      <text fill="${mine?'#fff1bd':'#c1f6fc'}" y="6" font-size="16" textLength="35" lengthAdjust="spacingAndGlyphs" style="font-size:16px">${names[kind]}${ratio}</text></g>`;
   }).join('');
   const roads=v.roads.map((owner,i)=>owner==null?'':`<g data-road="${i}">${outline(i,12,'#162138')+outline(i,8,colors[owner])+outline(i,1.7,'#fff9','stroke-dasharray="3 4"')}</g>`).join('');
   const towns=v.buildings.map((b,i)=>!b?'':`<g data-town="${i}" transform="translate(${at(VERTICES[i])})">
@@ -859,8 +863,8 @@ export function deskRenderer(id){
     const lead='<div class="ds-tools">'+btn('print','保存战报')+btn('log','记录')+(island?btn('harvest','骰点与产出'):'')+(host?btn('next',g.continuing?'下一轮':'再来一局','gold')+btn('back','准备区'):'请等待房主开局')+'</div>';
     const rank=v.ranking||v.players.map((p,i)=>i).sort((a,b)=>v.players[b].score-v.players[a].score);
     const text=magic?({self:'反噬出局',knockout:'击倒对手',empty:'率先清空手牌'})[v.result.reason]:titles[id]+' · 结算';
-    return '<section class="ds-result"><div class="ds-winner"><span>'+text+'</span><h2>'+esc(g.winner.name)+'</h2>'+lead+'</div>'+(magic?tower():'')+
-      rank.map(i=>'<article class="'+(i===v.seat?'mine':'')+'"><header><strong>'+esc(g.names[i])+'</strong><span>'+
+    return '<section class="ds-result"><div class="ds-winner"><span>'+text+'</span><h2>'+esc(g.winner.name)+'</h2>'+lead+'</div>'+TableKit.helpResult(g)+(magic?tower():'')+
+      rank.map(i=>'<article class="'+(i===v.seat?'mine':'')+'"><header><strong>'+esc(g.names[i])+TableKit.markerFor(g,i)+'</strong><span>'+
         (magic?'本轮 +'+v.result.points[i]+'（含秘石 '+v.result.secretPoints[i]+'）':island?'村庄 '+v.players[i].settlements+' · 城市 '+v.players[i].cities:'购卡 '+v.players[i].cards.length+' · 贵族 '+v.players[i].nobles.length)+
         '</span><b>'+score(i)+'</b></header>'+(magic?'<div class="dx-stones">'+stoneList(v.players[i].rack)+'</div>':'')+'</article>').join('')+
         (island?'<details><summary>查看终局地图</summary>'+map(v,q)+'</details>':'')+credit+'</section>';
@@ -876,7 +880,10 @@ export function deskRenderer(id){
     const detail=magic?({self:'反噬出局',knockout:'击倒对手',empty:'率先清空手牌'})[v.result.reason]+' · 本轮升层包含私藏秘石奖励':
       island?'道路 '+v.roads.filter(x=>x!=null).length+' 条　·　'+(v.options.friendly?'友好强盗':'标准强盗'):
         '共购入 '+v.players.reduce((n,p)=>n+p.cards.length,0)+' 张卡　·　'+v.players.reduce((n,p)=>n+p.nobles.length,0)+' 位贵族到访';
-    const title=names=>g.winner.ids.length?names.filter((n,i)=>rows[i].win).join('、')+(magic?(g.continuing?' 本轮领先':' 登顶成功'):' 获胜'):'本局平分';
+    // A tied result can name all seats in the public log. Keep those names
+    // out of the default share image when nobody earned a personal win.
+    const noWinner=g.winner.name==='辅助席获胜，不记个人胜利'?'辅助席获胜，不记个人胜利':'本局平分';
+    const title=names=>g.winner.ids.length?names.filter((n,i)=>rows[i].win).join('、')+(magic?(g.continuing?' 本轮领先':' 登顶成功'):' 获胜'):noWinner;
     TableKit.record({key:id,rows,label,frame,detail,title,accent:magic?'#e7bbff':island?'#7edfe5':'#f4d582',
       columns:magic?['生命','秘石','升层','总层数']:island?['村庄','城市','路长','总分']:['购卡','贵族','持有','声望']});
   }
@@ -1076,12 +1083,12 @@ export function deskRenderer(id){
   function reset(){ q={names:g.names,choice:null,card:null,mode:null}; }
   function send(a){
     const {type,...data}=a;
-    H.sendAction(type,{...data,key:g.key});
+    H.sendAction(type,{...data,key:g.key,adopted:q.hint===a});
   }
   function command(cmd) {
     if(!el||el.inert)return;
     const [op,k,t]=cmd.split(':');
-    if(op==='help')return modal(titles[id],rules[id].map(text=>'<p>'+text+'</p>').join('')+credit);
+    if(op==='help')return modal(titles[id],rules[id].map(text=>'<p>'+text+'</p>').join('')+'<p>'+TableKit.helpRule+'</p>'+credit);
     if(op==='opt')return H.sendAction('set_options',{[k]:JSON.parse(t)});
     if(op==='fill')return H.sendAction('desk_fill');
     if(op==='next')return H.sendAction('start_game');
@@ -1126,7 +1133,7 @@ export function deskRenderer(id){
         };
       });
     }
-    if(op==='auto')return H.sendAction('desk_auto',{on:!g.auto});
+    if(op==='auto')return TableKit.delegate(g);
     if(op==='noble'&&(v.phase!=='noble'||!v.active||g.auto)){
       const n=v.nobles.find(n=>n.id===+k);
       if(n)return live(n.name+' · 贵族来访',()=>nobleInfo(v,+k));
@@ -1151,10 +1158,13 @@ export function deskRenderer(id){
     const c=q.choice,p=v.players[v.seat];
     if(op==='confirm'&&valid(id,v,c))return send(c);
     if(op==='act')return send({type:k});
+    q.hint=null;
     if(op==='clear')reset();
     else if(op==='advise'){
       reset();
       q.choice=JSON.parse(JSON.stringify(v.advice));
+      q.hint=q.choice;
+      TableKit.assistNotice(g);
       if(marketGame)q.card=q.choice.card;
       if(island)q.mode=q.choice.type;
     }else if(magic&&op==='cast'){

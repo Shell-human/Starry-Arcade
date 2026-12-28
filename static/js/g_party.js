@@ -85,15 +85,15 @@
       <path d="M32 17v14M25 24h14m124 39v12m-6-6h12" stroke="#c9a6ff" stroke-width="3"/>
       <circle cx="30" cy="61" r="5" fill="#7ce9c4"/></svg>
     </div><h3>${title}</h3>${subtitle?'<p>'+subtitle+'</p>':''}</div>`;
-  const inkHead=(prefix,mark,content,count='')=>`<header class="ink-head">
-    <small>${mark}</small><b id="${prefix}-hint">${esc(content)}</b><div>${count}<span id="${prefix}-tm"></span></div>
+  const inkHead=(prefix,mark,content,count='',literal=false)=>`<header class="ink-head">
+    <small>${mark}</small><b id="${prefix}-hint">${literal?'<span data-i18n-skip>'+esc(content)+'</span>':esc(content)}</b><div>${count}<span id="${prefix}-tm"></span></div>
     <i class="timer-track"><i id="${prefix}-bar" class="timer-fill"></i></i>
   </header>`;
   function expandPrompt(el){
     const title=el.querySelector('.ink-head b');
     if(!title)return;
     const open=()=>RoomUI.open('ink-prompt','查看完整题目',
-      '<h3>完整题目</h3><p>'+esc(title.textContent)+'</p><button class="teal" onclick="Hub.closeModal()">回到画板</button>');
+      '<h3>完整题目</h3><p data-i18n-skip>'+esc(title.textContent)+'</p><button class="teal" onclick="Hub.closeModal()">回到画板</button>');
     title.setAttribute('role','button');title.tabIndex=0;title.title='查看完整题目';
     title.onclick=open;
     title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
@@ -123,7 +123,14 @@
     saveBank() {
       const raw=document.getElementById('dg-cw').value.trim().slice(0,2000);
       const only=document.getElementById('dg-only').checked;
-      const words=[...new Set(raw.split(/[,，\n]/).map(t=>t.trim().slice(0,24)).filter(Boolean))];
+      const english=H.getState()?.content_lang==='en',seen=new Set();
+      const words=raw.split(/[,，\n]/).map(t=>t.trim().slice(0,24)).filter(word=>{
+        if(!word)return false;
+        const key=english?(word.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||word):word;
+        if(seen.has(key))return false;
+        seen.add(key);
+        return true;
+      });
       if(only && words.length<3){H.toast('专属词库至少需要 3 个不同的词');return false}
       H.sendAction('set_options',{custom_words:words.join('，'),custom_only:only});
     },
@@ -161,7 +168,7 @@
         el.innerHTML = `<section class="ink-stage">
           ${inkHead('dg',round,g.is_drawer?'选一个词来画':(drawer?.name||'画手')+' 正在选词')}
           ${ticket(g.is_drawer?'这一笔，轮到你':'准备抢答',g.is_drawer?'时间到会自动选择第一个词':'抢先猜中多得 10 分')}
-          ${g.is_drawer?`<div class="dg-choices">${g.word_choices.map((w,i)=>`<button data-role="choice" data-word="${esc(w)}"
+          ${g.is_drawer?`<div class="dg-choices">${g.word_choices.map((w,i)=>`<button data-role="choice" data-i18n-skip data-word="${esc(w)}"
             onclick="Hub.sendAction('choose_word',{word:this.dataset.word,turn:'${g.turn}'})"><small>0${i+1}</small>${esc(w)}</button>`).join('')}</div>`:''}
           <div id="dg-rank">${rank(g,S.you)}</div>
         </section>`;
@@ -170,7 +177,9 @@
       }
       // Seat changes, guesses and hints must never interrupt a pen or IME composition.
       if(drawing&&!recovering&&dgMountedKey===key&&pad?.cv?.isConnected){
-        document.getElementById('dg-hint').textContent=g.hint;
+        const hint=document.getElementById('dg-hint');
+        if(g.word)hint.innerHTML='<span data-i18n-skip>'+esc(g.hint)+'</span>';
+        else hint.textContent=g.hint;
         if(g.guessed.includes(S.you)&&document.getElementById('dg-form')){
           document.getElementById('dg-form').outerHTML=dgGuess(g,S.you);
         }
@@ -192,7 +201,7 @@
       }
       const label=edit?'你来画':drawing?(drawer?.name||'画手')+' 画':'答案';
       el.innerHTML=`<section class="ink-studio ${edit?'ink-author':''}">
-        ${inkHead('dg',round+' · '+esc(label),g.hint)}
+        ${inkHead('dg',round+' · '+esc(label),g.hint,'',!!g.word)}
         ${Ink.canvas('dg',edit)}
         <aside>
           ${edit?Ink.tools('dg'):drawing?dgGuess(g,S.you):`<div class="ink-correct">${g.guessed.length} 人猜中 · ${esc(drawer?.name||'画手')} 作画</div>`}
@@ -333,7 +342,7 @@
     <header><b style="color:${esc(item.color)}">${esc(item.name)}</b>
       <small>${i+1} / ${{draw:'画作',guess:'看图猜句',write:'原句'}[item.kind]}</small></header>
     ${item.kind==='draw'?item.content||item.has_image?`<button type="button" class="gt-polaroid" data-gt-photo="${i}" disabled>画作载入中…</button>`:
-    '<div class="gt-void">对方没有完成画作</div>':`<p>${esc(item.content)}</p>`}</article>`;
+    '<div class="gt-void">对方没有完成画作</div>':`<p data-i18n-skip>${esc(item.content)}</p>`}</article>`;
   function bookEnd(el,g,isHost){
     const current=el.querySelector('.gt-index button[aria-pressed=true]')?.dataset.story||0;
     el.innerHTML=H.renderEndedBanner('画册放映完毕',isHost)+
@@ -443,7 +452,7 @@
       if(draw){
         const strokes=restore(key);
         el.innerHTML=`<section class="ink-studio ink-author gt-draw">
-          ${inkHead('gt',step+' · 画图',g.prompt_item?.content||'自由作画',count)}
+          ${inkHead('gt',step+' · 画图',g.prompt_item?.content||'自由作画',count,!!g.prompt_item?.content)}
           ${Ink.canvas('gt',true)}
           <aside>
             ${Ink.tools('gt')}
@@ -530,11 +539,11 @@
   }
   function fieldNotes(g){
     const notes=g.history.slice().reverse();
-    const moves=h=>h.picks.map(i=>`<span class="cn-${g.cards[i].role}">${sigil(g.cards[i].role)}${esc(g.cards[i].word)}</span>`).join('')+
-      (h.auto!=null?`<span class="cn-blue">自动 · ${esc(g.cards[h.auto].word)}</span>`:'');
+    const moves=h=>h.picks.map(i=>`<span class="cn-${g.cards[i].role}" data-i18n-skip>${sigil(g.cards[i].role)}${esc(g.cards[i].word)}</span>`).join('')+
+      (h.auto!=null?`<span class="cn-blue">自动 · <b data-i18n-skip>${esc(g.cards[h.auto].word)}</b></span>`:'');
     RoomUI.open('cn-notes','行动记录',`<h3>行动记录</h3>
       <p class="sheet-note">显示最近 40 条线索和已翻开的词。${g.coop?'每次结束回合，蓝队会自动翻一张自家牌。':''}</p>
-      ${notes.map(h=>`<article><header class="cn-${h.team}">${sigil(h.team)}<b>${esc(h.word)} · ${h.num}</b><em>${esc(h.end||'猜词中')}</em></header>
+      ${notes.map(h=>`<article><header class="cn-${h.team}">${sigil(h.team)}<b data-i18n-skip>${esc(h.word)} · ${h.num}</b><em>${esc(h.end||'猜词中')}</em></header>
         <div>${moves(h)||'还没有翻牌'}</div></article>`).join('')||'<p class="sheet-note">还没有线索</p>'}
       <h4>本局分队</h4>
       ${['red','blue'].map(k=>`<p class="cn-${k}">${teams[k]}　${g.players.filter(p=>p.team===k).map(p=>(p.is_spy?'队长 ':'')+esc(p.name)).join('、')||'自动'}</p>`).join('')}`);
@@ -553,7 +562,7 @@
           const pen=card.revealed?'#101d2f':color;
           block(c,x+3,y+3,dx-6,dy-6,8,card.revealed?color:'#142440',color);
           text(c,(card.revealed?'✓ ':'')+teams[card.role],x+dx/2,y+dy*.31,12,650,pen,'center',dx-12);
-          text(c,card.word,x+dx/2,y+dy*.64,Math.min(21,(dx-16)/card.word.length),800,pen,'center',dx-12);
+          HallPrints.verbatim(c,card.word,x+dx/2,y+dy*.64,Math.min(21,(dx-16)/card.word.length),800,pen,'center',dx-12);
         });
       }});
   }
@@ -577,7 +586,7 @@
         type="button" data-cell="${i}" title="${esc(title+(marks.length?' · '+marks.join('、')+' 标记':''))}" aria-label="${esc(title)}"
         aria-pressed="${plan||cnPick===i}" ${disabled?'disabled':''}>
         <small><u>${number}</u>${role!=='hidden'?`<i>${sigil(role)}${teams[role].slice(0,1)}</i>`:'<em></em>'}</small>
-        <strong>${esc(c.word)}</strong>
+        <strong data-i18n-skip ${/^[a-z]+$/i.test(c.word)?'lang="en"':''}>${esc(c.word)}</strong>
         <span>${c.revealed?(recent===i?'刚翻开':'✓'):plan?'拟选':marks.length?`<b class="cn-marks">${c.marked?'我':'队友'}${marks.length>1?' · '+marks.length:''}</b>`:''}</span>
       </button>`;
     }).join('');
@@ -595,7 +604,7 @@
     }else if(cnSpy(g)){
       bar.innerHTML=cnPlans.size?`<b>私选 ${cnPlans.size} 张</b><button class="sm sec" data-cn="reset">清除</button>`:'点选己方牌构思线索，仅自己可见';
     }else if(mark&&cnGuess(g)){
-      bar.innerHTML=`<b>${esc(mark.word)}</b><button class="sm sec" data-cn="mark">${mark.marked?'取消标记':'队内标记'}</button>
+      bar.innerHTML=`<b data-i18n-skip>${esc(mark.word)}</b><button class="sm sec" data-cn="mark">${mark.marked?'取消标记':'队内标记'}</button>
         <button class="sm teal" data-cn="reveal">确认翻牌</button>`;
     }else{
       bar.textContent=guarded?'你是队长，只有队长看得到底色':cnGuess(g)?'点选一张词牌，再确认翻牌':'点词牌标记 · 仅队友可见';
@@ -654,7 +663,7 @@
           <select id="cn-n" aria-label="数量">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<option value="${n}">${n} 个</option>`).join('')}</select>
           <button type="submit" class="sm gold">发线索</button></form>`:'';
       const clueBox=clue&&!over?`<div class="cn-key">
-        <strong>${esc(clue.word)} · ${clue.num}</strong><span>余 ${clue.rem} 次</span>
+        <strong data-i18n-skip>${esc(clue.word)} · ${clue.num}</strong><span>余 ${clue.rem} 次</span>
         ${myTurn?'<button type="button" class="sm sec" data-cn="pass">结束回合</button>':''}</div>`:'';
       el.innerHTML=`${over?H.renderEndedBanner(g.winner,isHost):''}
         <div class="cn-desk" data-n="${g.side}">
@@ -776,16 +785,16 @@
     </div>`).join('');
   }
   function bpLobby(g,S,isHost){
-    const opts=g.options;
-    return H.renderLobbyPanel('词语拆弹','轮流接词，不能重复。每接一词会缩短 0.35 秒，超时扣一颗心。活到最后的人获胜。',
+    const opts=g.options,latin=g.alphabet==='latin';
+    return H.renderLobbyPanel('词语拆弹','轮流接词，不能重复。每接一词会缩短 0.35 秒，超时扣一颗心。最后一人至少接对一个词才算获胜。',
       `<div class="party-variants">${['contains','chain'].map(k=>`<button class="sm sec" data-bp-mode="${k}" aria-pressed="${opts.mode===k}" ${isHost?'':'disabled'}
         onclick="Hub.sendAction('set_options',{mode:'${k}'})">${k==='chain'?'首尾接龙':'包含指定字'}</button>`).join('')}</div>
       <div class="party-options">
         <select aria-label="生命数" ${isHost?'':'disabled'} onchange="Hub.sendAction('set_options',{lives:+this.value})">
           ${[1,2,3,4,5].map(n=>`<option value="${n}" ${opts.lives===n?'selected':''}>每人 ${n} 颗心</option>`).join('')}</select>
-        <select aria-label="词语判定" ${isHost?'':'disabled'} onchange="Hub.sendAction('set_options',{strict:this.value==='yes'})">
+        <select aria-label="词语判定" ${isHost&&!g.dictionary_locked?'':'disabled'} onchange="Hub.sendAction('set_options',{strict:this.value==='yes'})">
           <option value="no">自由组词</option><option value="yes" ${opts.strict?'selected':''}>内置词典</option></select></div>`+
-      variant('four',opts.four,[[false,'2 到 8 字'],[true,'四字挑战']],isHost,opts.strict?'内置 '+g.dictionary_size+' 个词。接龙无词可接时自动换字。':'可用词典外的词。至少有两名其他真人在场，才能投票质疑。')+
+      variant('four',opts.four,[[false,latin?'2 到 12 个字母':'2 到 8 字'],[true,latin?'四字母挑战':'四字挑战']],isHost,opts.strict?(g.dictionary_locked?'人机局双方共用词典。':'')+'内置 '+g.dictionary_size+' 个词。接龙无词可接时自动换字。':'可用词典外的词。至少有两名其他真人在场，才能投票质疑。')+
       variant('blitz',opts.blitz,[[false,'经典 · 12 秒'],[true,'闪电 · 7 秒']],isHost)+
       variant('kit',opts.kit,[[false,'徒手拆弹'],[true,'道具局']],isHost,opts.kit?'每人每局可换字、续时各一次。换字不重置计时，续时加 3 秒。':''),isHost,S);
   }
@@ -793,8 +802,8 @@
     const rows=g.players.map((p,i)=>({num:i+1,name:p.name,color:p.color,win:p.id===g.winner.id,
         cells:[String(p.lives),String(p.words)]})).sort((a,b)=>+b.win-+a.win||b.cells[1]-a.cells[1]);
     TableKit.record({key:'bombparty',rows,columns:['剩余生命','成功接词'],label:g.mode==='chain'?'首尾接龙':'包含指定字',
-      frame:(g.options.blitz?'闪电':'经典')+(g.options.four?' · 四字':'')+(g.options.kit?' · 道具局':''),
-      detail:g.players.length+' 人参赛　·　共接 '+g.used_count+' 词',title:names=>names[0]+' 拆弹成功'});
+      frame:(g.options.blitz?'闪电':'经典')+(g.options.four?(g.alphabet==='latin'?' · 四字母词':' · 四字'):'')+(g.options.kit?' · 道具局':''),
+      detail:g.players.length+' 人参赛　·　共接 '+g.used_count+' 词',title:names=>g.no_contest?g.winner.name:names[0]+' 拆弹成功'});
   }
   function bpBook(g,open=null){
     const panel=open||RoomUI.open('bp-book','接词记录','<h3>接词记录</h3><div class="bp-log"></div>');
@@ -805,7 +814,7 @@
     list.innerHTML=`<p class="sheet-note" role="status">本局已接 ${g.used_count} 词。最近 60 词按时间倒序排列，质疑成立的词不计入。</p>
       ${g.records.slice().reverse().map(([w,pid],j)=>{
         const person=g.players.find(p=>p.id===pid);
-        return `<p><i>${g.used_count-j}</i><b>${esc(w)}</b><em style="color:${esc(person?.color||'#ddd')}">${esc(person?.name||'')}</em></p>`;
+        return `<p><i>${g.used_count-j}</i><b data-i18n-skip>${esc(w)}</b><em style="color:${esc(person?.color||'#ddd')}">${esc(person?.name||'')}</em></p>`;
       }).join('')||'<p class="sheet-note">还没有成功接词</p>'}`;
     if(top>0)panel.scrollTop=top+list.offsetHeight-old;
   }
@@ -813,7 +822,7 @@
     const box=el.querySelector('.bp-clash');
     if(!box)return;
     box.innerHTML=g.last_word?
-      `<div><small>${esc(g.last_submitter)}</small><b>${esc(g.last_word)}</b></div>
+      `<div><small>${esc(g.last_submitter)}</small><b data-i18n-skip>${esc(g.last_word)}</b></div>
       ${g.can_challenge?`<button type="button" class="sm sec" data-bp="challenge">质疑 ${g.votes}/${g.needed}</button>`:
          g.votes?`<em>${g.voted?'已质疑':'质疑'} ${g.votes}/${g.needed}</em>`:'<em>上一词</em>'}`:
       g.loss?`<div class="bp-loss">${esc(g.loss)}</div>`:'';
@@ -876,10 +885,10 @@
         else bpBook(g,book);
       }
       const holder=g.players.find(p=>p.id===g.cur_pid),own=g.players.find(p=>p.id===S.you);
-      const chain=g.mode==='chain',four=g.options.four;
+      const chain=g.mode==='chain',four=g.options.four,latin=g.alphabet==='latin';
       const target=(chain?'首字为':'含有')+'「'+esc(g.prompt_char)+'」';
-      const tag=(four?'四字词':'2–8 字')+' · '+(g.options.strict?'内置词典':'自由组词')+(g.options.blitz?' · 闪电':'');
-      const turn=mine?'轮到我了':(holder?.name||'')+' 正在拆弹';
+      const tag=(latin?(four?'四字母词':'2–12 字母'):(four?'四字词':'2–8 字'))+' · '+(g.options.strict?'内置词典':'自由组词')+(g.options.blitz?' · 闪电':'');
+      const turn=mine?(g.last_chance?'最后一词，接对即胜':'轮到我了'):(holder?.name||'')+' 正在拆弹';
       const end=`<div class="bp-result">${H.renderEndedBanner(g.winner,isHost)}
         <p class="bp-loss">${esc(g.loss)}</p><button type="button" data-bp="print" class="teal sm">保存战报</button></div>`;
       const count=g.players.filter(p=>p.lives).length;
@@ -894,7 +903,7 @@
           <div class="bp-control">
             <div class="bp-clash"></div>
             ${mine?`<form id="bp-form" autocomplete="off">
-              <input id="bp-inp" maxlength="24" placeholder="${chain?'用「'+esc(g.prompt_char)+'」开头':'输入含「'+esc(g.prompt_char)+'」的词'}" aria-label="输入词语" enterkeyhint="send">
+              <input id="bp-inp" maxlength="24" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${chain?'用「'+esc(g.prompt_char)+'」开头':'输入含「'+esc(g.prompt_char)+'」的词'}" aria-label="输入词语" enterkeyhint="send">
               <button type="submit" class="gold">拆弹</button>
               <div class="bp-check" role="status"></div>
             </form>${g.tools?'<div class="bp-gear"></div>':''}`:
@@ -903,7 +912,7 @@
           </div>
         </div>`}
         <div class="bp-seats" data-count="${g.players.length}">${bpSeats(g,S.you)}</div>
-        <div class="bp-trail">${g.trail.map(w=>`<b>${esc(w)}</b>`).join('')}</div>
+        <div class="bp-trail">${g.trail.map(w=>`<b data-i18n-skip>${esc(w)}</b>`).join('')}</div>
         </section>`;
       const shell=el.querySelector('.bp-room');
       shell.onclick=e=>{
@@ -920,13 +929,15 @@
         const field=el.querySelector('#bp-inp'),status=el.querySelector('.bp-check');
         let composing=false;
         function check(){
-          const w=field.value.trim();
-          const note=!w?'':!/^[一-龥]+$/.test(w)?'只能填汉字':
-            four&&w.length!==4?'这局只接四字词':w.length<2||w.length>8?'请输入 2 到 8 个字':
+          const raw=field.value.trim(),w=latin?raw.toLowerCase():raw;
+          const note=!w?'':latin&&!/^[A-Za-z]+$/.test(raw)?'只能填英文字母':
+            !latin&&!/^[一-龥]+$/.test(w)?'只能填汉字':
+            four&&w.length!==4?(latin?'这局只接四字母词':'这局只接四字词'):
+            w.length<2||w.length>(latin?12:8)?(latin?'请输入 2–12 个英文字母':'请输入 2 到 8 个字'):
             chain&&!w.startsWith(g.prompt_char)?'请用「'+g.prompt_char+'」开头':
             !chain&&!w.includes(g.prompt_char)?'请加上「'+g.prompt_char+'」':
             g.recent.includes(w)?'这个词刚用过了':'';
-          status.textContent=note||(!w?'':w.length+(g.options.strict?' 字 · 提交后查词典':' 字 · 可以提交'));
+          status.textContent=note||(!w?'':w.length+(latin?' 字母':' 字')+(g.options.strict?' · 提交后查词典':' · 可以提交'));
           status.classList.toggle('warning',!!note);
           return !!w&&!note;
         }
@@ -964,7 +975,7 @@
     const opts=versus?roster+
       variant('target_score',g.options.target_score,[[6,'6 分'],[10,'10 分'],[14,'14 分']],isHost,'每队至少 2 人，先达到目标且领先的一队获胜。')+
       variant('intercept',g.options.intercept,[[false,'经典对抗'],[true,'左右竞猜']],isHost,g.options.intercept?'对手锁定后，另一队有 12 秒猜靶心在指针哪边。猜对得 1 分，对手命中 4 分区则无效。':''):
-      variant('rounds',g.options.rounds,[[4,'4 轮'],[7,'7 轮'],[10,'10 轮']],isHost)+
+      variant('rounds',g.options.rounds,[[4,'4 轮'],[7,'7 轮'],[10,'10 轮']],isHost,'合作目标 '+g.coop_goal+' 分，每轮平均至少 2 分即可达成。')+
       variant('risk',g.options.risk,[[false,'经典合作'],[true,'双倍挑战']],isHost,g.options.risk?'全队一局可押一次双倍，误差不超过 11 得双倍，否则本轮 0 分。':'');
     return H.renderLobbyPanel('波长','出题官看秘密靶心，给队友一条联想线索。队友按两端的词义拖针，越靠近金色中心，得分越高。',choices+opts,isHost,S);
   }
@@ -1071,7 +1082,9 @@
     const sync=next=>{
       const label=document.getElementById('wl-user');
       const user=next.players.find(p=>p.id===next.tuner);
-      if(label)label.textContent=user?(user.id===H.getState().you?'你':user.name)+' 调到了 '+next.dial:'拖动指针或滑杆来定位';
+      if(label)label.textContent=user?(user.id===H.getState().you?'你':user.name)+' 调到了 '+next.dial:
+        next.can_guess?'先点选刻度或拖动滑杆，再锁定':'等待队友选定位置';
+      cv.closest('.wl-table')?.querySelectorAll('.wl-lock button').forEach(b=>{b.disabled=!next.tuner});
       if(next.dial!==local&&!pressed&&pointer==null)show(next.dial,true);
     };
     const commit=v=>{
@@ -1100,13 +1113,20 @@
       range.onpointerdown=()=>{pressed=true};
       range.oninput=()=>show(+range.value);
       range.onchange=()=>{pressed=false;commit(+range.value)};
-      range.onpointerup=()=>{pressed=false};
+      range.onpointerup=()=>{
+        pressed=false;
+        // The range thumb doesn't fire change on a tap at its initial value.
+        if(!get().tuner&&+range.value===get().dial)commit(+range.value);
+      };
+      range.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();commit(+range.value)}
+      };
       range.onpointercancel=()=>{pressed=false;show(get().dial)};
     }
     return {sync,cv,nudge:d=>commit(local+d),mask:()=>{
       show(local);shadeDial(cv.closest('.wl-table'));
     },lock:double=>{
-      if(pointer!=null||pressed)return;
+      if(pointer!=null||pressed||!get().tuner)return;
       if(double&&!confirm('使用本局唯一一次双倍机会？误差超过 11 会得 0 分。'))return;
       sendWL(g,'lock_guess',{double,expected:local});
     },stop:()=>cancelAnimationFrame(raf)};
@@ -1117,8 +1137,8 @@
       <p class="sheet-note">金色圆点为靶心，红线为指针。保留最近 24 轮。</p>
       ${g.history.slice().reverse().map(h=>`<article>
         <div><b>${g.mode==='versus'?teams[h.team]:'第 '+h.round+' 轮'}</b>
-          <span>${esc(h.clue)}</span><em>${h.double?'双倍 ':''}+${h.pts}</em></div>
-        ${marks(h)}<div><small>${esc(h.pair[0])}</small><small>偏差 ${h.diff}</small><small>${esc(h.pair[1])}</small></div>
+          <span data-i18n-skip>${esc(h.clue)}</span><em>${h.double?'双倍 ':''}+${h.pts}</em></div>
+        ${marks(h)}<div><small data-i18n-skip>${esc(h.pair[0])}</small><small>偏差 ${h.diff}</small><small data-i18n-skip>${esc(h.pair[1])}</small></div>
         ${h.counter?`<p>对手${{left:'猜左',right:'猜右',skip:'跳过'}[h.counter]}　+${h.bonus}</p>`:''}</article>`).join('')||
         '<p class="sheet-note">第一轮揭晓后，这里会有记录。</p>'}`);
   }
@@ -1136,10 +1156,20 @@
           const y=8+rh*i,mid=y+rh/2;
           block(c,1,y+3,w-2,rh-6,9,i%2?'#192b46':'#11213a');
           text(c,'#'+m.round,13,mid,15,650,versus?(m.team==='red'?'#ffa7b2':'#8fceff'):'#c3d9ee');
-          text(c,m.clue,55,mid,16,670,'#e2eeff','left',110);
-          block(c,180,mid-2,193,4,2,'#6781a1');
-          dot(c,180+m.target*1.93,mid,7,'#ffcf75');
-          block(c,178+m.dial*1.93,mid-11,4,22,1,'#fc6a78');
+          const letters=Array.from(m.clue),max=/[^\x00-\x7f]/u.test(m.clue)?10:17;
+          const lines=[m.clue];
+          if(letters.length>max){
+            const half=Math.round(letters.length/2);
+            const spaces=letters.map((ch,k)=>ch===' '?k:-1).filter(k=>k>0&&Math.abs(half-k)<=4);
+            const split=spaces.sort((a,b)=>Math.abs(a-half)-Math.abs(b-half))[0]||half;
+            lines.splice(0,1,letters.slice(0,split).join(''),letters.slice(split).join('').trimStart());
+          }
+          const size=lines.length===1?15:rh<47?12:14;
+          lines.forEach((line,k)=>HallPrints.verbatim(c,line,47,mid+(k-(lines.length-1)/2)*(size+2),
+            size,670,'#e2eeff','left',156));
+          block(c,217,mid-2,156,4,2,'#6781a1');
+          dot(c,217+m.target*1.56,mid,7,'#ffcf75');
+          block(c,215+m.dial*1.56,mid-11,4,22,1,'#fc6a78');
           text(c,(m.double?'×2 ':'')+'+'+m.pts,w-13,mid,17,740,m.pts?'#95f2cf':'#a7bdd2','right',67);
         });
       }});
@@ -1148,7 +1178,7 @@
   function wlControls(g,isHost){
     const live=g.players.find(p=>p.is_psychic);
     const versus=g.mode==='versus';
-    const clue=`<div class="wl-call"><small>线索</small><b>${esc(g.clue)}</b></div>`;
+    const clue=`<div class="wl-call"><small>线索</small><b data-i18n-skip>${esc(g.clue)}</b></div>`;
     if(g.phase==='clue'){
       const who=versus?teams[live.team]+' · '+live.name:live.name;
       if(!g.is_psychic)return `<div class="wl-idle"><b>${esc(who)} 正在出题</b><p>等线索出现，再用两端的概念来判断位置。</p></div>`;
@@ -1164,7 +1194,7 @@
         <input aria-label="指针位置" type="range" min="0" max="100" value="${g.dial}" id="wl-rng" data-round="${g.round}">
         <button class="sm sec" data-wl="plus" aria-label="向右微调">＋</button><output id="wl-number">${g.dial}</output>
         </div>
-        <span class="wl-tuner" id="wl-user">拖动指针或滑杆来定位</span>
+        <span class="wl-tuner" id="wl-user" role="status">先点选刻度或拖动滑杆，再锁定</span>
         <div class="wl-lock">
           <button class="gold" data-wl="lock">锁定并揭晓</button>
           ${g.can_double?'<button class="sec" data-wl="double">押双倍</button><small>仅一次 · 误差不超过 11 翻倍，否则本轮 0 分</small>':''}
@@ -1221,7 +1251,7 @@
       const friendly=g.players.find(y=>y.id===S.you);
       const over=g.phase==='ended',done=g.phase==='reveal'||over;
       const score=versus?`<b class="cn-red">红 ${g.scores.red}</b><b class="cn-blue">蓝 ${g.scores.blue}</b>
-        <small class="cn-${friendly.team}">我 · ${teams[friendly.team]}</small>`:`<b>合作 ${g.scores.coop} 分</b>`;
+        <small class="cn-${friendly.team}">我 · ${teams[friendly.team]}</small>`:`<b>合作 ${g.scores.coop} / ${g.coop_goal} 分</b>`;
       el.innerHTML=`${over?H.renderEndedBanner(g.winner,isHost):''}
         <section class="wl-table" data-key="${key}" data-match="${g.match_id}" data-round="${g.round}" data-host="${isHost}">
           <header>${score}<span>第 ${g.round}${versus?'':' / '+g.max_rounds} 轮</span>
@@ -1229,7 +1259,7 @@
           ${!done&&g.is_psychic?'<button type="button" class="sm sec" data-wl="mask"></button>':''}</header>
           <div class="wl-meter">
             <canvas id="wl-cv" width="1400" height="780" class="${g.can_guess?'can-tune':''}" aria-label="波长指针"></canvas>
-            <div class="wl-range"><b>${esc(g.left_label)}</b><b>${esc(g.right_label)}</b></div>
+            <div class="wl-range" data-i18n-skip><b>${esc(g.left_label)}</b><b>${esc(g.right_label)}</b></div>
             <div class="wl-legend"><i>4 分 ±5</i><i>3 分 ±11</i><i>2 分 ±17</i></div>
           </div>
           <aside>

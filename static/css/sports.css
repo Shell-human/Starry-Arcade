@@ -9,6 +9,7 @@
 .sp-options small,.sp-credit{font-size:12px;line-height:1.65;color:#adc2dd}
 .sp-credit{justify-self:center;text-decoration:underline;text-underline-offset:4px;opacity:.85}
 .sp-runner span{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:1;min-width:0}
+.sp-runner small{color:inherit;font:inherit}
 .sport{display:flex;flex-direction:column;gap:8px;color:#e3edff;max-width:100%;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--space:clamp(275px,calc(100dvh - 286px),670px);font-variant-numeric:tabular-nums}
 .sport[data-pads=true]{--space:clamp(232px,calc(100dvh - 395px),570px)}
 .sp-menu{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
@@ -103,6 +104,19 @@ html.sp-focus-open,html.sp-focus-open body{overflow:hidden}
 .sp-clips button.sec{flex:none;min-height:36px;color:#c3d8f3;padding:5px 10px;font-size:12px}
 .sp-clips button[aria-pressed=true]{background:#b6f2de;color:#122c40}
 .sp-table{min-width:0;display:grid;gap:9px}
+.sp-film .ax-replay:not([hidden]){
+  display:grid;grid-template-columns:auto minmax(35px,1fr) auto auto;align-items:center;
+  gap:6px;margin:8px auto;font-variant-numeric:tabular-nums
+}
+.sp-film .ax-replay input{
+  min-width:0;width:100%;height:34px;padding:0;box-shadow:none;
+  border:0;background:none;accent-color:#6aefd6;cursor:ew-resize
+}
+.sp-film .ax-replay button,.sp-film .ax-replay output{
+  font-size:13px;text-align:center;white-space:nowrap
+}
+.sp-film .ax-replay button{padding:5px 9px;min-width:39px;min-height:36px}
+.sp-film .ax-replay button[aria-pressed=true]{color:#7efce0;background:#174457}
 .sp-caption,.sp-card header{display:flex;justify-content:space-between;gap:8px;font-size:15px;align-items:center}
 .sp-caption small{color:#bcd2e3;font-size:13px}
 .sp-card{border-radius:14px;overflow:hidden;background:#0d1c34;border:1px solid #30405e;border-left:4px solid var(--hue);padding:10px 12px}

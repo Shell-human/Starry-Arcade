@@ -222,6 +222,8 @@ class BlockGames(unittest.IsolatedAsyncioTestCase):
         a, b = g.stacks
         with self.assertRaises(GameError):
             g.handle_action(a, "block_pause", dict(round=g.round, pause=True))
+        for pid in (a, b):
+            g._step_player(pid, key="L")
         g.elapsed = LIMIT
         g._advance(0.01)
         self.assertEqual(g.winner["reason"], "time")

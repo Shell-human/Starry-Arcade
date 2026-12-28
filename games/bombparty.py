@@ -1,4 +1,4 @@
-"""BombParty (词语拆弹中文版): Contains-char & Word-chain modes with shrinking fuse, AI & challenge voting."""
+"""Word Bomb: Chinese or English chains with shrinking fuses and voting."""
 from __future__ import annotations
 import asyncio
 import random
@@ -13,6 +13,7 @@ from core.wordbanks import (
     BOMBPARTY_INDICES,
 )
 from games.base import BaseGame, GameError
+from games import english_words as en
 
 CJK_RE = re.compile(r"^[\u4e00-\u9fff]{2,8}$")
 VOCAB_SIZE = {four:sum(map(len,BOMBPARTY_INDICES[four,True].values())) for four in (False,True)}
@@ -41,6 +42,8 @@ class BombPartyGame(BaseGame):
         self.trail = []
         self.tally = {}
         self.loss = ""
+        self.english = getattr(room,"content_lang","zh") == "en"
+        self.no_contest = self.last_chance = False
         self.order: List[str] = []
         self.turn_idx: int = 0
         self.lives: Dict[str, int] = {}
@@ -66,19 +69,32 @@ class BombPartyGame(BaseGame):
         return alive[self.turn_idx % len(alive)]
 
     def _index(self):
-        return BOMBPARTY_INDICES[bool(self.options.get("four")), self.options.get("mode") == "chain"]
+        indices = en.INDICES if self.english else BOMBPARTY_INDICES
+        return indices[bool(self.options.get("four")), self.options.get("mode") == "chain"]
+
+    def _words(self):
+        return en.WORDS if self.english else BOMBPARTY_WORDS
+
+    def _dictionary_locked(self):
+        # A computer seat cannot judge made-up words in free play. Both
+        # sides must play from the same pool when a bot is seated.
+        return any(player.is_ai for player in self.table_players())
+
+    def _strict(self):
+        return self.options.get("strict", False) or self._dictionary_locked()
 
     def _answers(self, ch):
         return [w for w in self._index().get(ch, ()) if w not in self.used_words]
 
     def _pick_prompt(self, chain_from: str = "", avoid="") -> str:
         if chain_from and self.options.get("mode") == "chain":
-            if not self.options.get("strict") or self._answers(chain_from[-1]):
+            if not self._strict() or self._answers(chain_from[-1]):
                 return chain_from[-1]
             self.room.add_log("词库里没有可接的词，已换一个起始字")
         # Prefer familiar characters that still have multiple valid answers.
         # Searching the entire vocabulary is only needed near exhaustion.
-        opts = [ch for ch in dict.fromkeys(BOMBPARTY_CHARS) if ch!=avoid and self._answers(ch)]
+        starts = en.COMMON if self.english else BOMBPARTY_CHARS
+        opts = [ch for ch in dict.fromkeys(starts) if ch!=avoid and self._answers(ch)]
         if not opts:
             opts = [ch for ch in self._index() if ch!=avoid and self._answers(ch)]
         if opts:
@@ -113,6 +129,7 @@ class BombPartyGame(BaseGame):
         self.tools = {pid: {"extend": True, "reroll": True} for pid in self.order}
         self.records = []
         self.loss = ""
+        self.no_contest = self.last_chance = False
         self.fuse_dur = 7.0 if self.options.get("blitz") else 12.0
         self.winner = None
         self.phase = "playing"
@@ -153,11 +170,24 @@ class BombPartyGame(BaseGame):
             self._explode(victim, "超时炸弹引爆！")
         self.room.schedule_broadcast()
 
+    def _ai_stumbles(self, ai_id, choices):
+        # Build pressure after real responses. A player who has not found
+        # two words cannot beat the computer by waiting for random misses.
+        humans = [p.id for p in self.room.human_players() if self.lives.get(p.id)]
+        if humans and max(self.tally[pid] for pid in humans) < 2:
+            return False
+        pressure = min(.33, .05 + .025 * self.tally[ai_id])
+        if len(choices) <= 2:
+            pressure += .08
+        return random.random() < pressure
+
     async def _ai_play(self, ai_id: str, seq: int) -> None:
         await asyncio.sleep(random.uniform(1.6, min(4.0, self.fuse_dur * 0.6)))
         if self.phase != "playing" or self.turn_seq != seq or self._cur_pid() != ai_id:
             return
         options = self._answers(self.prompt_char)
+        if self._ai_stumbles(ai_id, options):
+            return  # Let the same authoritative fuse expire as for a player.
         if not options and self.options["kit"] and self.tools[ai_id]["reroll"]:
             try:
                 self.handle_action(ai_id, "reroll", {})
@@ -173,6 +203,23 @@ class BombPartyGame(BaseGame):
             except GameError:
                 pass
 
+    def _settle(self, winner):
+        if self._fuse_task and not self._fuse_task.done():
+            self._fuse_task.cancel()
+        self.phase = "ended"
+        self.last_chance = False
+        self.no_contest = winner is None
+        if winner:
+            wp = self.room.get_player(winner)
+            if wp:
+                wp.score += 10
+            self.winner = {"id": winner, "name": f"{wp.name if wp else ''} 活到最后获胜！"}
+            self.last_msg = f"🎉 {self.winner['name']}"
+        else:
+            self.last_msg = "最后一人未成功接词，本局不计胜负"
+            self.winner = {"id": None, "name": self.last_msg}
+        self.freeze_seats()
+
     def _explode(self, pid: str, reason: str) -> None:
         before = self._alive()
         current = self._cur_pid()
@@ -185,20 +232,14 @@ class BombPartyGame(BaseGame):
         self.last_word = ""
         self.room.add_log(f"💥 {pl.name if pl else ''} {reason}（剩余生命 {self.lives[pid]}）")
         alive = self._alive()
-        if len(alive) <= 1:
-            if self._fuse_task and not self._fuse_task.done():
-                self._fuse_task.cancel()
-            self.phase = "ended"
-            if alive:
-                wp = self.room.get_player(alive[0])
-                if wp:
-                    wp.score += 10
-                self.winner = {"id": alive[0], "name": f"{wp.name if wp else ''} 活到最后获胜！"}
-            else:
-                self.winner = {"id": None, "name": "无人存活"}
-            self.last_msg = f"🎉 {self.winner['name']}"
-            self.freeze_seats()
-            return
+        if not alive:
+            return self._settle(None)
+        if len(alive) == 1:
+            if self.tally[alive[0]]:
+                return self._settle(alive[0])
+            # In one-heart mode the other seats can expire before this seat
+            # has even seen a prompt. Give them a turn, never a free victory.
+            self.last_chance = True
         # Reset fuse slightly and pick fresh char
         self.fuse_dur = (max(5.,min(7.,self.fuse_dur+1.)) if self.options.get("blitz")
                          else max(7.,min(12.,self.fuse_dur + 1.)))
@@ -233,14 +274,14 @@ class BombPartyGame(BaseGame):
             self._set_timer()
             return
         if action == "challenge":
-            if self.options.get("strict"):
+            if self._strict():
                 raise GameError("严格词典模式无需质疑")
             if not self.last_submit_pid or self.last_submit_pid == pid:
                 raise GameError("当前没有可质疑的上一词")
             voters = self._voters()
             if len(voters) < 2 or pid not in voters or pid in self.votes:
                 raise GameError("至少需要两名其他在场玩家参与质疑，且每人限投一票")
-            if self.last_word in BOMBPARTY_WORDS:
+            if self.last_word in self._words():
                 raise GameError("词库已收录这个词")
             self.votes.add(pid)
             if len(self.votes) <= len(voters) // 2:
@@ -262,10 +303,14 @@ class BombPartyGame(BaseGame):
             if self._cur_pid() != pid:
                 raise GameError("还没轮到你")
             word = str(data.get("word") or "").strip()
-            if not CJK_RE.match(word):
+            if self.english:
+                if not re.fullmatch("[A-Za-z]{2,12}", word):
+                    raise GameError("请输入 2–12 个英文字母")
+                word = word.lower()
+            elif not CJK_RE.match(word):
                 raise GameError("请输入 2–8 个纯汉字词语")
             if self.options.get("four") and len(word)!=4:
-                raise GameError("这局只接四字词")
+                raise GameError("这局只接四字母词" if self.english else "这局只接四字词")
             if word in self.used_words:
                 raise GameError(f"「{word}」已经用过了，换一个！")
             if self.options.get("mode") == "chain":
@@ -274,7 +319,7 @@ class BombPartyGame(BaseGame):
             else:
                 if self.prompt_char not in word:
                     raise GameError(f"词语必须包含「{self.prompt_char}」！")
-            if self.options.get("strict") and word not in BOMBPARTY_WORDS:
+            if self._strict() and word not in self._words():
                 raise GameError(f"词典中暂未收录「{word}」")
 
             self.loss = ""
@@ -288,6 +333,8 @@ class BombPartyGame(BaseGame):
             self.last_submit_pid = pid
             if pl:
                 pl.score += 1
+            if self.last_chance:
+                return self._settle(pid)
             alive = self._alive()
             self.turn_idx = (self.turn_idx + 1) % len(alive)
             self.fuse_dur = max(3.5 if self.options.get("blitz") else 6.,self.fuse_dur-.35)
@@ -299,6 +346,9 @@ class BombPartyGame(BaseGame):
     def view(self, pid: str) -> Dict[str, Any]:
         return {
             "phase": self.phase,
+            "no_contest": self.no_contest,
+            "last_chance": self.last_chance,
+            "alphabet": "latin" if self.english else "han",
             "match_id": self.match_id,
             "seq": self.turn_seq,
             "extra": self.extra,
@@ -307,8 +357,9 @@ class BombPartyGame(BaseGame):
             "voted": pid in self.votes,
             "records": self.records,
             "recent": [w for w,_ in self.records if w in self.used_words],
-            "dictionary_size": VOCAB_SIZE[bool(self.options.get("four"))],
-            "options": self.options,
+            "dictionary_size": (en.SIZES if self.english else VOCAB_SIZE)[bool(self.options.get("four"))],
+            "options": dict(self.options, strict=self._strict()),
+            "dictionary_locked": self._dictionary_locked(),
             "winner": self.winner,
             "prompt_char": self.prompt_char,
             "mode": self.options.get("mode", "contains"),
@@ -319,9 +370,9 @@ class BombPartyGame(BaseGame):
             "last_submitter": self.last_submitter,
             "can_challenge": (
                 self.phase == "playing"
-                and not self.options.get("strict")
+                and not self._strict()
                 and bool(self.last_submit_pid)
-                and self.last_word not in BOMBPARTY_WORDS
+                and self.last_word not in self._words()
                 and len(self._voters()) >= 2 and pid in self._voters() and pid not in self.votes
             ),
             "votes": len(self.votes),

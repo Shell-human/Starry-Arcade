@@ -111,15 +111,15 @@ window.SportReplay=(()=>{
       const car=s.cars[i],marks=g.params.mode==='collect'?['收集',(car.stars||0)+' 星']:
         g.params.mode==='survival'?['存活',clock(((car.outAt||s.tick)-180)/60)]:
         ['单圈',r.best[i]?(r.best[i]/60).toFixed(2)+' 秒':'—'];
-      return [marks,['加速',a.boosts+' 次'],['尾流',(a.towed/30).toFixed(1)+' 秒'],['碰撞',a.bumps+' 次'],['救援',a.falls+' 次']];
+      return [marks,['加速次数',a.boosts+' 次'],['尾流',(a.towed/30).toFixed(1)+' 秒'],['碰撞',a.bumps+' 次'],['救援次数',a.falls+' 次']];
     });
     if(id==='websoccer'){
       const total=stats[0].control+stats[1].control,blue=Math.round(100*stats[0].control/(total||1));
-      if(g.params.mode==='penalties')return stats.map((a,i)=>[['主罚',s.shoot?.attempts?.[i]||0],['罚进',r.scores[i]],['扑救',a.pkSaves]]);
-      return stats.map((a,i)=>[['控球',total?(i?100-blue:blue)+'%':'—'],['射门',a.shots],['传球成功',a.received+'/'+a.passes],['滑铲',a.slides],['铲断',a.tackles],['扑救',a.saves+a.pkSaves]]);
+      if(g.params.mode==='penalties')return stats.map((a,i)=>[['主罚次数',s.shoot?.attempts?.[i]||0],['罚进',r.scores[i]],['扑救',a.pkSaves]]);
+      return stats.map((a,i)=>[['控球',total?(i?100-blue:blue)+'%':'—'],['射门次数',a.shots],['传球成功',a.received+'/'+a.passes],['滑铲次数',a.slides],['铲断',a.tackles],['扑救',a.saves+a.pkSaves]]);
     }
-    if(r.duet)return stats.map((a,i)=>[['有效回球',r.scores[i]],['挑高',a.lobs],['发球',a.serves],['尝试击球',a.hits],['目标',g.params.goal+' 拍'],['最佳连拍',r.bestRun+' 拍']]);
-    return stats.map(a=>[['得分',a.points],['击球',a.hits],['挑高',a.lobs],['发球直得',a.aces],['发球失误',a.faults],['最长回合',a.longest+' 拍']]);
+    if(r.duet)return stats.map((a,i)=>[['有效回球',r.scores[i]],['挑高次数',a.lobs],['发球次数',a.serves],['击球次数',a.hits],['目标',g.params.goal+' 拍'],['最佳连拍',r.bestRun+' 拍']]);
+    return stats.map(a=>[['得分',a.points],['击球次数',a.hits],['挑高次数',a.lobs],['发球直得',a.aces],['发球失误数',a.faults],['最长回合',a.longest+' 拍']]);
   }
   function report({el,S,host,film,meta,credit,recover}){
     const H=Hub,g=S.game,r=g.result,id=S.game_id;
@@ -133,9 +133,11 @@ window.SportReplay=(()=>{
     const me=g.seats.findIndex(a=>a.id===S.you);
     const name=(i,n=true)=>n?g.seats[i]?.name||('电脑 · '+meta.teams[i]):meta.teams[i];
     const shoot=!!r.pk&&g.params.mode!=='penalties';
+    const ui=v=>window.ArcadeLang?.t(String(v),'arcade')??v;
     const classic=race&&(g.params.mode||'classic')==='classic';
     const score=i=>{
       if(classic&&!r.last.cars[i].crossing)return '未冲线';
+      if(!race&&r.entered?.[i]===false)return '未参赛';
       if(race&&(r.noContest||r.last.cars[i].entered===false))return '未参赛';
       if(race)return '第 '+r.scores[i]+' 名';
       if(shoot)return r.scores[i]+'（点 '+r.pk[i]+'）';
@@ -162,7 +164,7 @@ window.SportReplay=(()=>{
        </div>
        <div class="sp-table"><div class="sp-caption"><strong>${title}</strong><small>${duration}</small></div>
         ${place.map(i=>`<section class="sp-card" style="--hue:${meta.colors[i]}">
-          <header><b>${r.winner===i?'★ ':''}${H.esc(name(i))}${i===me?' · 我':''}</b><strong>${score(i)}</strong></header>
+          <header><b>${r.winner===i?'★ ':''}<bdi${g.seats[i]?' translate="no"':''}>${H.esc(name(i))}</bdi>${i===me?' · 我':''}</b><strong>${score(i)}</strong></header>
           <dl>${value[i].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         </section>`).join('')}
         ${(!film||film.first)&&me>=0&&r.n?'<button data-sp-recover class="teal">载入整场回放</button>':''}
@@ -232,8 +234,10 @@ window.SportReplay=(()=>{
       seek(1,true);pause();
       if(autostart)play();
     }
+    const redraw=()=>display(true);
     if(film){
       renderer=new film.graphics.Renderer(cv());
+      window.addEventListener('starry-language',redraw);
       ro=new ResizeObserver(()=>display(true));ro.observe(cv());
       pick(-1);
       toggle.onclick=play;
@@ -245,10 +249,16 @@ window.SportReplay=(()=>{
       pause();
       const when=film?clock(fid/frames):duration;
       const canvas=film?cv():null;
-      const label=classic&&r.winner<0?'无人完赛':r.noContest?'无人参赛':
+      const label=r.noContest?(race?'无人参赛':'未实际参赛 · 本局不计分'):classic&&r.winner<0?'无人完赛':
         r.duet?(r.cleared?'协作达标':'挑战结束'):r.winner<0?'双方战平':r.scores.length>2?'率先完赛':'获胜';
+      const result=n=>{
+        if(r.winner<0)return ui(label);
+        const team=ui(meta.teams[r.winner]);
+        const player=n?g.seats[r.winner]?.name||ui('电脑')+' · '+team:team;
+        return player+' '+ui(race?'取得第一名':label);
+      };
       HallPrints.open({key:id,accent:meta.colors[Math.max(0,me)],
-        info:n=>({label:title,frame:when+' / '+duration,result:r.winner<0?label:name(r.winner,n)+' '+(race?'取得第一名':label),
+        info:n=>({label:title,frame:when+' / '+duration,result:result(n),
           detail:r.duet?'最佳连拍 '+r.bestRun+' 拍 · 目标 '+g.params.goal+' 拍':race?(g.params.mode==='collect'?'累计收集星星':'桌面飞车 · '+title):'终场 '+r.scores.join(' 比 ')+(shoot?' · 点球 '+r.pk.join(' 比 '):'')}),
         draw:(c,w,h,n)=>{
           const {text,block}=HallPrints,wide=canvas&&(!tennis||canvas.width>canvas.height);
@@ -273,11 +283,11 @@ window.SportReplay=(()=>{
                 text(c,a,x+12,y+50+25*k,15,660,'#c4d8ef');
                 text(c,''+b,x+tw-12,y+50+25*k,16,820,'#eeffff','right');
               }
-            }else text(c,value[i].slice(0,race?2:4).map(([a,b])=>a+' '+b).join('  '),x+10,y+49,14,670,'#c5d9eb','left',tw-18);
+            }else text(c,value[i].slice(0,race?2:4).map(([a,b])=>ui(a)+' '+ui(b)).join('  '),x+10,y+49,14,670,'#c5d9eb','left',tw-18);
           });
         }});
     };
-    return {stop(){pause();ro?.disconnect();renderer?.dispose?.()}};
+    return {stop(){window.removeEventListener('starry-language',redraw);pause();ro?.disconnect();renderer?.dispose?.()}};
   }
   return {Film,report,light,describe,clock};
 })();

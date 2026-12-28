@@ -389,7 +389,7 @@ window.Ink=(()=>{
           const pic=document.createElement('canvas');pic.width=cv.width;pic.height=cv.height;paint(pic,items);
           HallPrints.open({key:'draw_guess',draw:(c,w,h)=>HallPrints.fit(c,pic,w,h),
             info:names=>({frame:page.hits+' 人猜中',label:'第 '+page.round+' 轮 · 第 '+(i+1)+' 幅',
-            result:page.word,detail:names?'画手　'+page.name:'星夜画册'})});
+            result:page.word,verbatimResult:true,detail:names?'画手　'+page.name:'星夜画册'})});
         };
         let pos=0;
         scrub.max=items.length;
@@ -444,17 +444,27 @@ window.Ink=(()=>{
       const paper=document.createElement('canvas');
       paper.width=1000;
       const c=paper.getContext('2d');
-      c.font='600 38px system-ui';
+      c.font='600 38px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+      // Wrap in the language that was actually submitted. A caption can be
+      // identical to a translated menu item, even midway through a sentence.
+      paper.dataset.i18nSkip='';
       const rows=book.items.map((item,i)=>{
         if(item.kind==='draw'&&pics[i])return {height:766,pic:pics[i]};
         const lines=[''];
-        for(const ch of String(item.kind==='draw'?'（未完成画作）':item.content)){
-          if(ch==='\n'){lines.push('');continue}
-          if(c.measureText(lines.at(-1)+ch).width>812)lines.push('');
-          lines[lines.length-1]+=ch;
+        const missing=window.ArcadeLang?.en?'(Drawing unfinished)':'（未完成画作）';
+        const caption=String(item.kind==='draw'?missing:item.content);
+        for(const part of caption.match(/[A-Za-z0-9'’-]+|[\s\S]/gu)||[]){
+          if(part==='\n'){lines.push('');continue}
+          if(lines.at(-1)&&c.measureText(lines.at(-1)+part).width>812)lines.push('');
+          if(c.measureText(part).width<=812)lines[lines.length-1]+=part;
+          else for(const ch of part){
+            if(c.measureText(lines.at(-1)+ch).width>812)lines.push('');
+            lines[lines.length-1]+=ch;
+          }
         }
         return {height:126+55*lines.length,lines};
       });
+      delete paper.dataset.i18nSkip;
       paper.height=245+rows.reduce((sum,row)=>sum+row.height+24,0);
       const grad=c.createLinearGradient(0,0,640,paper.height);
       grad.addColorStop(0,'#1a2e53');grad.addColorStop(.5,'#0e1a35');grad.addColorStop(1,'#291e3e');
@@ -471,11 +481,11 @@ window.Ink=(()=>{
         if(row.pic){
           c.save();c.translate(90,y+91);
           HallPrints.fit(c,row.pic,820,640);c.restore();
-        }else row.lines.forEach((s,k)=>text(c,s,93,y+118+55*k,38,600,'#212942','left',816));
+        }else row.lines.forEach((s,k)=>HallPrints.verbatim(c,s,93,y+118+55*k,38,600,'#212942','left',816));
         y+=row.height+24;
       });
       const link=sheet.querySelector('a');
-      link.download='星夜-接力画册-'+(index+1)+'.png';
+      link.download=(window.ArcadeLang?.en?'Starry-SketchRelay-':'星夜-接力画册-')+(index+1)+'.png';
       link.href=sheet.querySelector('img').src=paper.toDataURL('image/png');
     }
     sheet.querySelector('input').onchange=update;update();

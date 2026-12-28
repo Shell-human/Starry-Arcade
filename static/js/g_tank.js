@@ -608,7 +608,7 @@
       const order=s.tanks.slice().sort((a,b)=>b[score]-a[score]);
       const win=g.winner?.ids||[];
       let result='本局完成';
-      if(!win.length)result='本局中止';
+      if(!win.length)result=g.winner?.cancelled?'本局不计分':'本局中止';
       else if(win.includes(p.id))result=win.length>1?'并列第一':'本局获胜';
       const accent=grounds[s.arena][7];
       open({key:'tank',accent,info:()=>({

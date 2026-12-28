@@ -1,0 +1,26 @@
+/* Keep the whole price, unlock requirement and action legible on narrow pads. */
+html[lang=en] .dr-main .dr-tabs button { padding-inline:2px; letter-spacing:-.15px }
+html[lang=en] .dr-main .dr-menu:not([data-menu=air],[data-menu=squads]) button { grid-template-columns:minmax(0,1fr) }
+html[lang=en] .dr-main .dr-menu button em { font-size:11px; line-height:1.12 }
+html[lang=en] .dr-brief { flex-wrap:wrap; row-gap:3px }
+@container (max-width:370px) {
+  html[lang=en] .dr-main .dr-menu button :is(b,small) { font-size:11.5px; letter-spacing:-.27px }
+  html[lang=en] .dr-main .dr-tabs button { font-size:11.5px; padding-inline:1px }
+  html[lang=en] .dr-main .dr-sides button { padding-inline:4px; font-size:12px }
+}
+@media (orientation:landscape) and (max-height:585px) {
+  html[lang=en] .dr-main .dr-menu button b { font-size:11.5px; letter-spacing:-.25px }
+}
+@media (max-width:465px) {
+  html[lang=en] #game-stage .hud-bar.bm-head { gap:4px; padding-inline:6px; font-size:12px }
+  html[lang=en] .bm-head :is(.touch-switch,.bm-zone,b) { font-size:12px }
+  html[lang=en] .bm-head .touch-switch { padding-inline:7px }
+  html[lang=en] .bm-readout { flex-wrap:wrap; justify-content:center; gap:2px; font-size:12px; line-height:1.32 }
+  html[lang=en] .bm-readout :is(span,b) { width:100%; text-align:center }
+  html[lang=en] #bm-level { right:50%; transform:translateX(50%) }
+}
+@media (max-width:365px) {
+  html[lang=en] #game-stage .hud-bar.bm-head { font-size:11px; padding-inline:3px; gap:2px }
+  html[lang=en] #game-stage .bm-head :is(.touch-switch,.bm-zone,b) { font-size:11px }
+  html[lang=en] #game-stage .bm-head .touch-switch { padding-inline:5px }
+}

@@ -20,6 +20,12 @@
 
 双指起手时先在预览层缓存轻微移动，确认是单指绘制才向其他人广播。鼠标悬停显示实际笔宽，`[` 与 `]` 调粗细，`B/L/R/O/E/H/F` 切换画笔、直线、矩形、椭圆、橡皮、平移和填充。快捷键应避开聊天输入框与弹窗。
 
+## Draw & Guess · 双语界面
+
+English rooms use the DRAW deck in [english_words.py](../../../games/english_words.py). Capitalization, spaces and punctuation do not affect English guesses. Custom-only play needs three distinct prompts after normalization. A guess on an empty canvas gives the artist no points.
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。房主限用自定义词时，英文房按忽略大小写、空格和标点后的结果去重。画手没有留下有效笔画时，不获得画手奖励。下载画册时，原词通过 `verbatimResult` 输出。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 三人分别用鼠标、手机竖屏、横屏作画。缩放前第一指先动 5 像素，松手后核对画布像素不变。画形状后清屏、撤销，再刷新猜词端比图。
@@ -28,6 +34,7 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_studio.py'
 python3 -B -m unittest discover -s tests -p 'test_round_modes.py'
 python3 -B -m unittest discover -s tests -p 'test_party_hub.py'
@@ -35,5 +42,7 @@ export HOST=http://127.0.0.1:15929 OUT=qa-results/draw_guess
 node qa/ink_play.cjs draw_guess
 node qa/social_resume.cjs draw_guess
 ```
+
+中英联机和切换回归见 [party_locale.cjs](../../../qa/party_locale.cjs)，按上面的本机环境运行 `node qa/party_locale.cjs`。
 
 [返回游戏索引](../../README.md)

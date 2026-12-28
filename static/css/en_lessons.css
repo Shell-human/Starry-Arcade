@@ -1,0 +1,15 @@
+/* Make room for word lengths and controls without changing the playfield. */
+html[lang=en] .lesson .ls-head h2{line-height:1.12;text-wrap:balance;letter-spacing:-.02em}
+html[lang=en] .lesson .ls-head small{letter-spacing:0}
+html[lang=en] .lesson .ls-note{line-height:1.32;text-wrap:pretty}
+html[lang=en] .lesson .ls-words.ls-agents button.ls-word{
+  font-size:clamp(13px,3.9cqw,16px);letter-spacing:0;padding-inline:2px;
+  display:flex;align-items:center;justify-content:center;gap:2px
+}
+html[lang=en] .lesson .ls-words.ls-agents button.ls-word .ui-ico{flex:none;width:.84em}
+html[lang=en] .lesson .ls-signal{letter-spacing:0}
+@media(max-width:360px),(orientation:landscape) and (max-height:410px){
+  html[lang=en] .lesson .ls-words.ls-agents button.ls-word{font-size:13px}
+  html[lang=en] .lesson .ls-note{font-size:13px;letter-spacing:0}
+  html[lang=en] .lesson .ls-words.ls-agents button.ls-word[aria-pressed=true]{flex-direction:column;gap:1px;padding:2px}
+}

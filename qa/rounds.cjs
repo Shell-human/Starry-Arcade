@@ -12,6 +12,7 @@ fs.mkdirSync(out, { recursive: true });
 const sizes = (process.env.SIZES || '320x568,390x844,568x320,667x375,844x390,768x1024,1366x768')
   .split(',')
   .map((v) => v.split('x').map(Number));
+const english = process.env.UI_LANG === 'en';
 const errors = [],
   issues = [],
   wait = (t) => new Promise((r) => setTimeout(r, t));
@@ -26,7 +27,7 @@ async function seat(b, name, phone, code) {
   p.on('pageerror', (e) => errors.push(e.message.slice(0, 125)));
   p.on('dialog', (d) => d.accept());
   await p.route('**/*', (r) => (new URL(r.request().url()).origin === host ? r.continue() : r.abort()));
-  await p.goto(host);
+  await p.goto(host + (english ? '/?lang=en' : ''));
   p.hit = (s) => (phone ? p.tap(s) : p.click(s));
   p.instant = (f) => p.evaluate(f);
   p.snap = (label) =>
@@ -118,7 +119,7 @@ async function play(b) {
   await a.waitForSelector('.rounds-list');
   await show(m, 1);
   const after = await both((p) => p.locator('.rounds-flag').innerText());
-  assert.deepEqual(after.sort(), ['已完成', '获胜'].sort());
+  assert.deepEqual(after.sort(), (english ? ['Completed', 'Win'] : ['已完成', '获胜']).sort());
   await picture(a, 'one');
   await both((p) => p.hit('.sheet-x'));
   for (const [i, key] of ['gomoku', 'xiangqi', 'gomoku', 'othello'].entries()) {
@@ -161,7 +162,7 @@ async function play(b) {
     const list = Lounge.all()
       .map((t) => t.key)
       .filter((k) => k && k !== 'tools');
-    const badges = ['win', 'team', 'lead', 'joint', 'tie', 'clear', 'done'];
+    const badges = ['win', 'team', 'lead', 'joint', 'tie', 'clear', 'done', 'assisted'];
     Hub.requestRounds = () => {
       setTimeout(
         () =>
@@ -183,6 +184,7 @@ async function play(b) {
     showMyRounds(document.querySelector('.round-book'));
   });
   await m.waitForFunction(() => document.querySelectorAll('.rounds-list li').length === 24);
+  assert.equal(await m.locator('.rounds-flag').filter({ hasText: english ? 'Assisted' : '辅助局' }).count(), 3);
   await inspect(m, 'long-list');
   await picture(m, 'long');
   await both((p) => p.hit('.sheet-x'));

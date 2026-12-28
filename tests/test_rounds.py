@@ -166,3 +166,26 @@ class History(unittest.TestCase):
         self.assertEqual(outcomes(fake("score", croom=classic)), {"a": "done", "b": "win"})
         classic["players"][0]["score"] = 5
         self.assertEqual(outcomes(fake("score", croom=classic)), {"a": "tie", "b": "tie"})
+
+    def test_earned_badges_exclude_idle_and_delegated_seats(self):
+        for key in ("artillery", "tank", "snake", "tetris"):
+            self.assertEqual(outcomes(fake(key, winner={"ids": ["a"], "cancelled": True})), {})
+        for key in ("encrypto", "bombparty", "fibfinder"):
+            self.assertEqual(outcomes(fake(key, winner={"id": "a"}, no_contest=True)), {})
+        for key in ("webtennis", "websoccer", "webracing"):
+            self.assertEqual(outcomes(fake(key, result={"noContest": True, "winner": 0})), {})
+        self.assertEqual(outcomes(fake("minesweeper", winner={"ids": ["b"]})),
+                         {"a": "done", "b": "joint"})
+        self.assertEqual(outcomes(fake("guandan", count=4,
+                                      winner={"ids": ["b", "d"], "assisted": ["b"]})),
+                         {"a": "done", "b": "assisted", "c": "done", "d": "team"})
+        self.assertEqual(outcomes(fake("chess", winner={"ids": ["a"], "assisted": ["a"]})),
+                         {"a": "assisted", "b": "done"})
+        self.assertEqual(outcomes(fake("minesweeper", winner={"ids": ["b"], "assisted": ["a"]})),
+                         {"a": "assisted", "b": "joint"})
+
+    def test_wavelength_coop_badge_matches_partners_tier(self):
+        for n in (4, 7, 10):
+            for total, badge in ((1, "done"), (2*n-1, "done"), (2*n, "joint"), (3*n, "joint")):
+                row = fake("wavelength", scores={"coop": total}, max_rounds=n, coop_goal=2*n)
+                self.assertEqual(outcomes(row), {"a": badge, "b": badge})

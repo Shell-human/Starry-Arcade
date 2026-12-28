@@ -175,7 +175,7 @@ async function goal(b,device,mode,target){
   assert(count<190,'solver stalled');
   await log(p,mode,'goal');
   await playReview(p,mode+'-review');
-  assert((await p.locator('.bl-review em').innerText()).includes('纪录'));
+  assert((await p.locator('.bl-review em').innerText()).includes(process.env.UI_LANG==='en'?'device record':'纪录'));
   await start();await ready(p);
   assert.deepEqual(me(p).stats.next,before.stats.next);
   assert.deepEqual(me(p).grid,before.grid);
@@ -186,7 +186,7 @@ async function versus(b,full){
   await all(t=>feed(t,'tetris_frame'));
   if(full){
     for(let i=3;i<=8;i++){
-      await p.hit('button:has-text("添加 AI")');
+      await p.hit('.lobby-actions button[onclick*="add_ai"]');
       await p.until(n=>Hub.getState().players.length===n,i);
     }
     await setting(p,'level','easy');
@@ -302,7 +302,7 @@ async function spectate(b){
   await put(sides[2],['R','P']);
   await q.until(()=>document.querySelector('#t-cv').dataset.pieces==='1');
   const title=await q.locator('.bl-watching').innerText();
-  assert(title.includes('南风'));
+  assert(title.includes(process.env.UI_LANG==='en'?'Breeze':'南风'));
   await q.snap('spectate');
   while(!(await ended(sides[2])))await put(sides[2],['P']);
   await all(t=>log(t,'spectate','last'));await stop();

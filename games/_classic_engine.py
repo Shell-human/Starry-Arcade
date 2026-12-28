@@ -3,6 +3,8 @@ import random
 import secrets
 import time
 from games.friends_deck import ICE, SPOKEN, CHARADES, DUETS, EXTRA_VOICE, EXTRA_MOTION
+from games import english_friends as en
+from games.english_words import canonical, mentions
 
 GAMES = {
     "werewolf":   {"name": "狼人杀", "icon": "🐺", "desc": "6–15人 · 系统当法官，夜晚行动+白天投票", "min": 6, "max": 15},
@@ -163,7 +165,8 @@ def by_id(room, pid): return next((p for p in room["players"] if p["id"] == pid)
 # ---------- game start ----------
 def heart_deal(room):
     d = room["data"]
-    pack = HEART_PACKS[d.get("settings", {}).get("pack", "all")]
+    packs = en.HEART_PACKS if room.get("content_lang") == "en" else HEART_PACKS
+    pack = packs[d.get("settings", {}).get("pack", "all")]
     active = {p.get("card") for p in room["players"]}
     available = [c for c in pack if c not in active]
     recent = d.setdefault("recent", [])
@@ -195,7 +198,8 @@ def start_game(room):
         room["phase"] = "role"
         log(room, "游戏开始！查看你的身份，准备进入第一夜。")
     elif g == "undercover":
-        pack = WORD_PACKS[d.get("settings", {}).get("pack", "classic")]
+        packs = en.WORD_PACKS if room.get("content_lang") == "en" else WORD_PACKS
+        pack = packs[d.get("settings", {}).get("pack", "classic")]
         pair = random.choice([pair for pair in pack if set(pair) != set(previous_pair)])
         if random.random() < 0.5: pair = (pair[1], pair[0])
         uc = 1 if n < 8 else 2
@@ -506,7 +510,7 @@ def uc_action(room, me, action, body):
         if clue:
             if current["id"] != me["id"]:
                 raise GameError("请让发言人自己填写描述")
-            if current["word"] and current["word"] in "".join(clue.split()):
+            if current["word"] and mentions(clue, current["word"]):
                 raise GameError("描述里请不要带上你的原词")
             d["clues"].append({"name": me["name"], "text": clue})
         d["speaker"] += 1
@@ -539,7 +543,7 @@ def uc_action(room, me, action, body):
             word = "".join(str(body.get("word") or "").split())
             if not word or len(word) > 12:
                 raise GameError("请输入 1 到 12 个字的词语")
-            if word == d["pair"][0]:
+            if canonical(word) == canonical(d["pair"][0]):
                 uc_end(room, True, "空白牌猜中，")
                 return
             log(room, "空白牌未猜中。")
@@ -702,7 +706,7 @@ def other_action(room, me, action, body):
             d["card"] = None; d["kind"] = None
             if mode == "sync":
                 if not d["decks"].get("sync"):
-                    deck = list(SYNC_CARDS)
+                    deck = list(en.SYNC_CARDS if room.get("content_lang") == "en" else SYNC_CARDS)
                     random.shuffle(deck)
                     if deck[-1] == d.get("question"):
                         deck[0], deck[-1] = deck[-1], deck[0]
@@ -736,7 +740,12 @@ def other_action(room, me, action, body):
             if kind not in ("truth", "dare"): raise GameError("请选择题目类型")
             if not d["decks"].get(kind):
                 pack = d["settings"].get("deck", "mix")
-                if kind == "truth":
+                if room.get("content_lang") == "en":
+                    if kind == "truth":
+                        cards = list(en.ICE if pack == "warm" else en.TRUTHS)
+                    else:
+                        cards = list(en.DARES if pack == "mix" else en.SPOKEN)
+                elif kind == "truth":
                     cards = list(ICE if pack == "warm" else TRUTHS)
                 else:
                     cards = list(DARES if pack == "mix" else SPOKEN)

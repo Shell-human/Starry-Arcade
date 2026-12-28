@@ -104,7 +104,7 @@ function makePlayer(index, human, dir, ai) {
     tossing: false,
     hitAt: -99,
     tossAt: -99,
-    assisted: false,
+    guide: false,
     lob: false,
     swingSide: 1,
   };
@@ -185,7 +185,7 @@ export function setupServe(state) {
     p.charge = 0;
     p.charging = false;
     p.tossing = false;
-    p.prevMask = 0;
+    // Keep the last buttons through the pause. A new serve needs a press.
     p.queued = p.strike = p.lob = false;
     p.aimX = p.aimY = p.aimTicks = 0;
     p.hitAt = -99;

@@ -174,45 +174,36 @@ def plan(balls, allowed, level, opening=False, rng=random, fouls=0):
 
 
 def aim_info(balls, allowed, is_start, mode):
-    """Give both sides the same initial legal direction; coaching is optional."""
+    """Face the cloth, never select an opponent's target or a pocket."""
+    cx, cy = white(balls)
+    # A fixed break line clears the baulk colours in the snooker layout.
+    # Otherwise orient toward table centre, independent of the object balls.
+    angle = 0.07 if is_start and mode == "snooker" else math.atan2(210 - cy, 420 - cx)
+    result = dict(angle=round(angle, 7))
+    if mode != "practice":
+        return result
     options = paths(balls, allowed)
     if not options:
-        return dict(angle=0)
+        return result
     target = options[0]
-    n = target[3]
-    x, y = next((x, y) for i, x, y in balls if i == n)
-    cx, cy = white(balls)
-    angle = math.atan2(y - cy, x - cx)
-    if (
-        is_start
-        and (cx, cy) == (207, 210)
-        and mode != "snooker"
-        and len(balls) >= 4
-        and any(i == 1 and x == 608 for i, x, y in balls)
-    ):
-        angle = 0
-    elif target[0] >= 3500:
-        angle = target[1]
-    result = dict(angle=round(angle, 7))
-    if mode == "practice":
-        # Offer different target balls before showing another pocket on
-        # the same ball. Never expose ranked practice lines in a match.
-        direct = [row for row in options if row[4]]
-        preferred, other, seen = [], [], set()
-        for row in direct:
-            (other if row[3] in seen else preferred).append(row)
-            seen.add(row[3])
-        candidates = (preferred + other)[:3] or [target]
-        tips = []
-        for _, a, power, number, pocket in candidates:
-            if pocket:
-                # Leave less speed on the white, particularly on short,
-                # nearly straight pots where it can follow the ball in.
-                px, py = pocket
-                u, v = next((u, v) for i, u, v in balls if i == number)
-                span = math.hypot(px - u, py - v)
-                dot = math.cos(a) * (px - u) + math.sin(a) * (py - v)
-                power *= 0.70 if span < 230 and dot > 0.98 * span else 0.80
-            tips.append(dict(angle=round(a, 7), power=round(power, 2), number=number, pocket=pocket))
-        result.update(tip=tips[0], tips=tips)
+    # Offer different target balls before showing another pocket on
+    # the same ball. Never expose ranked practice lines in a match.
+    direct = [row for row in options if row[4]]
+    preferred, other, seen = [], [], set()
+    for row in direct:
+        (other if row[3] in seen else preferred).append(row)
+        seen.add(row[3])
+    candidates = (preferred + other)[:3] or [target]
+    tips = []
+    for _, a, power, number, pocket in candidates:
+        if pocket:
+            # Leave less speed on the white, particularly on short,
+            # nearly straight pots where it can follow the ball in.
+            px, py = pocket
+            u, v = next((u, v) for i, u, v in balls if i == number)
+            span = math.hypot(px - u, py - v)
+            dot = math.cos(a) * (px - u) + math.sin(a) * (py - v)
+            power *= 0.70 if span < 230 and dot > 0.98 * span else 0.80
+        tips.append(dict(angle=round(a, 7), power=round(power, 2), number=number, pocket=pocket))
+    result.update(tip=tips[0], tips=tips)
     return result

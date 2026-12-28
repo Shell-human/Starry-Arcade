@@ -160,7 +160,9 @@ class Rovers(unittest.IsolatedAsyncioTestCase):
         g=self.make(target_kills=3)
         p,q=g.tanks.values()
         for a in (p,q):
+            g._fire(a)
             a.update(kills=2,shield=0.)
+        g.bullets.clear()
         for a,b in ((p,q),(q,p)):
             g.bullets.append(dict(id=a["slot"],x=b["x"],y=b["y"],vx=150,vy=0,owner=a["id"],life=1.))
         g._step(1/30)
@@ -170,6 +172,7 @@ class Rovers(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sum(p.score for p in g.room.players),0)
         g.start()
         g.ticks=LIMIT*30-1
+        g._fire(g.tanks[q["id"]])
         g.tanks[q["id"]]["kills"]=2
         g._step(1/30)
         g._step(1/30)

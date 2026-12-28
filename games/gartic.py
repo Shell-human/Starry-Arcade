@@ -8,6 +8,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from core.wordbanks import GARTIC_STARTERS
+from games import english_words as en
 from games.base import BaseGame, GameError
 
 
@@ -22,6 +23,8 @@ class GarticGame(BaseGame):
         super().__init__(room, options)
         self.options.setdefault("step_time", 60)
         self.options.setdefault("steps", 0)
+        self.english = getattr(room, "content_lang", "zh") == "en"
+        self.starters = en.STARTERS if self.english else GARTIC_STARTERS
         self.prompts = []
         self.order: List[str] = []
         self.total_steps: int = 4
@@ -56,7 +59,7 @@ class GarticGame(BaseGame):
         random.shuffle(self.order)
         count = self.options.get("steps")
         self.total_steps = count if count in (3,5) else min(max(3, n), 6)
-        self.prompts = random.sample(GARTIC_STARTERS, min(8, len(GARTIC_STARTERS)))
+        self.prompts = random.sample(self.starters, min(8, len(self.starters)))
         self.step = 0
         self.chains = [[] for _ in range(n)]
         self.show_chain = 0
@@ -92,9 +95,9 @@ class GarticGame(BaseGame):
             val = self.submissions.get(pid)
             if val is None or (isinstance(val, str) and not val.strip()):
                 if kind == "write":
-                    val = random.choice(GARTIC_STARTERS)
+                    val = random.choice(self.starters)
                 elif kind == "guess":
-                    val = "（超时没猜出来）"
+                    val = "(No guess in time)" if self.english else "（超时没猜出来）"
                 else:
                     val = ""
             self.chains[cidx].append({

@@ -6,6 +6,7 @@ const pw = require('playwright-core'),
   fs = require('node:fs');
 const host = process.env.HOST || 'http://127.0.0.1:15929';
 assert.equal(new URL(host).hostname, '127.0.0.1');
+const english = process.env.UI_LANG === 'en';
 const engine = process.env.BROWSER || 'chromium',
   out = process.env.OUT || 'qa-results/learn-' + engine;
 const sizes = (process.env.SIZES || '320x568,568x320,390x844,1366x768')
@@ -174,8 +175,16 @@ async function profile(b, width, height) {
     });
   };
   try {
-    await p.goto(host);
+    await p.goto(host+(english?'/?lang=en':''));
     await p.waitForSelector('#home-name');
+    if (english) await p.waitForSelector('html[lang=en] .tile-guide');
+    const leftovers = async () => p.evaluate(() => {
+      const el = document.querySelector('.modal');
+      if (!el) return ['missing modal'];
+      const texts = [el.innerText,...[...el.querySelectorAll('[aria-label],[title],svg text')].map(n =>
+        (n.getAttribute('aria-label') || n.getAttribute('title') || n.textContent || ''))];
+      return [...new Set(texts.join('\n').split('\n').filter(t=>/[\u3400-\u9fff]/u.test(t)))];
+    });
     const keys = await p.evaluate(() => Lounge.all().map((g) => g.key));
     if (!only.length) assert.deepEqual(Object.keys(cases).sort(), [...keys].sort());
     for (const key of only.length ? only : keys) {
@@ -194,6 +203,10 @@ async function profile(b, width, height) {
           ),
         );
         const v = await size(p);
+        if (english) {
+          v.words = await leftovers();
+          if (v.words.length && !process.env.AUDIT) fail(mark, 'untranslated '+v.words.join(' / '));
+        }
         entry[state] = v;
         if (v.dx > 1 || v.dy > 2 || v.obscured.length || v.crop.length || v.tiny.length)
           fail(mark, JSON.stringify(v));
@@ -208,6 +221,12 @@ async function profile(b, width, height) {
         const [bad, valid, other] = cases[key];
         await hit('article:has([data-game="' + key + '"]) .tile-guide');
         const book = await p.textContent('.book-top h2');
+        if (english) {
+          entry.guide = await leftovers();
+          if (entry.guide.length && !process.env.AUDIT) fail(mark, 'guide '+entry.guide.join(' / '));
+          const tips = await p.locator('.playbook dd').allTextContents();
+          assert.deepEqual(tips,await p.evaluate(k=>EnglishHelp[k],key));
+        }
         assert(!req.some((n) => n.startsWith('lesson')) || opens > 0);
         if (opens === 0) await snap('guide');
         await hit('.try-one');
@@ -220,6 +239,10 @@ async function profile(b, width, height) {
           mark = tag + ' ' + key + ' incorrect';
           await play(bad);
           await p.waitForSelector('.ls-note[data-tone=retry]');
+          if (english) {
+            entry.retry={words:await leftovers()};
+            if(entry.retry.words.length && !process.env.AUDIT) fail(mark,'untranslated '+entry.retry.words.join(' / '));
+          }
           await hit('[data-ls-hint]');
           await p.waitForSelector('.ls-note[data-tone=hint]');
           await check('hint');
@@ -258,7 +281,9 @@ async function profile(b, width, height) {
       report.push(entry);
       save();
     }
-    assert.deepEqual(req.sort(), ['lesson.css', 'lesson.js', 'lounge.css', 'lounge.js']);
+    const expected = ['lesson.css','lesson.js','lounge.css','lounge.js'];
+    if (english) expected.push('en-base.js','en-lessons.js','en-lessons.css');
+    assert.deepEqual(req.sort(),expected.sort());
   } catch (e) {
     fail(mark, e.message);
   } finally {

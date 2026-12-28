@@ -60,6 +60,10 @@ class SalvoTests(unittest.IsolatedAsyncioTestCase):
         order = [g.units[k]["side"] for k in g.order]
         self.assertTrue(all(a != b for a, b in zip(order, order[1:])))
         winners = [pid for pid, u in g.units.items() if u["side"] == "blue"]
+        for _ in g.order:
+            pid = g._cur_pid()
+            g._move(pid, 1)
+            g._skip(pid)
         for u in g.units.values():
             if u["side"] == "red":
                 u["alive"] = False
@@ -163,6 +167,7 @@ class SalvoTests(unittest.IsolatedAsyncioTestCase):
     async def test_end_on_limit(self):
         g = self.match()
         p, q = g.order
+        g._move(p, 1)
         g.units[p]["damage"] = 72
         for _ in range(TURN_LIMIT):
             g._skip(p)

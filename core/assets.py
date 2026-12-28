@@ -13,6 +13,15 @@ from aiohttp import web
 # Invitations and other opt-in sheets are independent of both the hall and
 # the room. The client requests them only after pressing a corresponding button.
 EXTRAS = {
+    # English is optional. Keep the game libraries and their word lists lazy.
+    "en-base.js": ("js/i18n/common.js", "js/i18n/playbook.js"),
+    "en-credits.js": ("js/i18n/credits.js",),
+    "en-arcade.js": ("js/i18n/arcade.js", "js/i18n/sports.js"),
+    "en-arcade.css": ("css/en_arcade.css", "css/en_sports.css"),
+    **{f"en-{name}.js": (f"js/i18n/{name}.js",)
+       for name in ("tables", "party", "lessons")},
+    **{f"en-{name}.css": (f"css/en_{name}.css",)
+       for name in ("tables", "party", "lessons")},
     "qrcode.js": ("packs/qr/qrcode.js",),
     "ticket.js": ("js/ticket.js",),
     "rounds.js": ("js/rounds.js",),
@@ -34,10 +43,11 @@ PACKS = {
         "css/toolkit.css",
         "css/waiting.css",
         "css/ballot.css",
+        "css/i18n.css",
     ),
     "lounge.js": tuple(
         "js/" + name + ".js"
-        for name in "guide lobby sound_bank sound packs room_link seat_cache hub room_ui ballot prints table_kit g_arcade".split()
+        for name in "guide i18n/lang lobby sound_bank sound packs room_link seat_cache hub room_ui ballot prints table_kit g_arcade".split()
     ),
     "arcade.css": ("css/arcade.css",),
     "classic.css": ("css/classic.css",),

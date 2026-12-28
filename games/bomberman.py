@@ -10,6 +10,7 @@ import logging
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from games.base import BaseGame, GameError
+from games.participation import NO_CONTEST, begin_play, podium, report
 
 COLS = 13
 ROWS = 11
@@ -203,6 +204,7 @@ class BombermanGame(BaseGame):
             a["rush"] = 1.6 + (level-1)*.35
         if not a["charged"]:
             a["cd"] = SKILLS[key][2] - (level-1)*2
+        self.entered.add(a["id"])
         self.events.append({"k":"skill", "skill":key, "x":a["x"], "y":a["y"], "pid":a["id"]})
 
     def start(self) -> None:
@@ -227,6 +229,7 @@ class BombermanGame(BaseGame):
         self.news=[]
         self.bomb_seq = 0
         self.winner = None
+        begin_play(self)
         for idx, p in enumerate(self.room.players):
             slot=self.lineup.index(p.id) if self.options["mode"]=="relay" else idx
             sx, sy = SPAWNS[slot % len(SPAWNS)]
@@ -384,6 +387,7 @@ class BombermanGame(BaseGame):
         bid = self.bomb_seq
         a["active_bombs"] += 1
         a["placed"] += 1
+        self.entered.add(a["id"])
         power = a["flame"] + (2 if strong else 0)
         if a["charged"]:
             a["charged"] = False
@@ -795,12 +799,15 @@ class BombermanGame(BaseGame):
             victors=living
             label=victors[0]["name"]+" 赢得泡泡堂胜利！" if victors else "同归于尽！平局！"
         self.phase="ended"
-        ids=[a["id"] for a in victors]
+        ids=podium(self,[a["id"] for a in victors],team=bool(team))
+        if self.no_contest:
+            label=NO_CONTEST
+            team=""
         for pid in ids:
             p=self.room.get_player(pid)
             if p:
                 p.score+=10
-        self.winner=dict(id=ids[0] if len(ids)==1 else None,ids=ids,name=label,team=team)
+        self.winner=dict(id=ids[0] if len(ids)==1 else None,ids=ids,name=label,team=team,**report(self))
         self.last_msg=label
         self.room.add_log(label)
         self.room.schedule_broadcast()
@@ -881,6 +888,8 @@ class BombermanGame(BaseGame):
             if mag > .08:
                 self._walk(a, dx/max(mag,1), dy/max(mag,1), a["speed"]*dt*(1.52 if a["rush"] else 1))
             a["moving"] = old != (a["x"],a["y"])
+            if a["moving"]:
+                self.entered.add(a["id"])
 
             # Collect powerup
             key = f"{int(a['y'])},{int(a['x'])}"

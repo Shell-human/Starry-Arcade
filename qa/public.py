@@ -57,7 +57,7 @@ async def verify_assets(session, base, table):
 
     await fetch("/", table["static/index.html"])
     health = json.loads(await fetch("/health"))
-    assert health.get("ok") and health["version"] == "4.3.1", "unexpected health version"
+    assert health.get("ok") and health["version"] == "4.4.0", "unexpected health version"
     payload = json.loads(await fetch("/api/v2/catalog"))
     catalog = payload["games"]
     assert catalog == json.loads(json.dumps(CATALOG)), "catalog differs"
@@ -74,12 +74,15 @@ async def verify_assets(session, base, table):
     return catalog
 
 
-async def exercise(session, base, catalog):
+async def exercise(session, base, catalog, lang):
     async with session.post(
-        base + "/api/v2/create", json={"name": "联机验收", "game": "webracing"}
+        base + "/api/v2/create", json={
+            "name": "Playtest" if lang == "en" else "联机验收", "game": "webracing", "lang": lang
+        }
     ) as response:
         assert response.status == 200
         host = await response.json()
+        assert host['state']['content_lang'] == lang
     sockets = []
 
     async def connect(me):
@@ -140,15 +143,20 @@ async def exercise(session, base, catalog):
                         json={"name": f"验收{n}", "code": host["code"], "expected_game": key},
                     ) as response:
                         assert response.status == 200, (key, response.status)
-                        await connect(await response.json())
+                        guest = await response.json()
+                        assert guest["state"]["content_lang"] == lang
+                        await connect(guest)
                 state = await wait(lambda s: len(s["players"]) == n + 1)
             await send("start_game")
             state = await wait(lambda s: s["game"]["phase"] != "lobby")
             assert "error" not in state["game"]
+            assert state["content_lang"] == lang
+            if gid == "bombparty":
+                assert state["game"]["alphabet"] == ("latin" if lang == "en" else "han")
             print(key, len(state["players"]), state["game"]["phase"])
             await send("back_to_lobby")
             await wait(lambda s: s["game"]["phase"] == "lobby")
-        print("PASS 42 lobby switches and starts")
+        print("PASS 42 lobby switches and starts · " + lang)
     finally:
         await asyncio.gather(*(p.close() for p in sockets))
 
@@ -207,7 +215,8 @@ async def run(base, manifest, readonly):
     ) as session:
         catalog = await verify_assets(session, base, static_hashes(manifest))
         if not readonly:
-            await exercise(session, base, catalog)
+            for lang in ('zh', 'en'):
+                await exercise(session, base, catalog, lang)
 
 
 if __name__ == "__main__":

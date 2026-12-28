@@ -20,6 +20,12 @@
 
 `sync.mine` 只包含本人选择，`sync.result.counts` 只统计朋友。公共记录只给主角答案和汇总人数，不能下发全桌原始选择。`synced/answered` 为累计命中率。揭晓后点“我的结果”私下复盘本轮。私密弹窗约 6.5 秒后收起，失焦、回座或换轮也会关闭。
 
+## Truth or Dare · 双语界面
+
+English prompts and paired choices live in [english_friends.py](../../../games/english_friends.py). TRUTHS, DARES and SYNC_CARDS share a room language. Reveals show the featured player’s pick and aggregate counts only.
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。真心话、挑战和默契题按房间语言发牌。当前玩家的选择只回给本人，揭晓后只公布主角选项及汇总。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 经典局连续抽完整一圈，轮流抽题、换题、改类型。核对指针、座位号、重复抽取限制和历史长度。
@@ -28,6 +34,7 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_friend_table.py'
 python3 -B -m unittest discover -s tests -p 'test_social_rounds.py'
 export HOST=http://127.0.0.1:15929 OUT=qa-results/truth

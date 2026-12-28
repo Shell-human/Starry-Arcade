@@ -28,6 +28,15 @@ class Water(IsolatedAsyncioTestCase):
             self.g._step(1/30)
             self.g.events.clear()
 
+    def swim_from_spawn(self, *actors):
+        starts = {a["id"]: a["x"] for a in actors}
+        for pid, x in starts.items():
+            self.g.handle_raw(pid, dict(type="bm_input", dx=1 if x < 6 else -1))
+        self.tick()
+        for pid, x in starts.items():
+            self.g.handle_raw(pid, dict(type="bm_input", dx=0))
+            self.assertNotEqual(self.g.actors[pid]["x"], x)
+
     async def test_extra_arenas(self):
         g=self.room(6)
         self.assertGreaterEqual(len(ARENAS),9)
@@ -74,6 +83,7 @@ class Water(IsolatedAsyncioTestCase):
     async def test_shielded_rescue_and_tag(self):
         a,b,c,d=self.start(4,mode="relay")
         g=self.g
+        self.swim_from_spawn(b, d)
         g._trap(a,b["id"])
         origin=a["x"]
         g.handle_raw(a["id"],dict(type="bm_input",dx=1,bomb=True,skill=True))
@@ -134,6 +144,7 @@ class Water(IsolatedAsyncioTestCase):
     async def test_shared_podium_and_clock(self):
         a,b,c=self.start(3,mode="stars",skills=False)
         g=self.g
+        self.swim_from_spawn(a, b, c)
         a["points"]=b["points"]=4
         c["points"]=3
         g.elapsed=STAR_TIME-.02

@@ -49,8 +49,11 @@ export function aiIntent(s,i){
   a.power=CHARGE_MAX*power;
   a.swing=true;
   if(coop){
-    // Place a manageable feed near the teammate, biasing toward the middle.
-    a.aim={x:clamp((them.x-COURT.cx)/210,-.58,.58)+randRange(s,-.16,.16),y:-p.dir*.05};
+    // Feed both halves of the court. A stationary auto-tapper cannot
+    // build a streak, and each change of side is reachable at running pace.
+    const stroke=Math.floor((s.rallyLength-1)/2);
+    const side=(stroke%2===0?1:-1)*(p.dir>0?1:-1);
+    a.aim={x:side*randRange(s,.47,.61),y:-p.dir*.05};
   }else{
     const wide=them.x>COURT.cx?-1:1;
     const side=nextRandom(s)<.82?wide:-wide;

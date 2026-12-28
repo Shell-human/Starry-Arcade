@@ -15,6 +15,8 @@ import unicodedata
 
 from .base import BaseGame, GameError
 from .quiz_deck import CHARS, GAMES, PUZZLES, WORDS_EXTRA
+from . import english_quiz
+from .english_words import CODES, mentions
 
 log = logging.getLogger("partyplus")
 VENDORS = Path(__file__).resolve().parent.parent / "vendors"
@@ -126,6 +128,7 @@ class TimedTable(BaseGame):
     expires = 0
     serial = None
     turn = 0
+    no_contest = False
 
     def cleanup(self):
         if self.alarm:
@@ -147,7 +150,8 @@ class TimedTable(BaseGame):
             self.alarm = asyncio.get_running_loop().call_later(seconds, advance)
 
     def view(self, pid):
-        return dict(super().view(pid), turn=self.turn, expires=self.expires, serial=self.serial)
+        return dict(super().view(pid), turn=self.turn, expires=self.expires,
+                    serial=self.serial, no_contest=self.no_contest)
 
     def check(self, data):
         require(data.get('serial') == self.serial, "当前阶段已结束，请看最新进度")
@@ -162,6 +166,7 @@ class EncryptoGame(TimedTable):
     def __init__(self, room, options=None):
         super().__init__(room)
         self.options = {'fast': False, 'fresh': False}
+        self.english = getattr(room, "content_lang", "zh") == "en"
         self._options(options or {})
         self.teams = [[], []]
         self.stats = [[0, 0], [0, 0]]
@@ -196,7 +201,10 @@ class EncryptoGame(TimedTable):
         require(min(map(len, teams)) >= 2, "两队都至少需要两名队员，可以使用随机分队")
         self.teams = teams
         previous = {word for group in getattr(self, 'words', []) for word in group}
-        words = random.sample([w for w in WORDS if w not in previous], 8)
+        pool = CODES if self.english else WORDS
+        words = random.sample([w for w in pool if w not in previous], 8)
+        self.no_contest = False
+        self.played = set()
         self.words, self.stats = [words[:4], words[4:]], [[0, 0], [0, 0]]
         self.turn, self.winner, self.archive = 0, None, []
         for p in self.room.players:
@@ -226,6 +234,11 @@ class EncryptoGame(TimedTable):
                 self.guesses[team] = next((d for p,d in reversed(self.drafts.items())
                                            if p in self.teams[team] and len(d)==3 and all(d)), [])
         own, other = self.guesses[a], self.guesses.get(b)
+        # Don't award the second team a walkover when timers alone cleared
+        # the table. Count transmitted clues and complete team guesses only.
+        if self.partial and all(self.partial):
+            self.played.add(a)
+        self.played.update(t for t, guess in self.guesses.items() if guess)
         if own != self.answer:
             self.stats[a][1] += 1
         if other == self.answer:
@@ -239,9 +252,14 @@ class EncryptoGame(TimedTable):
                 win = [scores[t] > scores[1-t] for t in (0, 1)]
             self.winning_team = win.index(True) if any(win) else None
             self.winner = ('晨曦队获胜' if win[0] else '潮汐队获胜') if any(win) else '两队平局'
+            self.no_contest = not self.played or (
+                self.winning_team is not None and self.winning_team not in self.played)
+            if self.no_contest:
+                self.winning_team = None
+                self.winner = '未完成有效对战，本局不计胜负'
             for t in (0, 1):
                 for p in self.teams[t]:
-                    self.room.get_player(p).score = scores[t]
+                    self.room.get_player(p).score = 0 if self.no_contest else scores[t]
             self.freeze_seats()
             self.next_teams = [team.copy() for team in self.teams]
             self.switch('ended')
@@ -277,7 +295,8 @@ class EncryptoGame(TimedTable):
                 issue = ''
                 if not key:
                     issue = '请写下三条不同的线索' if word or action == 'signal' else ''
-                elif any(norm(w) in key for w in self.words[team]):
+                elif any(mentions(word, w) if self.english
+                         else norm(w) in key for w in self.words[team]):
                     issue = '不要在线索里直接写出密词'
                 elif key in seen:
                     issue = '请写下三条不同的线索'
@@ -336,7 +355,7 @@ class EncryptoGame(TimedTable):
 
 
 class FibFinderGame(TimedTable):
-    """Doot quip -> fibvote, with reveal-only keys and Chinese answer matching."""
+    """Bluff, vote and reveal. Compare answers in the room's deck language."""
     game_id = 'fibfinder'
     name = '真假答案'
     min_players, max_players = 3, 12
@@ -344,6 +363,9 @@ class FibFinderGame(TimedTable):
     def __init__(self, room, options=None):
         super().__init__(room)
         self.options = {'rounds':4, 'deck': 'mixed', 'finale': False}
+        self.english = getattr(room, "content_lang", "zh") == "en"
+        self.topics = english_quiz.TOPICS if self.english else TOPICS
+        self.topic_of = {row[0]: key for key, rows in self.topics.items() for row in rows}
         self._options(options or {})
 
     def _options(self, opts):
@@ -362,15 +384,17 @@ class FibFinderGame(TimedTable):
     def start(self):
         deck = self.options['deck']
         size = self.options['rounds']
-        pool = TOPICS.get(deck, FACTS)
+        self.no_contest = False
+        self.has_vote = False
+        pool = self.topics[deck] if deck != 'mixed' else [card for rows in self.topics.values() for card in rows]
         recent = getattr(self, '_recent', [])
         available = [row for row in pool if row[0] not in recent]
         if deck == 'mixed':
             # Two to eight questions. Deal one of each theme per block of four.
-            buckets = {k: [row for row in v if row in available] for k,v in TOPICS.items()}
+            buckets = {k: [row for row in v if row in available] for k,v in self.topics.items()}
             self.deck = []
             for _ in range((size+3)//4):
-                for k in random.sample(list(TOPICS), len(TOPICS)):
+                for k in random.sample(list(self.topics), len(self.topics)):
                     if len(self.deck) == size:
                         break
                     row = random.choice(buckets[k])
@@ -384,10 +408,16 @@ class FibFinderGame(TimedTable):
             p.score=0
         self._begin()
 
+    def _display(self, value):
+        return english_quiz.display(value, norm) if self.english else visible_number(value)
+
+    def _key(self, value):
+        return norm(self._display(value)) if self.english else answer_key(value)
+
     def _begin(self):
         self.question,self.truth,*self.spares=self.deck[self.turn]
-        self.truth = visible_number(self.truth)
-        self.spares = [visible_number(x) for x in self.spares]
+        self.truth = self._display(self.truth)
+        self.spares = [self._display(x) for x in self.spares]
         self.turn+=1
         self.multiplier = 2 if self.options['finale'] and self.turn==len(self.deck) else 1
         self.lies,self.votes,self.choices={},{},[]
@@ -395,17 +425,18 @@ class FibFinderGame(TimedTable):
 
     def _mix(self):
         self.choices = [(p,x) for p,x in self.lies.items() if x]
-        seen = {answer_key(x) for _,x in self.choices}
+        seen = {self._key(x) for _,x in self.choices}
         for x in self.spares:
-            if len(self.choices) < 2 and answer_key(x) not in seen:
+            if len(self.choices) < 2 and self._key(x) not in seen:
                 self.choices.append((None,x))
-                seen.add(answer_key(x))
+                seen.add(self._key(x))
         self.choices.append((None,self.truth))
         random.shuffle(self.choices)
         self.switch('fibvote',30,self._reveal)
 
     def _reveal(self):
         delta={p.id:0 for p in self.room.players}
+        self.has_vote |= bool(self.votes)
         rows=[]
         for i,(author, text) in enumerate(self.choices):
             voters=[pid for pid,choice in self.votes.items() if choice==i and author!=pid]
@@ -418,12 +449,17 @@ class FibFinderGame(TimedTable):
         for p in self.room.players:
             p.score+=delta[p.id]
         self.archive.append(dict(question=self.question,truth=self.truth,rows=rows,delta=delta,
-                                 multiplier=self.multiplier,deck=TOPIC_OF[self.question]))
+                                 multiplier=self.multiplier,deck=self.topic_of[self.question]))
         if self.turn==len(self.deck):
             self.freeze_seats()
             best=max(p.score for p in self.room.players)
             champs=[p.name for p in self.room.players if p.score==best]
             self.winner=f"{'、'.join(champs)} {'并列' if len(champs)>1 else ''}获胜 · {best} 分"
+            if not self.has_vote:
+                self.no_contest = True
+                self.winner = "无人投票，本局不计胜负"
+            elif not best:
+                self.winner = "无人得分，全员并列"
             self.switch('ended')
         else:
             self.switch('receipt',16,self._begin)
@@ -437,9 +473,9 @@ class FibFinderGame(TimedTable):
                 value=''
             else:
                 require(norm(value),'请写下一个像真的答案')
-                require(not any(answer_key(x)==answer_key(value) for x in [self.truth,*self.lies.values()]),
+                require(not any(self._key(x)==self._key(value) for x in [self.truth,*self.lies.values()]),
                         '这个答案已在选项中，换个说法试试')
-            self.lies[pid]=visible_number(value)
+            self.lies[pid]=self._display(value)
             if len(self.lies)==len(self.room.players):
                 self._mix()
         elif self.phase=='fibvote' and action=='vote':
@@ -460,7 +496,7 @@ class FibFinderGame(TimedTable):
         if self.phase=='lobby':
             return v
         v.update(question=self.question, mine=self.lies.get(pid), history=self.archive,
-                 deck=TOPIC_OF[self.question],multiplier=self.multiplier,
+                 deck=self.topic_of[self.question],multiplier=self.multiplier,
                  done=list(self.lies if self.phase=='quip' else self.votes))
         if self.phase=='fibvote':
             v.update(choices=[dict(text=t, own=p==pid) for p,t in self.choices],

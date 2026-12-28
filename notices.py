@@ -29,13 +29,13 @@ ADAPTERS = (
     "vendors/drones-worker.ts",
     *(
         "games/" + name + ".py"
-        for name in "base arena arena_base ice_room pool_room pool_plan drones_room".split()
+        for name in "base arena arena_base participation ice_room pool_room pool_plan drones_room".split()
     ),
     *(
         "static/js/" + name + ".js"
-        for name in "g_arena ice_path g_ice pool_table g_pool drone_map g_drones prints g_arcade".split()
+        for name in "g_arena ice_path g_ice pool_table g_pool drone_map g_drones prints g_arcade i18n/lang i18n/common i18n/arcade i18n/tables".split()
     ),
-    *("static/css/" + name + ".css" for name in "arcade arena ice pool drones toolkit".split()),
+    *("static/css/" + name + ".css" for name in "arcade arena ice pool drones toolkit i18n en_arcade en_tables".split()),
     *("docs/games/" + name + "/README.md" for name in "hex icepop billiards drones".split()),
 )
 

@@ -332,7 +332,7 @@
         btn.classList.toggle('is-out',!p.alive);btn.disabled=!p.alive||(!versus&&seat.alive);
         if(versus||watch)btn.setAttribute('aria-pressed',String(p.id===(watch||seat.target)));
         const info=!p.alive?'出局':o.mode==='dig'?p.stats.dig+' 层':p.lines+' 行';
-        const span=btn.querySelector('small');if(span.textContent!==info)span.textContent=info;
+        const span=btn.querySelector('small');if((window.ArcadeLang?.source?.(span)??span.textContent)!==info)span.textContent=info;
       }
     }
     // One announcement replaces the last. Stackable canvas popups used to
@@ -566,7 +566,7 @@
   function localRecord(g,p){
     const {mode,queue}=g.options;
     const timed=!!g.goal;
-    if(g.players.length>1||timed&&g.winner?.reason!=='goal'||g.winner?.reason==='error')return '';
+    if(g.winner?.cancelled||g.players.length>1||timed&&g.winner?.reason!=='goal'||g.winner?.reason==='error')return '';
     const key=['hall.blocks',mode,g.goal,queue].join('.');
     const day=queue==='today'?g.seed:0,value=timed?g.elapsed:p.score;
     try{

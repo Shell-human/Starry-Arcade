@@ -11,6 +11,7 @@ import zlib
 from typing import Any, Dict, List, Optional
 
 from core.wordbanks import DRAW_WORDS
+from games import english_words as en
 from games.base import BaseGame, GameError
 
 
@@ -27,6 +28,7 @@ class DrawGuessGame(BaseGame):
         self.options.setdefault("rounds", 2)
         self.options.setdefault("draw_time", 75)
         self.options.setdefault("custom_words", "")
+        self.english = getattr(room, "content_lang", "zh") == "en"
         self.order: List[str] = []
         self.drawer_idx: int = 0
         self.round_num: int = 1
@@ -53,8 +55,14 @@ class DrawGuessGame(BaseGame):
         raw = str(self.options.get("custom_words") or "")
         custom = [w.strip() for w in raw.replace("，", ",").replace("\n", ",").split(",") if w.strip()]
         custom = list(dict.fromkeys(w[:24] for w in custom))
-        if self.options.get("custom_only") and len(custom) >= 3:
+        if self.english:
+            custom = en.unique(custom)
+        if self.options.get("custom_only"):
+            if len(custom) < 3:
+                raise GameError("专属词库至少需要 3 个不同的词")
             return custom
+        if self.english:
+            return en.unique(custom + en.DRAW)
         pool = list(dict.fromkeys(custom + DRAW_WORDS))
         return pool or DRAW_WORDS
 
@@ -75,6 +83,8 @@ class DrawGuessGame(BaseGame):
         self.cleanup()
         if len(self.room.players) < self.min_players:
             raise GameError("至少需要 2 名玩家")
+        if self.options.get("custom_only"):
+            self._word_pool()  # Validate before replacing a previous result.
         self.order = [p.id for p in self.room.players]
         random.shuffle(self.order)
         self.drawer_idx = 0
@@ -112,7 +122,7 @@ class DrawGuessGame(BaseGame):
     async def _choose_timeout(self, rn: int, di: int) -> None:
         await asyncio.sleep(18.0)
         if self.phase == "choosing" and self.round_num == rn and self.drawer_idx == di:
-            self._start_drawing(self.word_choices[0] if self.word_choices else "苹果")
+            self._start_drawing(self.word_choices[0] if self.word_choices else ("apple" if self.english else "苹果"))
             self.room.schedule_broadcast()
 
     def _start_drawing(self, word: str) -> None:
@@ -201,19 +211,15 @@ class DrawGuessGame(BaseGame):
         if self.phase != "drawing" or not self.word:
             return False
         drawer = self._cur_drawer()
-        if pid == drawer:
-            # Prevent drawer from leaking answer in chat
-            if self.word.lower() in text.lower():
-                return True
-            return False
-        if pid in self.guessed:
-            return self.word.lower() in text.lower()
-        clean = text.strip().lower()
-        if self.word.lower() in clean and clean != self.word.lower():
+        key = en.canonical if self.english else str.lower
+        clean, target = key(text.strip()), key(self.word)
+        if pid == drawer or pid in self.guessed:
+            return target in clean
+        if target in clean and clean != target:
             asyncio.create_task(self.room.send_event(pid, {"type": "draw_note",
                                 "text": "猜中时只填答案即可，刚才那句没有发给大家"}))
             return True
-        if clean == self.word.strip().lower():
+        if clean == target:
             self.guessed.add(pid)
             rem = max(0.0, self.deadline - time.time())
             pts = max(10, int(10 + rem * 0.8))
@@ -222,7 +228,8 @@ class DrawGuessGame(BaseGame):
             if self.options.get("blind"):
                 pts += 10
             self.scores[pid] = self.scores.get(pid, 0) + pts
-            if drawer:
+            # A timed-out choice and a lucky guess on a blank board aren't a drawing.
+            if drawer and self.strokes:
                 self.scores[drawer] = self.scores.get(drawer, 0) + (18 if self.options.get("blind") else 12)
             pl = self.room.get_player(pid)
             msg = f"🎉 {pl.name if pl else ''} 猜中了！+{pts} 分"
@@ -370,6 +377,12 @@ class DrawGuessGame(BaseGame):
             return ""
         if self.options.get("blind"):
             return "盲猜 · 无提示"
+        if self.english and self.word.isascii():
+            letters = [c for c in self.word if c.isalnum()]
+            n = len(letters)
+            if not self.hint_level or n <= 1:
+                return f"{n} 字母"
+            return letters[0] + " _" * (n - 1) + f" ({n})"
         n = len(self.word)
         if self.hint_level == 0 or n <= 1:
             return f"{n} 个字"

@@ -171,12 +171,13 @@ class _Sport(BaseGame):
     def command(self, now):
         live = 0
         mask = 0
-        manual = self.game_id == "webracing"
+        race = self.game_id == "webracing"
         for i, seat in enumerate(self.seats):
             p = self.room.get_player(seat["id"])
             if p and p.connected:
                 live += 1
-            if (manual and not (p and p.connected)) or now - self.input_at[i] > (0.65 if manual else 1.1):
+            fresh = p and p.connected and now - self.input_at[i] <= (0.65 if race else 1.1)
+            if not fresh:
                 self.queues[i].clear()
                 self.current[i] = 0
             if self.queues[i]:
@@ -184,9 +185,10 @@ class _Sport(BaseGame):
             mask |= (self.current[i] & 63) << (6 * i)
             if self.current[i] & 64:
                 mask |= 1 << (28 + i)
-            # A race never promotes a human seat to a CPU, even on a long
-            # disconnect. The team sports retain their temporary substitutes.
-            if manual or (p and (now - self.input_at[i] < 5 or now - self.born < 6)):
+            # Seat identity is fixed by params.humans. For the court and
+            # pitch this flag says the controls are still connected. Without
+            # it cancel a charged action rather than firing it on disconnect.
+            if race or fresh:
                 mask |= 1 << (24 + i)
         if live:
             self.empty_since = None
@@ -216,7 +218,7 @@ class _Sport(BaseGame):
             self.history.clear()
         if result:
             self.result = {**result, "n": n, "cmd": list(self.recent)}
-            winner = result["winner"]
+            winner = -1 if result.get("noContest") else result["winner"]
             p = self.seats[winner] if 0 <= winner < len(self.seats) else None
             if p:
                 player = self.room.get_player(p["id"])
@@ -224,7 +226,7 @@ class _Sport(BaseGame):
                     player.score += 10
             label = (p["name"] if p else "电脑") + " 获胜" if winner >= 0 else "双方战平"
             if result.get("duet"):
-                if result["cleared"]:
+                if result["cleared"] and not result.get("noContest"):
                     for seat in self.seats:
                         player = self.room.get_player(seat["id"])
                         if player:
@@ -234,12 +236,14 @@ class _Sport(BaseGame):
                 ) + f" · 最长 {result['bestRun']} 拍"
             if self.game_id == "webracing" and result.get("noContest"):
                 label = "无人参赛 · 试试自己转向"
+            elif result.get("noContest"):
+                label = "未实际参赛 · 本局不计分"
             if result["timeout"]:
                 if self.game_id == "webracing" and winner < 0:
                     label = "无人完赛"
                 label += " · 达到时间上限"
             self.end(label, p["id"] if p else None)
-            if result.get("duet") and result["cleared"]:
+            if result.get("duet") and result["cleared"] and not result.get("noContest"):
                 self.winner["ids"] = [seat["id"] for seat in self.seats]
             return
         self.room.push_frame(
@@ -264,11 +268,13 @@ class _Sport(BaseGame):
         if self.is_playing() and any(s["id"] == pid for s in self.seats):
             if not self.room.players:
                 self.end("玩家已离开")
-            elif self.game_id == "webracing":
-                self.on_disconnect(pid)
-                self.room.add_log("车手已离开，赛车将滑行至停下")
             else:
-                self.room.add_log("空位已交给电脑接手")
+                self.on_disconnect(pid)
+                self.room.add_log(
+                    "车手已离开，赛车将滑行至停下"
+                    if self.game_id == "webracing"
+                    else "玩家已离开，电脑不会接管"
+                )
 
     def handle_action(self, pid, action, data):
         if not self.is_playing() or data.get("round") != self.token:
@@ -287,6 +293,7 @@ class _Sport(BaseGame):
                 if seat["id"] == pid:
                     self.queues[i].clear()
                     self.current[i] = 0
+                    self.input_at[i] = 0.0
                     self.ready.discard(pid)
                     if len(self.seats) == 1:
                         self.paused = True

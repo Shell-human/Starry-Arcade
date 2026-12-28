@@ -30,7 +30,7 @@
   const title=k=>names[k]?.[0]||'';
   const seconds=n=>Math.max(0,Math.ceil(n/10)),clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
   const mapName=(m,i)=>i.mapId==='wild'?'新大陆 · '+biomes[m.biome]:terrains[i.mapId];
-  function write(e,t){if(e.textContent!==String(t))e.textContent=t}
+  function write(e,t){if((window.ArcadeLang?.source?.(e)??e.textContent)!==String(t))e.textContent=t}
   function lobby(el,S,host){
     const g=S.game,opts=g.options,four=S.players.length>2,solo=S.players.filter(p=>!p.is_ai).length===1;
     const settings={mode:['玩法',modes],terrain:['地图',four?{'compass-rose':terrains['compass-rose']}:terrains],

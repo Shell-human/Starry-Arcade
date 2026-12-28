@@ -32,8 +32,9 @@ async function play(browser){
       const mask=[0,0x8f614514,-1,0x01000010][(i+q)%4];
       const humans=mask===0?[]:mask===0x8f614514?[true,true,true,true]:[true];
       if(!ids.length||ids.includes('webracing'))cases.push(['webracing',{...common,track,mode,manual:2,humans},mask]);
-      if(!ids.length||ids.includes('webtennis'))cases.push(['webtennis',{...common,mode:i?'rally':'match',court:['hard','clay','grass'][q%3],gamesToWin:3},0]);
-      if(!ids.length||ids.includes('websoccer'))cases.push(['websoccer',{...common,mode:i?'penalties':q%2?'golden':'classic',halfSeconds:30},0]);
+      const sides=q%2?[true,false]:[false,false];
+      if(!ids.length||ids.includes('webtennis'))cases.push(['webtennis',{...common,humans:sides,mode:i?'rally':'match',court:['hard','clay','grass'][q%3],gamesToWin:3},q%2?-1:0]);
+      if(!ids.length||ids.includes('websoccer'))cases.push(['websoccer',{...common,humans:sides,mode:i?'penalties':q%2?'golden':'classic',halfSeconds:30},q%2?-1:0]);
     }
   }
   const p=await browser.newPage();

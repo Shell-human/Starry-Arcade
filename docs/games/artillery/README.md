@@ -24,11 +24,16 @@
 3. [交互与复盘](../../../static/js/g_artillery.js) 匹配 `round` 和 `shot_seq`。`game.flight` 带 `before` 快照、弹道、命中和时长，先播放飞行，最后才显示结算。客户端只保留最近五炮用于回放，不保存私人库存。刷新后可回看服务端仍附带的最后一炮。
 4. [场景](../../../static/js/art_scene.js) 合成[程序化地形](../../../static/js/art_terrain.js)、[高清炮车与名牌](../../../static/js/art_units.js) 和 [极光](../../../static/art/salvo/aurora.webp)、[港湾](../../../static/art/salvo/tide.webp) 等 WebP 背景。弹药图标使用 [SVG](../../../static/art/salvo/triple.svg)。[布局](../../../static/css/artillery.css) 负责手机横竖屏。改分辨率时保留世界坐标和画布坐标之间的换算。
 
+## 初始瞄准与参赛判定
+
+开局炮口斜向前方 45°，普通战场初始力度 44%，月面为 30%。起始角度和力度不追踪敌人。请根据高差、风向和弹道线自行修正。换弹或等到超时不会计为参赛，实际移动或发射才会。涨潮淘汰其余玩家时，[结算](../../../games/participation.py) 仍会核对幸存者是否参赛。组队胜利只奖励参与者。
+
 ## 复测
 
 以下命令从项目根执行。浏览器脚本使用 Playwright Core 和本机 Chrome，先在另一终端启动 `python3 run.py 15929`。
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_salvo.py'
 python3 qa/salvo_paths.py 20
 node qa/salvo_play.cjs aurora tide lunar classic timing

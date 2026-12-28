@@ -115,7 +115,7 @@ export class Renderer {
           c.restore();
         }
       }
-      if(predicted.target&&!p.assisted){
+      if(predicted.target&&p.guide){
         const spot=this.toScreen(predicted.target.x,predicted.target.y);
         const from=this.toScreen(p.x,p.y),dx=spot.x-from.x,dy=spot.y-from.y;
         if(Math.hypot(dx,dy)>REACH*z){

@@ -4,6 +4,7 @@
   const H=window.Hub,esc=H.esc;
   const motion=()=>!RoomUI.reduced();
   const coord=(r,c)=>String.fromCharCode(65+c)+(r+1);
+  const clueRule='直接照用线索超过一半时，保留通关成绩，不记个人胜利和房间加分。';
   let msFlagMode=false;
   const NUM_COLORS = ['', '#60a5fa', '#4ade80', '#f87171', '#c084fc', '#fb923c', '#2dd4bf', '#f8fafc', '#94a3b8'];
   let msTimer, msRound, msZoom = false, bound=null;
@@ -34,7 +35,7 @@
         ).join('');
         const extra = `
           <div class="board-actions">${opts('mode', [['coop','合作排雷'], ['race','竞速抢分'], ['challenge','限时挑战']])}</div>
-          <div class="board-tip">${timed ? `首挖后倒计时 ${({easy:90,medium:180,hard:300})[g.options.diff]} 秒，在倒计时结束前合作排完雷区。` : race ? '每翻开一个安全格得 1 分，踩雷扣 10 分。结束时最高分玩家获胜。' : '全员共享雷区，翻开所有安全格即可一起获胜。'}</div>
+          <div class="board-tip">${timed ? `首挖后倒计时 ${({easy:90,medium:180,hard:300})[g.options.diff]} 秒，在倒计时结束前合作排完雷区。` : race ? '安全格加 1 分，踩雷扣 10 分。翻开过安全格的玩家中最高分者获胜。' : '翻开所有安全格，一起完成排雷。'}${race?'':' 开出安全格或正确标雷，通关后获得房间加分。'}</div>
           <div class="board-actions">${opts('diff', [['easy','初级 12×12 · 20 雷'],['medium','中级 16×16 · 40 雷'],['hard','高级 24×16 · 70 雷']])}</div>`;
         el.innerHTML = H.renderLobbyPanel('多人联机扫雷', '首次挖掘必定安全，踩雷会暂停操作 3 秒。', extra, isHost, S);
         return;
@@ -76,10 +77,11 @@
       }
       if (!playing) {
         grid.dataset.ended='1';
-        el.querySelector('.ms-outcome').innerHTML = H.renderEndedBanner(g.winner,isHost);
+        el.querySelector('.ms-outcome').innerHTML = H.renderEndedBanner(g.winner,isHost)+
+          (g.winner?.assisted?.length?'<div class="board-tip">辅助通关保留挖掘成绩，不记个人胜利和房间加分。</div>':'');
       }
       const sorted = [...g.players].sort((a,b)=>b.points-a.points);
-      const scores = sorted.map(p => `<span class="ms-score" style="--seat:${esc(p.color)}">${esc(p.name)}${p.id===S.you?'（我）':''} ${p.points} 分 <b data-stun="${p.stun_ms}"></b></span>`).join('');
+      const scores = sorted.map(p => `<span class="ms-score" style="--seat:${esc(p.color)}">${esc(p.name)}${p.id===S.you?'（我）':''} ${p.points} 分 ${g.winner?.assisted?.includes(p.id)?'<small>辅助通关</small>':''}<b data-stun="${p.stun_ms}"></b></span>`).join('');
       el.querySelector('.ms-scores').innerHTML=scores;
 
       const serverTime=g.server_time || Date.now()/1000;
@@ -289,11 +291,17 @@
     const basis=second==null?name(by):name(by)+' 和 '+name(second);
     const verb=bomb?'是雷，可以插旗':cell.dataset.value==='-2'?'是安全格，可先撤旗再挖开':'是安全格，可以挖开';
     panel.textContent='根据 '+basis+' 附近的数字，'+name(i)+' '+verb+'。';
+    if(!grid.clueNotice){
+      grid.clueNotice=true;
+      const note=document.createElement('small');
+      note.textContent=clueRule;
+      panel.append(document.createElement('br'),note);
+    }
     cell.classList.add('ms-suggest');
     cell.classList.toggle('mine-here',bomb);
     grid.children[by].classList.add('ms-source');
     if(second!=null)grid.children[second].classList.add('ms-source');
-    grid.clue={cell};
+    grid.clue={cell,bomb};
     center(grid,cell);
     H.sfx('select');
   }
@@ -443,7 +451,11 @@
         packet.around=local;
       }
       grid.latest=cell;
-      H.sendAction(v>0?'chord':forceFlag||msFlagMode||v===-2?'flag':'reveal',packet);
+      const action=v>0?'chord':forceFlag||msFlagMode||v===-2?'flag':'reveal';
+      if(v===-1&&grid.clue?.cell===cell&&grid.clue.bomb===(action==='flag')){
+        packet.adopted=true;
+      }
+      H.sendAction(action,packet);
     };
     grid.onkeydown=e=>{
       const cell=e.target;

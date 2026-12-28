@@ -9,6 +9,7 @@ import secrets
 import time
 
 from games.base import BaseGame, GameError
+from games.participation import NO_CONTEST, begin_play, podium, report
 from games.salvo import AMMO_INFO, GRAVITY, SHEAR, H, W, choose_shot, terrain, trace
 
 TEAM_NAMES = {"red": "珊瑚队", "blue": "海蓝队"}
@@ -125,6 +126,7 @@ class ArtilleryGame(BaseGame):
         self.units = {}
         self.last_shots = []
         self.last_flight = self.winner = None
+        begin_play(self)
         self.visited = set()
         self.cycle = 1
         self.turn_idx = self.shot_seq = 0
@@ -145,7 +147,9 @@ class ArtilleryGame(BaseGame):
                 alive=True,
                 ammo={k: v["count"] for k, v in AMMO_INFO.items()},
                 angle=45 if x < W / 2 else 135,
-                power=36 if self.lunar else 60,
+                # Begin with a mid-field ranging shot. At 36% the low-gravity
+                # opening landed on the opposite spawn without any adjustment.
+                power=30 if self.lunar else 44,
                 damage=0,
                 kills=0,
                 fired=0,
@@ -170,7 +174,11 @@ class ArtilleryGame(BaseGame):
             best = max(metric(t) for t in sides)
             sides = {t for t in sides if metric(t) == best}
         winners = [pid for pid, u in self.units.items() if u["side"] in sides]
-        if not sides:
+        winners = podium(self, winners, team=self.team and len(sides) == 1)
+        if self.no_contest:
+            label = NO_CONTEST
+            sides.clear()
+        elif not sides:
             label = "同归于尽"
         elif len(sides) > 1:
             label = "回合结束 · 并列第一"
@@ -190,6 +198,7 @@ class ArtilleryGame(BaseGame):
             name=label,
             team=next(iter(sides)) if self.team and len(sides) == 1 else None,
             limit=limit,
+            **report(self),
         )
         self.room.add_log(label)
 
@@ -374,6 +383,8 @@ class ArtilleryGame(BaseGame):
         if any(t["id"] != pid and t["alive"] and abs(t["x"] - nx) < 24 for t in self.units.values()):
             raise GameError("已经贴近另一辆炮车")
         self.fuel -= abs(nx - u["x"])
+        if nx != u["x"]:
+            self.entered.add(pid)
         u["x"] = nx
         u["y"] = self.terrain[nx]
 
@@ -384,8 +395,8 @@ class ArtilleryGame(BaseGame):
 
     def _fire(self, pid, data):
         u = self.units[pid]
-        angle = round(self._bounded(data.get("angle", 45), 0.0, 180.0), 1)
-        power = round(self._bounded(data.get("power", 60), 10.0, 100.0), 1)
+        angle = round(self._bounded(data.get("angle", u["angle"]), 0.0, 180.0), 1)
+        power = round(self._bounded(data.get("power", u["power"]), 10.0, 100.0), 1)
         ammo = data.get("ammo", "normal")
         if not isinstance(ammo, str) or ammo not in AMMO_INFO:
             raise GameError("没有这种炮弹")
@@ -394,6 +405,7 @@ class ArtilleryGame(BaseGame):
         if ammo != "normal":
             u["ammo"][ammo] -= 1
         u.update(angle=angle, power=power, last_ammo=ammo, fired=u["fired"] + 1)
+        self.entered.add(pid)
         before = dict(
             units=self._players(),
             terrain=self.terrain.copy(),

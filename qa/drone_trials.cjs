@@ -3,6 +3,21 @@
 const {create}=require('../vendors/drones.cjs');
 const assert=require('node:assert/strict');
 const maps=['riverlands','dune-sea','ashlands','frostbite','proving-grounds','compass-rose','wild'];
+// An undefended tie or a passive base surviving a resignation must not
+// award the idle side. A real, valid order is enough to qualify.
+for(const [orders,winner,reason] of [
+  [[], -1,'idle'],
+  [[[0,'rally',0,21,23],[0,'cmd',0,21,23,'pick',[999999]],[1,'giveup']],-1,'idle'],
+  [[[0,'cmd',0,21,23,'all'],[1,'giveup']],0,'resign']
+]){
+  const g=create({mapId:'riverlands',opener:'blitz',sight:'open',level:'easy',mode:'classic',
+    tempo:'rapid',limit:3,seed:811,bots:[false,false],goal:75});
+  let frame=g.advance(orders);
+  while(frame.winner===null)frame=g.advance([]);
+  for(const f of [frame,...frame.views]){
+    assert.equal(f.winner,winner);assert.equal(f.reason,reason);
+  }
+}
 let games=0,count={},t=0,filtered=0,seen=0,largest=0,events=0,goals=0,crates=0,zones=0;
 const timings={};
 const biomes=new Set(),centerlines=new Set();

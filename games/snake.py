@@ -9,6 +9,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from games.base import BaseGame, GameError
+from games.participation import NO_CONTEST, begin_play, podium, report
 
 WORLD_W = 1100
 WORLD_H = 700
@@ -91,6 +92,7 @@ class SnakeGame(BaseGame):
         if self.options["mode"] == "bank":
             self._move_depots()
         self.winner = None
+        begin_play(self)
         for _ in range(65):
             self._spawn_food()
         n = len(self.room.players)
@@ -103,6 +105,7 @@ class SnakeGame(BaseGame):
                 "id": p.id, "name": p.name, "color": p.color, "is_ai": p.is_ai,
                 "angle": dir_ang, "segs": self._init_snake_segs(cx, cy, dir_ang, 16),
                 "target_len": 16, "alive": True, "shield": 2.2,
+                "steered": p.is_ai,
                 "stars": 0, "surge": 0.0, "slot": i, "deaths": 0, "food": 0, "look":self.looks.get(p.id,i%4),
                 "longest": 16, "load": 0, "delivered": 0, "trips": 0,
                 "score": 0, "kills": 0, "boost": False, "respawn": 0.0, "boost_acc": 0.0,
@@ -136,7 +139,7 @@ class SnakeGame(BaseGame):
 
     def _deposit(self):
         for s in self.snakes.values():
-            if not s["alive"] or s["load"]==0:
+            if not s["alive"] or not s["steered"] or s["load"]==0:
                 continue
             x,y=s["segs"][0]
             if all((x-u)**2+(y-v)**2 > 46**2 for u,v in self.depots):
@@ -169,7 +172,7 @@ class SnakeGame(BaseGame):
         x, y = self.comet["x"], self.comet["y"]
         near = []
         for s in self.snakes.values():
-            if s["alive"]:
+            if s["alive"] and s["steered"]:
                 sx, sy = s["segs"][0]
                 d = (x - sx)**2 + (y - sy)**2
                 if d < 31**2:
@@ -279,12 +282,14 @@ class SnakeGame(BaseGame):
         hx, hy = s["segs"][0]
         self.events.append({"k": "die", "x": round(hx, 1), "y": round(hy, 1),
                             "pid":s["id"],"color": s["color"]})
-        if killer:
+        if killer and killer["steered"]:
             killer["score"] += 80
             killer["kills"] += 1
             self.kill_feed.append(f"🔥 {killer['name']} 击杀 {s['name']} (+80)")
         elif clash:
             self.kill_feed.append(f"{s['name']} 迎面相撞")
+        elif killer:
+            self.kill_feed.append(f"💥 {s['name']} 撞到了蛇身")
         else:
             self.kill_feed.append(f"💥 {s['name']} 撞墙了")
         self.kill_feed = self.kill_feed[-4:]
@@ -301,6 +306,7 @@ class SnakeGame(BaseGame):
         ang=math.atan2(350-cy,550-cx)+random.uniform(-.51,.51)
         self.inputs[s["id"]].update(angle=ang,boost=False,until=0)
         s["angle"] = ang
+        s["steered"] = s["is_ai"]
         s["target_len"] = 16
         s["segs"] = self._init_snake_segs(cx, cy, ang, 16)
         s["alive"] = True
@@ -320,14 +326,17 @@ class SnakeGame(BaseGame):
             ranked = sorted(self.snakes.values(), key=lambda x: -x["score"])
             w = ranked[0]
             leaders = [s for s in ranked if s["score"] == w["score"]]
-            if len(leaders) > 1:
-                self.winner = {"id": None, "name": f"{len(leaders)} 人并列第一 · {w['score']} 分"}
+            ids = podium(self, [a["id"] for a in leaders])
+            if self.no_contest:
+                self.winner = {"id": None, "name": NO_CONTEST, **report(self)}
+            elif len(ids) > 1:
+                self.winner = {"id": None, "name": f"{len(ids)} 人并列第一 · {w['score']} 分"}
             else:
                 pl = self.room.get_player(w["id"])
                 if pl:
                     pl.score += 10
                 self.winner = {"id": w["id"], "name": f"{w['name']} 夺冠 · {w['score']} 分"}
-            self.winner["ids"]=[a["id"] for a in leaders]
+            self.winner["ids"]=ids
             self.last_msg = self.winner["name"]
             self.room.add_log(self.last_msg)
             self.room.schedule_broadcast()
@@ -411,7 +420,7 @@ class SnakeGame(BaseGame):
     def _collect(self):
         # Resolve every dot against the new positions of all heads. No
         # priority for the host when two players reach it on the same tick.
-        heads=[(*a["segs"][0],a) for a in self.snakes.values() if a["alive"]]
+        heads=[(*a["segs"][0],a) for a in self.snakes.values() if a["alive"] and a["steered"]]
         remaining=[]
         for f in self.foods:
             best=None
@@ -479,6 +488,12 @@ class SnakeGame(BaseGame):
             if "angle" in msg:
                 angle = msg["angle"]
                 if type(angle) in (int,float) and -1e5<angle<1e5 and math.isfinite(angle):
+                    # Spawning and shield bounces are automatic. A real turn
+                    # (beyond snapshot rounding) starts scoring for this life.
+                    snake = self.snakes[pid]
+                    if abs(math.remainder(angle - snake["angle"], math.tau)) > .001:
+                        snake["steered"] = True
+                        self.entered.add(pid)
                     self.inputs[pid]["angle"] = math.remainder(angle,math.tau)
             if type(msg.get("boost")) is bool:
                 self.inputs[pid]["boost"] = msg["boost"]
@@ -531,6 +546,7 @@ class SnakeGame(BaseGame):
                     "id": s["id"], "name": s["name"], "color": s["color"],
                     "stars": s["stars"], "surge": round(s["surge"], 1),
                     "alive": s["alive"], "score": s["score"], "kills": s["kills"],
+                    "steered": s["steered"],
                     "food":s["food"],"deaths":s["deaths"],"longest":s["longest"],"look":s["look"],
                     "trips":s["trips"],"load":s["load"],"delivered":s["delivered"],
                     "respawn": max(0, round(s["respawn"], 1)), "length": s["target_len"],

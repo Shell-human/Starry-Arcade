@@ -11228,6 +11228,7 @@ function create(info) {
     const style = ["balanced", "rush", "airswarm", "balanced"][(info.seed + i) % 4];
     return info.bots[i] ? createAiState(style, info.level, info.seed + i) : null;
   });
+  const entered = ai.map((bot) => !!bot);
   tickFog(w);
   const rate = rulesOf(w).buildSpeed;
   const plan = teams.map(() => null);
@@ -11366,10 +11367,19 @@ function create(info) {
     }
     return out;
   }
+  function finish2(seat, why) {
+    const idle = seat < 0 ? !entered.some(Boolean) : !entered[seat];
+    winner = idle ? -1 : seat;
+    reason = idle ? "idle" : why;
+  }
   function simulate(input = []) {
     if (winner !== null) return;
     tips.fill("");
     const commands = humanCommands(input);
+    for (const c of commands) {
+      if (["attack", "attackMove", "produce", "startBuilding", "calldown"].includes(c.type))
+        entered[teams.indexOf(c.faction)] = true;
+    }
     for (let i = 0; i < teams.length; i++) {
       const s = teams[i], pending = w.factions[s].pending;
       if (ai[i]) {
@@ -11400,14 +11410,15 @@ function create(info) {
       for (const l of w.objectives.uplinks) if (l.owner && !l.contested) points[teams.indexOf(l.owner)]++;
     }
     if (w.winner) {
-      winner = w.winner === "draw" ? -1 : teams.indexOf(w.winner);
-      reason = w.fx.some((e) => e.type === "resign") ? "resign" : "hq";
+      finish2(
+        w.winner === "draw" ? -1 : teams.indexOf(w.winner),
+        w.fx.some((e) => e.type === "resign") ? "resign" : "hq"
+      );
       return;
     }
     const seq = ranking();
     if (seq[0].points >= goal || w.tick >= limit) {
-      reason = seq[0].points >= goal ? "relay" : "time";
-      winner = compare(seq[0], seq[1]) === 0 ? -1 : seq[0].i;
+      finish2(compare(seq[0], seq[1]) === 0 ? -1 : seq[0].i, seq[0].points >= goal ? "relay" : "time");
     }
   }
   const compare = (a, b) => b.alive - a.alive || b.points - a.points || b.health - a.health || b.frags - a.frags;

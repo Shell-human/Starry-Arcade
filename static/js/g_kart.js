@@ -590,7 +590,7 @@
       if(f.phase==='race'&&!me.finished&&!this.blocked()&&now-this.received<950)HallSound.engine(Math.abs(me.speed)/44,me.boostT>0,me.offroad);
       else HallSound.stopMotor();
       if(!this.opts.split)this.scene.drawMinimap(c['.pp-mini'],r,this.first,this.echo);
-      const label=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+      const label=(el,t)=>{if((window.ArcadeLang?.source?.(el)??el.textContent)!==t)el.textContent=t};
       label(c['.pp-readout b'],this.trial?'个人计时':this.opts.split?
         `我 ${me.rank}/${r.karts.length}　${Math.min(laps,me.lap)}/${laps} 圈`:
         this.narrow?`第 ${me.rank} 名 · ${Math.min(laps,me.lap)}/${laps} 圈`:

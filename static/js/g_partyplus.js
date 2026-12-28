@@ -11,7 +11,7 @@
   const end=(s,host)=>Hub.renderEndedBanner(s.game.winner,host);
   const next=host=>host?button('next','继续 →','teal'):'<small>倒计时结束自动继续</small>';
   const side=i=>i?'潮汐':'晨曦';
-  const category={mixed:'综合',classic:'生活常识',word:'汉字游戏',puzzle:'轻推理',table:'玩家专场'};
+  const category={mixed:'综合',classic:'生活常识',word:'文字游戏',puzzle:'轻推理',table:'玩家专场'};
   const n2=v=>String(v).padStart(2,'0');
   const opt=(g,host,k,a,b)=>pick([[0,a],[1,b]],+g.options[k],k,host);
   const top=(g,label)=>`<header class="pp-top"><b>${g.options.rounds?'第 '+g.turn+' / '+g.options.rounds+' 题':'第 '+g.turn+' 回合'}</b>
@@ -78,11 +78,11 @@
     const seen=atlas(g);
     const tape=[g.active,1-g.active].map(i=>`<div class="pp-side team-${i}"><b>${side(i)}队 · ${g.all_words?'密词对照':'已知线索'}</b>
       ${g.players?`<small class="pp-crew">${g.teams[i].map(id=>player(s,id)).join('、')}</small>`:''}
-      ${seen[i].map((v,n)=>`<span><i>${n+1}</i><span>${g.all_words?'<b>'+e(g.all_words[i][n])+'</b> · ':''}${v.map(e).join('、')||'—'}</span></span>`).join('')}</div>`);
+      ${seen[i].map((v,n)=>`<span><i>${n+1}</i><span data-i18n-skip>${g.all_words?'<b>'+e(g.all_words[i][n])+'</b> · ':''}${v.map(e).join('、')||'—'}</span></span>`).join('')}</div>`);
     return `<section class="pp-sides pp-archive">${tape.join('')}</section>
       <details class="pp-help pp-history"><summary>往来电报 · ${g.archive.length} 份</summary>${g.archive.slice().reverse().map(r=>`
         <article class="pp-record team-${r.side}"><b>${n2(r.turn)} · ${side(r.side)}</b>
-        <div>${r.clues.map((word,i)=>`<span><b>${r.answer[i]}</b> ${e(word)}</span>`).join('')}</div>
+        <div data-i18n-skip>${r.clues.map((word,i)=>`<span><b>${r.answer[i]}</b> ${e(word)}</span>`).join('')}</div>
         <small>本队 ${r.own.join(' ')||'未提交'}${r.other?'　截听 '+(r.other.join(' ')||'未提交'):''}</small></article>`).join('')}</details>`;
   }
   function meters(g){
@@ -126,12 +126,12 @@
     const entries=g.clues.map((line,i)=>{
       const n=can?digits[i]:g.drafts?.[s.you]?.[i];
       return `<button class="sec" data-do="target" data-v="${i}" ${can?'':'disabled'}>
-        <small>${String.fromCharCode(65+i)}</small><b>${e(line)}</b><strong>${n||'·'}</strong></button>`
+        <small>${String.fromCharCode(65+i)}</small><b data-i18n-skip>${e(line)}</b><strong>${n||'·'}</strong></button>`
     }).join('');
     const detail=can?`<div class="pp-entry">
       <p>${friend?'按顺序选本队词号':'用对手旧线索猜词号'} · <span data-pp-aim>点线索可改号</span></p>
       <div class="pp-pad">${[1,2,3,4].map(n=>
-        button('digit',`<span>${n}</span>${!friend&&known[n-1].length?`<small>${e(known[n-1].at(-1))}</small>`:''}`,digits.includes(n)?'teal':'sec',n)).join('')}</div>
+        button('digit',`<span>${n}</span>${!friend&&known[n-1].length?`<small data-i18n-skip>${e(known[n-1].at(-1))}</small>`:''}`,digits.includes(n)?'teal':'sec',n)).join('')}</div>
       <div class="pp-picks">${button('undo','撤回一步','sec','',!digits.length)}${button('guess',friend?'提交解码':'提交截听','teal','',!complete())}</div>
       <div class="pp-drafts">${peerDrafts(s)}</div>
       <small>本队首份提交生效 · 超时取最后一份完整草稿</small></div>`:
@@ -146,7 +146,7 @@
       return `<div class="pp-reply">${who}<b>${guess.join(' · ')||'未提交'}</b><em class="${hit?'ok':''}">${hit?ok:bad}</em></div>`
     };
     return `<div class="pp-paper"><small>${side(r.side)}队发报 · 回执 #${n2(r.turn)}</small>
-      <div class="pp-tape">${r.clues.map((clue,i)=>`<span><strong>${r.answer[i]}</strong>${e(clue)}</span>`).join('')}</div>
+      <div class="pp-tape" data-i18n-skip>${r.clues.map((clue,i)=>`<span><strong>${r.answer[i]}</strong>${e(clue)}</span>`).join('')}</div>
       ${result('解码',r.own,'译码正确','译码失误')}${result('截听',r.other,'截获成功','截获失败')}</div>
       ${g.phase==='ended'?end(s,host)+button('print','保存电台战报','gold'):next(host)}`;
   }
@@ -157,7 +157,7 @@
     if(ph==='listen')title=g.can_guess?(t===a?'本队解码':'截听对手'):(g.submitted.includes(t)?'已提交':'等待解码');
     if(reveal)title=ph==='ended'?'最终回执':'回合回执';
     const hide=`<button type="button" data-do="hide" class="sec pp-shutter" aria-expanded="${!hidden}"><span>${hidden?'查看本队密词':'收起密词 · 20 秒后隐藏'}</span>
-      <span class="pp-words">${g.words.map((word,i)=>`<b><small>0${i+1}</small>${hidden?'•••':e(word)}</b>`).join('')}</span></button>`;
+      <span class="pp-words" data-i18n-skip>${g.words.map((word,i)=>`<b><small>0${i+1}</small>${hidden?'•••':e(word)}</b>`).join('')}</span></button>`;
     let control='';
     if(ph==='encode' && author)control=clueForm(g);
     else if(ph==='encode'){
@@ -185,13 +185,13 @@
   function rowsOf(s,record){
     const sorted=record.rows.slice().sort((a,b)=>Number(b.truth)-Number(a.truth)||b.voters.length-a.voters.length);
     return `<div class="pp-results">${sorted.map((row,i)=>`<section style="--delay:${Math.min(i,8)*36}ms" class="${row.truth?'true-answer':''}">
-      <span><small>${row.truth?'✓ 正确答案':row.author?player(s,row.author)+' 编写':'备用答案'}${row.author===s.you?' · 我':''}</small><strong>${e(row.text)}</strong></span>
+      <span><small>${row.truth?'✓ 正确答案':row.author?player(s,row.author)+' 编写':'备用答案'}${row.author===s.you?' · 我':''}</small><strong data-i18n-skip>${e(row.text)}</strong></span>
       <b>${row.voters.length} 票</b>${row.voters.length?`<small>${row.voters.map(p=>p===s.you?'<b>我</b>':player(s,p)).join('、')}</small>`:''}</section>`).join('')}</div>`;
   }
   function fibHistory(s){
     const g=s.game;
     return `<div class="pp-hist">${g.history.map((h,i)=>`<details class="pp-help pp-log" data-index="${i}">
-      <summary>第 ${i+1} 题 · ${e(h.question).replace('____','<u>'+e(h.truth)+'</u>')}</summary>${rowsOf(s,h)}</details>`).join('')}</div>`;
+      <summary>第 ${i+1} 题 · <span data-i18n-skip>${e(h.question).replace('____','<u>'+e(h.truth)+'</u>')}</span></summary>${rowsOf(s,h)}</details>`).join('')}</div>`;
   }
   function authors(s){
     return inOrder(participants(s)).map(p=>{
@@ -207,9 +207,9 @@
     const chosen=g.vote??vote;
     return `<div class="pp-ballot"><div class="pp-options" aria-label="候选答案" role="group">${g.choices.map(({text,own},i)=>`
       <button type="button" class="sec ${Array.from(text).length>9?'long-option':''}" data-do="vote" data-v="${i}" aria-keyshortcuts="${String.fromCharCode(65+i)}" aria-pressed="${chosen===i}" ${own||g.vote!=null?'disabled':''}>
-        <i>${String.fromCharCode(65+i)}</i><b>${e(text)}</b>${own?'<small>我写的</small>':''}</button>`).join('')}</div>
+        <i>${String.fromCharCode(65+i)}</i><b data-i18n-skip>${e(text)}</b>${own?'<small>我写的</small>':''}</button>`).join('')}</div>
       <div class="pp-confirm">
-        <span class="pp-choice-text" role="status" ${chosen==null?'hidden':''}>${chosen==null?'':e(g.choices[chosen].text)}</span>
+        <span class="pp-choice-text" data-i18n-skip role="status" ${chosen==null?'hidden':''}>${chosen==null?'':e(g.choices[chosen].text)}</span>
         ${g.vote==null?button('confirm',chosen==null?'确认投票':'确认投给 '+String.fromCharCode(65+chosen),'teal','',chosen==null):
         `<span>已投给 ${String.fromCharCode(65+g.vote)} · 等待揭晓</span>`}</div></div>`;
   }
@@ -232,11 +232,11 @@
     const step=writing?'编一个假答案':!reveal?'找出真答案':'揭晓真相';
     const everyone=ph==='ended'?authors(s):[];
     const foot=ph==='ended'?`<div class="pp-champs">${everyone.map((p,i)=>`
-      <div class="${p.is_me?'me':''}"><i>${everyone.findIndex(q=>q.score===p.score)+1}</i><b>${e(p.name)}</b><small>答对 ${p.won} · 骗到 ${p.fooled} 票</small><strong>${p.score}</strong></div>`).join('')}</div>`:
+      <div class="${p.is_me?'me':''}"><i>${g.no_contest?'–':everyone.findIndex(q=>q.score===p.score)+1}</i><b>${e(p.name)}</b><small>答对 ${p.won} · 骗到 ${p.fooled} 票</small><strong>${p.score}</strong></div>`).join('')}</div>`:
       `<div class="pp-ranks">${inOrder(s.players).map(p=>medal(s,p,reveal?last.delta:{})).join('')}</div>`;
     const q=`<div class="pp-qbody">
       <div class="pp-mast">${emblem(g.deck)}<b>${category[g.deck]}</b>${g.multiplier>1?'<strong>末题 ×2</strong>':''}</div>
-      <h2>${e(g.question).replace('____','<u>'+(reveal?e(last.truth):'　　')+'</u>')}</h2>
+      <h2 data-i18n-skip>${e(g.question).replace('____','<u>'+(reveal?e(last.truth):'　　')+'</u>')}</h2>
       ${!reveal?`<div class="pp-meter"><span data-pp-done>${done} / ${s.players.length} 人已${writing?'作答':'投票'}</span><progress value="${done}" max="${s.players.length}"></progress></div>`:''}
     </div>`;
     return wrap(`${top(g,step)}<div class="pp-quiz kind-${g.deck}">${q}<div class="pp-answer">${main}</div></div>
@@ -255,7 +255,7 @@
         frame:g.turn+' 回合',label:g.options.fresh?'电台 · 线索不重复':'电台 · 经典',result:g.winner,
         detail:'每列依次记录解码和截听结果'}:{
         frame:g.turn+' 题',label:category[g.options.deck]+' · '+(g.options.finale?'末题翻倍':'经典'),
-        result:(show?names.map(p=>p.name).join('、')+' · ':'')+'最高 '+title+' 分',
+        result:g.no_contest?g.winner:(show?names.map(p=>p.name).join('、')+' · ':'')+'最高 '+title+' 分',
         detail:seats.length<=6?'每题得分条 · 绿为答对，紫为仅骗票':'答对题数、骗到票数和总得分'},
       draw(c,w,h,show){
         if(radio){
@@ -268,7 +268,7 @@
               const xx=x+14+k%2*105,yy=78+Math.floor(k/2)*38;
               block(c,xx,yy,98,32,7,tint+'18');
               text(c,String(k+1),xx+9,yy+16,13,750,tint);
-              text(c,word,xx+27,yy+16,15,670,'#f5fbff','left',68);
+              HallPrints.verbatim(c,word,xx+26,yy+16,word.length>=7?12:15,670,'#f5fbff','left',70);
             });
             text(c,'发报回合      解码        对手截听',x+16,177,13,650,'#b3c4de');
             const gap=Math.min(40,190/Math.ceil(g.turn/2));
@@ -288,7 +288,7 @@
             const y=36+sh*(i+.5);
             if(i%2===0)block(c,3,y-sh/2,w-6,sh-2,7,'#f2edff0d');
             const rank=seats.findIndex(q=>q.score===p.score)+1;
-            text(c,n2(rank),19,y,15,700,'#ffdd8f');
+            text(c,g.no_contest?'–':n2(rank),19,y,15,700,'#ffdd8f');
             text(c,show?p.name:'玩家 '+n2(participants(s).findIndex(q=>q.id===p.id)+1),57,y,16,650,'#eff3ff','left',158);
             [p.won,p.fooled,p.score].forEach((n,k)=>text(c,String(n),[247,321,415][k],y,16,700,k===2?'#8ff1da':'#e9edff','center'));
             if(sh>=55){

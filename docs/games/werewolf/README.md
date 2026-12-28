@@ -20,6 +20,12 @@
 
 `wolf_votes` 只给狼方夜间查看，`witch.tonight_target` 仅在女巫行动时可见，预言家的 `checks` 至多 12 条。公共票型只公布汇总。私人身份、行动和笔记使用 `.my-private`，窗口失焦、重连、阶段改变和 30 秒到期都会收起。白天与黑夜背景只由公开阶段决定。
 
+## Werewolf · 双语界面
+
+Role cards and night instructions are localized per viewer. Secret actions, pack choices and Seer checks are still restricted by the server. Switching languages never advances the night.
+
+身份卡和夜间提示跟随当前界面语言。切换语言不能改变行动顺序或提前显示夜间结果。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 六人分别用手机和电脑验身份卡、查验历史、女巫跳过和守夜顺序。打开私人卡片后断线，确认回座仍藏好。

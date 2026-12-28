@@ -12,11 +12,26 @@ window.HallPrints=(()=>{
     c.save();
     c.font=weight+' '+size+'px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
     c.fillStyle=fill;c.textAlign=align;c.textBaseline='middle';
-    const chars=Array.from(String(value||'').replace(/[\n\r\t]/g,' '));
+    const raw=String(value??'');
+    const language=window.ArcadeLang;
+    const label=language&&c.canvas?.dataset?.i18nSkip===undefined&&!language.isName(raw)?language.t(raw):raw;
+    const chars=Array.from(label.replace(/[\n\r\t]/g,' '));
     let truncated=false;
     while(chars.length>1&&c.measureText(chars.join('')+(truncated?'…':'')).width>max){chars.pop();truncated=true}
     c.fillText(chars.join('')+(truncated?'…':''),x,y);
     c.restore();
+  }
+  // User-supplied captions, clues and answers must be drawn literally, even
+  // if someone has picked a word that also happens to be a button label.
+  function verbatim(c,...args){
+    const flags=c.canvas.dataset;
+    const previous=flags.i18nSkip;
+    flags.i18nSkip='';
+    try { return text(c,...args); }
+    finally {
+      if (previous===undefined) delete flags.i18nSkip;
+      else flags.i18nSkip=previous;
+    }
   }
   function spark(c,x,y,r,fill){
     c.save();c.translate(x,y);
@@ -53,12 +68,12 @@ window.HallPrints=(()=>{
     spark(c,459,72,18,accent);spark(c,490,45,7,'#ffe2a1');spark(c,428,44,4,'#fff');
     spark(c,41,37,12,accent);
     text(c,'星夜游戏厅',58,38,14,680,'#d3e3fa');
-    text(c,Lounge.name(key),28,84,33,850,'#ffffff','left',280);
+    text(c,Lounge.name(key),28,84,33,850,'#ffffff','left',408);
     text(c,names.frame,507,118,14,650,'#c9d7ec','right',230);
     text(c,names.label,31,118,14,560,accent,'left',240);
     block(c,28,141,484,416,19,'#061429ad','#b2c7ff38');
     c.save();c.translate(38,151);draw(c,464,396,reveal);c.restore();
-    text(c,names.result,30,594,26,800,'#fff5d9','left',465);
+    (names.verbatimResult?verbatim:text)(c,names.result,30,594,26,800,'#fff5d9','left',465);
     text(c,names.detail,30,636,15,600,'#b6cbe8','left',338);
     text(c,now,508,636,14,550,'#9cb5d1','right',124);
     return cv;
@@ -80,7 +95,7 @@ window.HallPrints=(()=>{
       const data=cv.toDataURL('image/png');
       const link=panel.querySelector('a');
       panel.querySelector('img').src=link.href=data;
-      link.download='星夜-'+Lounge.name(key)+'-'+date+'.png';
+      link.download=window.ArcadeLang?.en?'Starry-'+key+'-'+date+'.png':'星夜-'+Lounge.name(key)+'-'+date+'.png';
     };
     panel.querySelector('input')?.addEventListener('change',render);
     render();
@@ -91,5 +106,5 @@ window.HallPrints=(()=>{
     c.imageSmoothingQuality='high';
     c.drawImage(source,(w-a)*.5,(h-b)*.5,a,b);
   }
-  return {open,fit,text,dot,block,spark};
+  return {open,fit,text,verbatim,dot,block,spark};
 })();

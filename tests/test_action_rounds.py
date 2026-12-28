@@ -31,6 +31,9 @@ class ActionRounds(unittest.IsolatedAsyncioTestCase):
     async def test_nearest_snake_gets_one_star_and_free_boost(self):
         game = self.game("snake", mode="comet", duration=30)
         a, b = game.snakes.values()
+        # Both snakes are actively steering when they reach the same star.
+        for s in (a, b):
+            game.handle_raw(s["id"], {"type": "sn_input", "angle": s["angle"] + .25})
         cx, cy = game.comet["x"], game.comet["y"]
         a["segs"][0] = [cx - 22, cy]
         b["segs"][0] = [cx + 5, cy]
@@ -63,7 +66,9 @@ class ActionRounds(unittest.IsolatedAsyncioTestCase):
     async def test_zone_stops_when_contested_then_resets_on_rematch(self):
         game = self.game("tank", mode="control", target_kills=3)
         a, b = game.tanks.values()
-        a.update(x=380, y=280)
+        a.update(x=378, y=280)
+        game._move(a, 1, 0, 2)
+        self.assertEqual(a["x"], 380)
         game._update_zone(5)
         self.assertEqual(a["points"], 30)
         self.assertEqual(game._snapshot()["zone"]["owner"], a["id"])

@@ -19,7 +19,7 @@ window.ArcadeKit=(()=>{
   const reducedMotion = {get matches(){return RoomUI.reduced()}};
   function setText(id, value) {
     const el = document.getElementById(id);
-    if (el && el.textContent !== String(value)) el.textContent = value;
+    if (el && (window.ArcadeLang?.source?.(el)??el.textContent) !== String(value)) el.textContent = value;
   }
   // Text scales against the displayed field, not just its bitmap resolution.
   const fieldScales = new WeakMap();

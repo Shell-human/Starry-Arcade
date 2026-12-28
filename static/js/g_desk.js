@@ -13,7 +13,7 @@
   const words = {hu:'胡',gang:'杠',pass:'过',peng:'碰',play:'出牌',discard:'打出',exchange:'换三张',que:'定缺',return:'还贡'};
   const plus = n => n>0?'+'+n:String(n);
   const relative = (i,me)=>(i-me+4)%4;
-  const short = name=>esc([...name].slice(0,6).join(''));
+  const short = TableKit.compactName;
   const tileName = t=>t.rank+suits[t.suit];
   const cardName = c=>c.suit==='J'?ranks[c.rank]+'王':pip[c.suit]+ranks[c.rank];
   const tileKind=t=>Math.floor(t.id/4);
@@ -127,7 +127,7 @@
       ['操作','点按、横滑或跨行选牌，往回滑可缩小选区。电脑上 Shift 加方向键也能选牌和回缩。长按看大图。先选牌再点「提示」可找包含它们的方案。等对手时也可以提前选牌。']
     ];
     return tips.map(([k,v])=>'<p><b>'+k+'</b> '+v+'</p>').join('')+
-      '<p>托管后可随时接手。有人留在桌边时，离线玩家轮到操作超过 30 秒会由 AI 代打，重连即恢复。</p>'+credit;
+      '<p>托管后可随时接手。有人留在桌边时，离线玩家轮到操作超过 30 秒会由 AI 代打，重连即恢复。</p><p>'+TableKit.helpRule+'</p>'+credit;
   }
 
   function pop(title,html) {
@@ -217,21 +217,21 @@
         const m=v.players[i], w=m.won;
         const note=w? (w.selfDrawn?'自摸':'胡牌')+' · '+v.fan[i]+' '+w.score.fanCharged+' 番':
           r.huazhu.includes(i)?'花猪':r.ting.some(t=>t.seat===i)?'已听牌':'未胡牌';
-        return '<article class="'+(v.seat===i?'mine':'')+'"><header><strong>'+short(g.names[i])+'</strong><span>'+note+
+        return '<article class="'+(v.seat===i?'mine':'')+'"><header><strong>'+short(g.names[i])+TableKit.markerFor(g,i)+'</strong><span>'+note+
           '</span><b>'+plus(r.deltas[i])+'　累计 '+plus(v.scores[i])+'</b></header><div class="ds-faces">'+
           m.melds.map(q=>'<span>'+q.tiles.map(t=>tile(t)).join('')+'</span>').join('')+
           m.hand.map(t=>tile(t,w?.selfDrawn&&w.tile.id===t.id?'ds-last':'')).join('')+
           (w&&!w.selfDrawn?tile(w.tile,'ds-last'):'')+'</div></article>';
       }).join('');
     } else {
-      rows=r.order.map((i,j)=>'<article class="'+(v.seat===i?'mine':'')+'"><header><strong>'+places[j]+' · '+short(g.names[i])+'</strong><span>'+
+      rows=r.order.map((i,j)=>'<article class="'+(v.seat===i?'mine':'')+'"><header><strong>'+places[j]+' · '+short(g.names[i])+TableKit.markerFor(g,i)+'</strong><span>'+
         (i%2===v.seat%2?'我方':'对方')+' '+ranks[r.levelsBefore[i%2]]+' → '+ranks[r.levelsAfter[i%2]]+'</span><b>'+
         (v.revealed[i].length?'余 '+v.revealed[i].length+' 张':'已出完')+'</b></header>'+
         '<div class="ds-left">'+v.revealed[i].map(c=>card(c,v.level)).join('')+'</div></article>').join('');
     }
     return '<section class="ds-result"><div class="ds-winner"><span>第 '+r.round+' 盘 · '+
       (mj?(r.reason==='wall'?'牌墙摸完':'三家已胡'):r.matchWon?'整场结束':'本盘结算')+
-      '</span><h2>'+esc(g.winner.name)+'</h2>'+lead+'</div>'+rows+
+      '</span><h2>'+esc(g.winner.name)+'</h2>'+lead+'</div>'+TableKit.helpResult(g)+rows+
       (mj?'<details><summary>查看结算明细 · '+v.ledger.length+' 笔</summary>'+v.ledger.map(e=>'<p>'+short(g.names[e.from])+' → '+short(g.names[e.to])+' · '+e.label+'　+'+e.amount+'</p>').join('')+'</details>':'')+credit+'</section>';
   }
 
@@ -239,15 +239,15 @@
     const r=v.result;
     if(!r||g.phase!=='ended')return;
     const rows=g.names.map((name,i)=>{
-      const win=mj?g.winner.ids.includes(g.seats[i]):r.winTeam===i%2;
+      const win=g.winner.ids.includes(g.seats[i]);
       const p=mj?v.players[i]:null;
       const status=mj?p.won?(p.won.selfDrawn?'自摸':'胡牌'):r.huazhu.includes(i)?'花猪':r.ting.some(t=>t.seat===i)?'听牌':'未胡':places[r.order.indexOf(i)];
-      return {name,color:TableKit.tone[i],win,cells:mj?[status,p.won?.score?.fanCharged||0,plus(r.deltas[i]),plus(v.scores[i])]:
-        [i%2?'乙队':'甲队',status,ranks[r.levelsBefore[i%2]],ranks[r.levelsAfter[i%2]]]};
+      return {name,color:TableKit.tone[i],win,cells:mj?[status+TableKit.markerFor(g,i),p.won?.score?.fanCharged||0,plus(r.deltas[i]),plus(v.scores[i])]:
+        [i%2?'乙队':'甲队',status+TableKit.markerFor(g,i),ranks[r.levelsBefore[i%2]],ranks[r.levelsAfter[i%2]]]};
     });
     TableKit.record({key:mj?'mahjong':'guandan',rows,label:'第 '+v.round+' 盘',frame:mj?'血战到底':'双人搭档',
       columns:mj?['状态','番数','本盘','总分']:['队伍','顺位','原级','现级'],
-      title:names=>mj?(g.winner.ids.length?names.filter((_,i)=>rows[i].win).join('、')+(v.phase==='matchOver'?' 整场领先':' 本盘领先'):'本盘平分'):
+      title:names=>mj?(g.winner.ids.length?names.filter((_,i)=>rows[i].win).join('、')+(v.phase==='matchOver'?' 整场领先':' 本盘领先'):g.winner.name):
         (r.winTeam?'乙队':'甲队')+(r.matchWon?' 赢得整场':' 升 '+r.up+' 级'),
       accent:mj?'#88efd3':'#cdc5ff',
       detail:mj?(r.reason==='wall'?'牌墙摸完':'三家已胡')+'　·　'+v.ledger.length+' 笔结算':
@@ -286,11 +286,15 @@
     let quietSnapshot=false, root, state, deal, last, g, v, drag, bySuit=false, hintIndex=0;
     let chosen = new Set(), observer, hintPool, closePeek, peekArea, timer, inspecting=null;
     const lens=TableKit.marker(),keys=TableKit.rackKeys();
-    function resetHint(){hintPool=null;hintIndex=0}
+    let wholeHint=false;
+    function resetHint(){hintPool=null;hintIndex=0;wholeHint=false}
     function stopDrag(){
       clearTimeout(timer);lens.close();drag=null;
     }
-    function send(type,data={}){H.sendAction(type,{...data,key:g.key})}
+    function send(type,data={}){
+      const adopted=wholeHint&&(!hintPool||(hintIndex-1)%hintPool.length===0)&&type===v.advice?.type;
+      H.sendAction(type,{...data,key:g.key,adopted});
+    }
 
     function cleanup(){
       if(root){
@@ -455,6 +459,7 @@
     function select(id,press){
       const c=v.hand.find(t=>t.id===id);
       if(!c||g.auto)return;
+      const quickHint=wholeHint&&mj&&quick&&chosen.has(id)&&v.legal?.discard?.includes(id);
       resetHint();keys.reset();
       if(mj){
         const L=v.legal;
@@ -466,7 +471,7 @@
         }else if (L?.discard.length){
           if(!L.discard.includes(id))return H.toast('请先打出缺门牌');
           if(chosen.has(id)){
-            if(quick)return send('discard',{tile:id});
+            if(quick){wholeHint=quickHint;return send('discard',{tile:id})}
             chosen.clear();refresh();return;
           }
           chosen=new Set([id]);
@@ -484,6 +489,7 @@
       const a=v.advice;
       if(!a)return;
       let ids=a.cards||a.tiles||[a.tile??a.card];
+      if(!hintPool)wholeHint=(wholeHint||!chosen.size)&&['play','return','discard','exchange'].includes(a.type);
       if(!mj&&v.phase==='playing'){
         // A second deck gives two copies of every face. Keep the very copy
         // the player touched, and never substitute a different suit or wild.
@@ -493,6 +499,7 @@
         ids=groups[hintIndex++%groups.length];
       }
       chosen=new Set(ids);
+      if(wholeHint&&(!hintPool||(hintIndex-1)%hintPool.length===0))TableKit.assistNotice(g);
       refresh();
     }
 
@@ -505,7 +512,7 @@
       if(op==='next')return H.sendAction('start_game');
       if(op==='back')return H.sendAction('back_to_lobby');
       if(!v)return;
-      if(op==='auto')return send('desk_auto',{on:!g.auto});
+      if(op==='auto')return TableKit.delegate(g);
       if(op==='log')return mj?TableKit.liveSheet('ds-modal','最近操作',feed,g):TableKit.logCards(g,kinds);
       if(op==='waits')return showWaits();
       if(op==='print')return print(g,v,mj);

@@ -78,9 +78,19 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:350px){.hero::before{background-size:auto,auto 78%}.hero h1{padding-left:12px;font-size:25px}nav a{font-size:12px}.links{font-size:12px}.license{padding:0 7px}}
 @media(forced-colors:active){.download{border:1px solid ButtonText}.art{mix-blend-mode:normal}}
 </style>
+<style>
+header .lang-switch{border:1px solid #54658c;border-radius:12px;color:#e1ecff;background:#132841;padding:0 12px;min-height:40px;cursor:pointer}
+header .lang-switch svg,html[lang=en] .lang-switch [lang=en],html:not([lang=en]) .lang-switch [lang=zh-CN]{display:none}
+html[lang=en] .package p,html[lang=en] article p{line-height:1.6}
+html[lang=en] .hero h1 span{margin-left:.24em}
+@media(max-width:540px){html[lang=en] .hero h1 span{display:block;margin:0}header{gap:6px}header .back{font-size:15px}header .ver{font-size:12px}header .lang-switch{padding-inline:7px}}
+</style>
+<script defer src="/static/js/i18n/lang.js?v=440"></script>
+<script defer src="/static/js/packs.js?v=440"></script>
+<script defer src="/static/js/i18n/credits.js?v=440"></script>
 </head>
 <body id="top">
-<header><a class="back" href="/"><img alt="" src="/static/art/star.svg" width="28" height="28">星夜游戏厅</a><span>版本 4.3.1</span></header>
+<header><a class="back" href="/"><img alt="" src="/static/art/star.svg" width="28" height="28">星夜游戏厅</a><span class="ver">版本 4.4.0</span></header>
 <main>
 <div class="hero">
 <h1>开源项目<span>与许可</span></h1>

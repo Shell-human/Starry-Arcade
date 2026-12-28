@@ -23,15 +23,15 @@
     },
     webtennis:{
       title:'街机网球', icon:'🎾', teams:['蓝方','红方'], colors:['#7bb5ff','#ff8a7d'],
-      intro:'单人或双人。我方在左就向右打，在下就向上打。可开关跑位辅助。',
+      intro:'单人或双人。我方在左就向右打，在下就向上打。白箭头提示接球方向，跑位由自己控制。',
       rules:[
         ['mode','玩法',[['match','对抗赛'],['rally','连拍挑战']]],
         ['court','场地',[['hard','海湾硬地'],['clay','落日红土'],['grass','林荫草地']]],
         ['gamesToWin','赛制',[[1,'一局定胜'],[2,'先赢 2 局'],[3,'先赢 3 局']]],
         ['goal','目标',[[8,'8 拍'],[16,'16 拍'],[24,'24 拍']]]
       ],
-      help:'长按发球，也可点两次在球到顶时出手。来球时重新按住击球蓄力，拖动方向控制落点。',
-      action:['挑高','击球'], keys:'WASD / 方向键移动与瞄准　空格击球　K 挑高　C 跑位',
+      help:'长按发球，或点两次在球到顶时出手。先跑到白圈附近，再按住击球蓄力，拖动方向瞄准。每拍都要重新按键。',
+      action:['挑高','击球'], keys:'WASD / 方向键移动与瞄准　空格击球　K 挑高　C 跑位提示',
     },
     websoccer:{
       title:'像素足球', icon:'⚽', teams:['蓝方','红方'], colors:['#7bb5ff','#ff8a7d'],
@@ -43,7 +43,7 @@
         ['limit','时限',[[45,'45 秒'],[60,'1 分钟'],[90,'90 秒']]],
         ['tie','平分',[['draw','平局'],['shoot','点球决胜']]],
         ['blue','蓝方',formations],['red','红方',formations],
-        ['offside','越位',[[true,'判罚'],[false,'关闭']]],
+        ['offside','越位',[[true,'判罚'],[false,'不判越位']]],
       ],
       help:'带球时轻点短传，按住蓄力，靠近球门时可瞄准射门。直塞把球传到队友身前。防守时可换人、滑铲。',
       action:['换人','传射'], keys:'WASD 移动　空格传射或滑铲　K 直塞或换人　V 视角',
@@ -51,7 +51,11 @@
   };
   const difficulty=['difficulty','电脑', [['easy','轻松'],['normal','标准'],['hard','挑战']]];
   const dom=(root,key)=>root.querySelector('[data-sp="'+key+'"]');
-  const text=(el,val)=>{ if(el.textContent!==val) el.textContent=val; };
+  // Keep the source text for language switches without replacing a translated
+  // HUD node on every frame.
+  const text=(el,val)=>{
+    if((window.ArcadeLang?.source?.(el)??el.textContent)!==String(val))el.textContent=val;
+  };
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
   const setPressed=(el,on)=>el.setAttribute('aria-pressed',on?'true':'false');
   function credit(id){
@@ -219,10 +223,12 @@
       const {el,g,meta}=this;
       const self=this.seat;
       const buttons=meta.action.map((name,i)=>'<button class="sp-action '+(i?'sp-primary':'')+'" data-sp="act'+i+'" type="button">'+name+'</button>').join('');
-      const layout=meta.teams.map((name,i)=>{
-        const person=esc(titleName(g,i,meta));
+      const layout=meta.teams.map((_,i)=>{
+        const name=esc(titleName(g,i,meta));
+        const person=g.seats[i]?'<bdi translate="no">'+name+'</bdi>':this.race?
+          '<small class="sp-bot">电脑 · </small>'+meta.teams[i]:name;
         return '<div class="sp-runner '+(self===i?'sp-self':'')+'" style="--paint:'+meta.colors[i]+'"><i></i>'+
-            '<span>'+person+(self===i?'（我）':'')+'</span><b data-sp="score'+i+'">–</b></div>';
+            '<span>'+person+(self===i?'<small class="sp-me">（我）</small>':'')+'</span><b data-sp="score'+i+'">–</b></div>';
       }).join('');
       el.innerHTML='<section class="sport sp-'+this.id+'" data-pads="'+this.pad+'">'+
         '<div class="sp-menu"><strong data-sp="mine" style="--paint:'+meta.colors[self]+'">'+meta.teams[self]+'</strong>'+
@@ -279,6 +285,7 @@
       this.bindInput();
       this.resizeObserver=new ResizeObserver(()=>this.resize());
       this.resizeObserver.observe(u.board);
+      this.on(window,'starry-language',()=>{this.dirty=true;this.resize()});
       this.start().catch(error=>{
         if(this.abort.signal.aborted)return;
         console.error('赛场加载失败',error);
@@ -351,8 +358,8 @@
       }
       const b=this.items.guide;
       setPressed(b,this.guide);
-      text(b,this.guide?'助跑':'手动');
-      b.title=this.guide?'自动追球，手动移动更快':'手动跑位，点此开启辅助';
+      text(b,'跑位');
+      b.title=this.guide?'白箭头提示跑位，点击关闭':'点击显示跑位箭头';
       b.setAttribute('aria-label',b.title);
       if(change){this.levelUntil=performance.now()+2200;this.levelTip=b.title}
     }
@@ -596,12 +603,12 @@
         const accept=s.phase==='rally'&&s.lastHitter!==i;
         help=now<this.levelUntil?this.levelTip:
           s.phase==='point'?(practice?'连拍 '+s.rally.current+' · 继续挑战':s.message):
-          mine?(secondTap?(RoomUI.reduced()?'到顶点时再按一次':'白点到金色区再按一次'):me.tossing?'按住至顶点自动发出':'长按发球，或轻点两次'):
+          mine?(secondTap?(RoomUI.reduced()?'到顶点时再按一次':'白点到金色区再按一次'):me.tossing?'按住至顶点自动发出':me.prevMask&48&&!me.queued?'松开按键后重新发球':'长按发球，或轻点两次'):
           s.phase==='rally'&&s.shot?.i===i&&s.shot.serve&&s.shot.power>.96&&s.tick-s.shot.tick<40?'完美发球':
           this.renderer.inReach&&!me.charging?'击球区内 · 按击球或挑高':
           me.charging?(me.lob?'挑高蓄力':'击球蓄力')+' · 方向瞄准':
-          accept?(s.wasServe&&!s.bounces?'接发球要先落地 · 可提前蓄力':'按住击球 · 黄色虚圈为落点'):
-          (this.renderer.wide?'我方在左 →':'我方在下 ↑')+'　'+(this.guide?'辅助跑位 · 手动更快':'手动跑位 · 可按住场地');
+          accept?(me.prevMask&48?'松开按键后重新击球':this.guide?'跑向白圈 · 站稳后按住击球':'黄色虚圈为落点 · 先跑位再蓄力'):
+          (this.renderer.wide?'我方在左 →':'我方在下 ↑')+'　'+(this.guide?'白箭头提示接球方向':'手动跑位 · 可按住场地');
       }else{
         const team=s.teams[i],own=s.ball.owner?.team===i;
         u.camera.hidden=!!s.shoot;
@@ -617,6 +624,7 @@
           this.root.classList.toggle('sp-recovering',locked);
           for(const b of [u.act0,u.act1])b.classList.toggle('sp-prime',kick&&s.phase==='pk_aim'&&this.renderer.strike==='sweet'&&(b===u.act0)===pk.high);
           help=s.phase==='pk_result'?['点球决胜 · ','点球加赛 · '][+(round>3)]+({goal:'进球',save:'扑救成功',out:'射偏',time:'超时'})[pk.outcome]:
+            s.phase==='pk_aim'&&(kick?!pk.charge&&(pk.kickerMask&48):!pk.dive&&(pk.keeperMask&48))?'松开按键后重新按下':
             !kick?(locked?pk.dive?'扑救中':'正在起身':'左右移动 · 看准时机选高扑或低扑'):
             s.phase==='pk_flight'?(pk.high?'高射':'低射')+' · 已出脚':
             this.renderer.strike==='high'?'力度过大 · 高出横梁':
@@ -634,14 +642,12 @@
           text(u.act1,own?(hint?.shot?'射门':'传射'):'滑铲');text(u.act0,own?'直塞':'换人');
           const dir=this.renderer.wide?'向右 →':'向上 ↑';
           const action=own?(charging?(hint?.shot?'松开射门':'松开传球'):hint?.receiver!=null?'传给 '+(hint.receiver+1)+' 号 · 按住蓄力':'轻点传球 · 按住射门'):
-            '靠近滑铲 · 松开方向自动追球';
+            '移动追球 · 靠近后滑铲';
           help=this.renderer.keeperTime!=null?'门将持球 · '+this.renderer.keeperTime.toFixed(1)+' 秒后自动开球':dir+'　'+(s.message||action);
         }
       }
-      const sides=s.cars||s.players||s.teams;
-      const replaced=sides.some((p,j)=>this.g.seats[j] && !p.human);
       text(u.status,title);
-      text(u.tip,replaced?'断线席位由电脑暂代':help);
+      text(u.tip,help);
       if(this.cv.dataset.frame!==String(this.frame))this.cv.dataset.frame=this.frame;
       if(this.cv.dataset.phase!==s.phase)this.cv.dataset.phase=s.phase;
     }

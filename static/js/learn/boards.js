@@ -171,7 +171,7 @@
           );
         for (const spot of t.all('.ls-legal')) {
           spot.classList.remove('ls-legal');
-          spot.setAttribute('aria-label', spot.getAttribute('aria-label').replace('，可落子', ''));
+          spot.setAttribute('aria-label', spot.getAttribute('aria-label').replace(/，可落子|, playable/g, ''));
         }
         mark(t, p, 'b');
         for (const [i, cell] of flipped.entries()) {

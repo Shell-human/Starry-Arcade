@@ -16,6 +16,12 @@
 
 队长的本机备选词与队员标记分开。队长盖底色后、窗口失焦、刷新或重连时都要隐藏未翻角色。会话存储只记本局标识。普通成员的未翻牌 `role` 必须为 `hidden`，`marks` 仅同队可见。清理跨轮标记，并对迟到的第二次翻牌使用服务端步号校验。
 
+## Codenames · 双语界面
+
+English rooms deal from AGENTS in [english_words.py](../../../games/english_words.py). Both teams see the same words. Only spymasters see unrevealed colors. A clue cannot reproduce a covered card by changing capitalization, spaces or punctuation.
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。英文牌面宽度随卡片变化。提示短语中不能直接出现未翻开的英文牌面词。混合语言联机时保留原词，牌面颜色与队内标记仍按角色和阵营隔离。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 以 2、4、6 人开局，分别核查队长与普通成员的未翻牌、标记和私下备选。盖住底色后断线，回座仍应保持遮挡。
@@ -24,6 +30,7 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_codenames_quick.py'
 python3 -B -m unittest discover -s tests -p 'test_round_modes.py'
 export HOST=http://127.0.0.1:15929 OUT=qa-results/codenames

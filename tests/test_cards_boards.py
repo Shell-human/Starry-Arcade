@@ -149,8 +149,66 @@ class Boards(unittest.IsolatedAsyncioTestCase):
 
 
 class Mines(unittest.TestCase):
+    def test_coop_hint_credit_is_individual_and_resets(self):
+        r = room("minesweeper", players=3, mode="coop")
+        g = r.game
+        helper, digger, marker = r.players
+        g.start()
+        g.w, g.h, g.mine_count = 4, 2, 4
+        g.generated = True
+        g.mines = {(0, c) for c in range(4)}
+        g.state = [[-1] * 4 for _ in range(2)]
+        g.handle_action(marker.id, "flag", dict(r=0, c=0, adopted=True))
+        g.handle_action(marker.id, "flag", dict(r=0, c=0))
+        g.handle_action(marker.id, "flag", dict(r=0, c=0))
+        g.handle_action(helper.id, "reveal", dict(r=1, c=0, adopted=True))
+        g.handle_action(helper.id, "reveal", dict(r=1, c=0))  # no-op
+        g.handle_action(helper.id, "flag", dict(r=0, c=1, adopted=True))
+        g.handle_action(helper.id, "reveal", dict(r=1, c=1))
+        g.handle_action(digger.id, "reveal", dict(r=1, c=2, adopted=True))
+        self.assertIsNone(g.view(marker.id)["winner"])
+        g.handle_action(digger.id, "reveal", dict(r=1, c=3))
+        self.assertEqual(g.winner["ids"], [digger.id, marker.id])
+        self.assertEqual(g.winner["assisted"], [helper.id])
+        self.assertEqual(g.scores[helper.id], 2)
+        self.assertEqual([p.score for p in r.players], [0, 10, 10])
+        g.start()
+        self.assertFalse(g.diggers)
+        self.assertFalse(g._hint_flags)
+
+    def test_only_coop_has_clues_and_flood_counts_as_one_choice(self):
+        for mode in ("race", "challenge", "coop"):
+            r = room("minesweeper", mode=mode)
+            g = r.game
+            p, _ = r.players
+            g.start()
+            g.w, g.h, g.mine_count = 5, 1, 1
+            g.generated, g.mines, g.state = True, {(0, 0)}, [[-1] * 5]
+            g.handle_action(p.id, "reveal", dict(r=0, c=4, adopted=True))
+            assisted = mode == "coop"
+            self.assertEqual(g.diggers[p.id], [0, 1] if assisted else [1, 0])
+            self.assertEqual(g.winner.get("assisted", []), [p.id] if assisted else [])
+            self.assertEqual(g.winner["ids"], [] if assisted else [p.id])
+            self.assertEqual(g.scores[p.id], 4)
+            self.assertEqual(p.score, 0 if assisted else 10)
+
+    def test_coop_chord_and_forced_final_cell_stay_manual(self):
+        r = room("minesweeper", mode="coop")
+        g = r.game
+        p, marker = r.players
+        g.start()
+        g.w, g.h, g.mine_count = 5, 1, 2
+        g.generated, g.mines, g.state = True, {(0, 0), (0, 3)}, [[-1, 1, -1, -1, -1]]
+        for c in (0, 3):
+            g.handle_action(marker.id, "flag", dict(r=0, c=c))
+        g.handle_action(p.id, "chord", dict(r=0, c=1, adopted=True))
+        g.handle_action(p.id, "reveal", dict(r=0, c=4, adopted=True))
+        self.assertEqual(g.diggers[p.id], [1, 0])
+        self.assertNotIn("assisted", g.winner)
+        self.assertEqual([p.score for p in r.players], [10, 10])
+
     def test_two_modes(self):
-        for mode, expected in (("race",[10,0]),("coop",[10,10])):
+        for mode, expected in (("race",[10,0]),("coop",[10,0])):
             r = room("minesweeper", mode=mode)
             g = r.game
             g.start()
@@ -166,6 +224,27 @@ class Mines(unittest.TestCase):
             self.assertEqual([p.score,q.score],expected)
             self.assertEqual(g.phase,"ended")
             self.assertEqual(sum(row.count(-4) for row in g.view(p.id)["grid"]),g.mine_count)
+
+    def test_no_credit_for_passive_or_removed_flags(self):
+        for mode in ("race", "coop", "challenge"):
+            r = room("minesweeper", mode=mode)
+            g = r.game
+            digger, flagger = r.players
+            idle = r.add_player("旁观")
+            g.start()
+            g.w, g.h, g.mine_count = 3, 1, 1
+            g.generated, g.mines, g.state = True, {(0, 0)}, [[-1, -1, -1]]
+            g.handle_action(idle.id, "flag", {"r":0, "c":0})
+            g.handle_action(idle.id, "flag", {"r":0, "c":0})
+            g.handle_action(flagger.id, "flag", {"r":0, "c":0})
+            self.assertEqual(g.view(flagger.id)["grid"][0][0], -2)
+            g.handle_action(digger.id, "reveal", {"r":0, "c":2})
+            g._check_win()  # Repeated outcome checks must not pay twice.
+            winners = [digger.id] if mode == "race" else [digger.id, flagger.id]
+            self.assertEqual(g.winner["ids"], winners)
+            self.assertEqual([p.score for p in r.players], [10, 0 if mode == "race" else 10, 0])
+            g.start()
+            self.assertFalse(g.diggers)
 
 
 if __name__ == "__main__":

@@ -24,11 +24,16 @@
 - 例如 `Hub.sendRaw({type:"sn_input",round:Hub.getState().game.round,angle:1.57,boost:true})` 朝下冲刺，方向用弧度。松开时只传 `boost:false` 可保留方向。服务器会忽略旧局命令，冲刺信号在 19 个时钟步后过期，断线立即释放。
 - [画面布局](../../../static/css/snake.css) 管理横竖屏和触控键。[公共组件](../../../static/js/g_arcade.js) 负责摇杆、粒子、赛后回放。
 
+## 每次重生后先转向
+
+出生后会自动前进。第一次主动转向后，吃食物、争夺星核、存货和击杀才会得分。只按加速、护盾反弹和服务器修正方向都不算。尚未转向的蛇身仍有碰撞。重生后需再次转向，当局已经获得的成绩仍按原有死亡规则处理。[房间结算](../../../games/participation.py) 记录当局是否操控过蛇，与每条命的 `steered` 分开。
+
 ## 复测
 
 在项目根目录执行。浏览器测试使用 Playwright Core 和本机 Chrome，另开终端运行 `python3 run.py 15929`。
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_snake_run.py'
 python3 qa/snake_trials.py classic,comet,bank 1 30
 node qa/learn.cjs snake

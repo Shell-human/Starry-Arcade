@@ -38,7 +38,7 @@ async function start(ts,mode,field,kit,add=0){
   if(mode==='classic')await p.hit('[data-arcade-option=target_kills-3]');
   await p.hit('[data-field="'+field+'"]');await p.hit('[data-kit="'+kit+'"]');
   await q.hit('[data-kit="scout"]');
-  for(let i=0;i<add;i++)await p.hit('button:has-text("添加 AI")');
+  for(let i=0;i<add;i++)await p.hit('.lobby-actions button[onclick*="add_ai"]');
   if(add)await p.hit('[data-level="pro"]');
   await ts.until(([x,y,m,f,k,n])=>{
     const s=Hub.getState(),g=s.game;
@@ -158,7 +158,7 @@ async function sight(b){
   await q.end();
   await ts.all(async t=>{
     await t.waitForSelector('#tk-status.tk-risk');
-    assert.equal(await t.textContent('#tk-status'),'当心回弹');
+    assert.equal(await t.textContent('#tk-status'),process.env.UI_LANG==='en'?'Watch the rebound':'当心回弹');
     await fits(t,selectors);
     await t.snap('self-return');
   });

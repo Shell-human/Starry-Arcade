@@ -117,6 +117,7 @@ window.Hub = (function () {
   // Never replay historical moves on entry, refresh or a reconnect snapshot.
   const deals = new Set(['uno','poker','doudizhu','guandan','mahjong']);
   function paintState(prev,quiet){
+    ArcadeLang.use(keyFor(state),state.players);
     const same=prev && prev.game_id===state.game_id && keyFor(prev)===keyFor(state);
     const phase=state.game.phase;
     if((phase!=='lobby'||!same)&&$('#modal-root :is(.lesson,.playbook .try-one)'))closeModal();
@@ -143,14 +144,16 @@ window.Hub = (function () {
   }
 
   function wonRound(s) {
-    if(s.rounds?.badge)return s.rounds.celebrate===true;
     const g=s.game,w=g.winner;
-    if(!w || w.timeout) return false;
+    if(g.no_contest || g.result?.noContest || w?.assisted?.includes(s.you))return false;
+    if(s.rounds?.badge)return s.rounds.celebrate===true;
+    if(!w || w.timeout || w.cancelled) return false;
     if(s.game_id==='encrypto')return g.winning_team!=null&&g.winning_team===g.team;
     if(s.game_id==='fibfinder')return s.players.find(p=>p.id===s.you)?.score===Math.max(...s.players.map(p=>p.score));
     if(s.game_id==='pitparty')return !!g.results?.[0]?.time&&g.results[0].id===s.you;
-    if(s.game_id==='minesweeper' && g.options.mode!=='race') return true;
-    if(s.game_id==='wavelength' && g.mode==='coop') return g.scores.coop>0;
+    if(s.game_id==='minesweeper' && g.options.mode!=='race') return !w.ids||w.ids.includes(s.you);
+    if(s.game_id==='wavelength' && g.mode==='coop') return g.scores.coop>=g.coop_goal;
+    if(['bomberman','artillery'].includes(s.game_id)&&w.ids)return w.ids.includes(s.you);
     if(w.ids?.includes(s.you))return true;
     if(w.team!=null) return w.team===(g.my_team??g.players?.find(p=>p.id===s.you)?.team);
     return w.id===s.you || w.ids?.includes(s.you);
@@ -310,7 +313,7 @@ window.Hub = (function () {
   // A pasted invite is just a source of a code. Never navigate or fetch its URL.
   function parseCode(text){
     const raw=String(text||'').normalize('NFKC').trim();
-    const code=raw.match(/(?:[?&]join=|房间码[\s:：]*)([a-z0-9]{4,5})(?![a-z0-9])/i)?.[1]||
+    const code=raw.match(/(?:[?&]join=|(?:房间码|room\s*code)[\s:：]*)([a-z0-9]{4,5})(?![a-z0-9])/i)?.[1]||
       raw.replace(/[\s-]/g,'');
     return /^[a-z0-9]{4,5}$/i.test(code)?code.toUpperCase():'';
   }
@@ -330,6 +333,7 @@ window.Hub = (function () {
   }
 
   async function boot() {
+    await ArcadeLang.start();
     sess = seats.byTag(history.state?.hallRoom)||seats.latest();
     const before = Date.now();
     try { catalog = await api('/api/v2/catalog'); }
@@ -368,7 +372,7 @@ window.Hub = (function () {
   function renderJoinPrompt(code){
     stopPreview();
     $('#app').innerHTML=`<main class="hub-wrap join-prompt"><div class="panel center">
-      <div class="brand"><img src="/static/art/star.svg" alt="">星夜游戏厅</div>
+      <div class="brand"><img src="/static/art/star.svg" alt="">星夜游戏厅 ${ArcadeLang.control()}</div>
       <div class="join-preview"><h2>加入好友房间</h2></div>
       <b class="code-pill">${esc(code)}</b>
       <p class="room-availability" role="status">正在查看房间…</p>
@@ -407,11 +411,13 @@ window.Hub = (function () {
       try{
         const info=await api('/api/v2/room/'+code);
         if(!active())return;
+        if (!shown) await ArcadeLang.followRoom(info);
+        if(!active())return;
         const key=info.subgame||info.game_id;
         const changed=shown&&shown!==key;
         shown=key;
         join.dataset.renderer=info.game_id;
-        put($('.join-preview'),art(key)+'<h2>'+esc(gameName(key)||info.game_name)+'</h2>');
+        put($('.join-preview'),art(key)+'<h2>'+esc(gameName(key)||info.game_name)+'</h2>'+ArcadeLang.deckNote(info));
         const mine=!!seats.byCode(code),full=info.players>=info.max_players;
         pending=!mine&&(full||info.playing&&!info.allow_midgame_join);
         join.hidden=false;
@@ -460,6 +466,7 @@ window.Hub = (function () {
   }
 
   function renderHome() {
+    ArcadeLang.use('');
     stopPreview();
     const leaving=!!state||!!$('.pt-wrap');
     epoch++;entryBusy=false;
@@ -485,7 +492,7 @@ window.Hub = (function () {
     const g=Lounge.find(key);
     if (!g || entryBusy) return;
     const nm=saveName($('#home-name')?.value);
-    if(solo&&!g.client_only&&Lounge.fits(g,1))return doCreate(key,nm||getName()||'玩家',true);
+    if(solo&&!g.client_only&&Lounge.fits(g,1))return doCreate(key,nm||getName()||(ArcadeLang.en?'Player':'玩家'),true);
     if(g.client_only){
       entryBusy=true;
       $('#app').setAttribute('aria-busy','true');
@@ -493,6 +500,7 @@ window.Hub = (function () {
         await prepareGames(g.id);
         restoreY=window.scrollY;
         Lounge.stop();Lounge.remember(key);enterHistory();
+        ArcadeLang.use('tools');
         return window.GameRenderers.openTools();
       }catch(e){toast(e.message)}
       finally{entryBusy=false;$('#app').removeAttribute('aria-busy')}
@@ -529,7 +537,9 @@ window.Hub = (function () {
       else if($('.join-prompt')||body.code===sess?.code)
         HallAssets.warm($('.join-prompt [data-renderer],.resume-bar [data-renderer]')?.dataset.renderer);
       if(wave!==epoch)return;
-      const d=await api('/api/v2/'+path,body);
+      const d=await api('/api/v2/'+path,{...body,lang:ArcadeLang.lang});
+      if(wave!==epoch)return;
+      if(reload)await ArcadeLang.followRoom(d.state);
       if(wave!==epoch)return;
       stopPreview();
       closeModal();
@@ -564,7 +574,7 @@ window.Hub = (function () {
     if(!code){$('#home-code')?.focus();return toast('请输入 4–5 位房间码，或粘贴邀请链接')}
     const saved=seats.byCode(code);
     const seat=saved?{player_id:saved.pid,token:saved.token}:{};
-    return enter('join',{code,name:saveName(name)||'玩家',expected_game:expected,...seat});
+    return enter('join',{code,name:saveName(name)||(ArcadeLang.en?'Player':'玩家'),expected_game:expected,...seat});
   }
   function rejoin() {
     if(!sess)return;
@@ -722,6 +732,7 @@ window.Hub = (function () {
   }
 
   function enterRoom(soloKey,reload) {
+    ArcadeLang.use(keyFor(state),state.players);
     renderRoomShell();
     renderBar();
     const key=soloKey||keyFor(state);
@@ -772,6 +783,7 @@ window.Hub = (function () {
       <span data-ping></span>
     </div>
     <div class="room-bar-right">
+      ${ArcadeLang.control()}
       ${soundButton()}
       <button class="sm sec room-help" aria-label="怎么玩" title="查看玩法" onclick="Lounge.showGuide('${keyFor(state)}')">${icon('guide')} <span>怎么玩</span></button>
       <button class="sm sec room-chat" aria-label="玩家与聊天" title="玩家与聊天" onclick="RoomUI.drawer()">${icon('chat')}<b id="room-unread" hidden></b></button>
@@ -890,7 +902,7 @@ window.Hub = (function () {
         if(field.sel!=null)newField.setSelectionRange(field.sel,field.end);
       }
     }
-    if(refocus&&!editing.isConnected)refocus();
+    if(refocus&&!editing.isConnected){ArcadeLang.refresh(stage);refocus()}
     for(const [sel,top] of offsets)if(top){
       const panel=stage.querySelector(sel);
       if(panel)panel.scrollTop=top;
@@ -1011,6 +1023,7 @@ window.Hub = (function () {
       </div>
       <div class="muted lobby-desc">${['avalon','werewolf','poker','truth','undercover','heart','score'].includes(key)?Lounge.tagline(key):desc}</div>
       <div class="lobby-avatars">${chips}${missing?`<button class="open-seat" onclick="RoomUI.invite()">＋ 邀请 ${missing} 人</button>`:''}</div>
+      ${ArcadeLang.deckNote(st)}
       ${st.ballot?`<button class="next-vote" onclick="Ballot.open()">${icon('vote')}<span>下局投票</span>${icon('arrow')}</button>`:''}
       </div>
       ${extraHtml?`<div class="panel lobby-settings" role="region" aria-label="对局设置">${extraHtml}</div>`:''}

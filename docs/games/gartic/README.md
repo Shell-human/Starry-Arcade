@@ -18,6 +18,12 @@
 
 `sessionStorage.hall_paper` 暂存本标签页的文字或矢量草稿，按本册、座位和步骤隔离，按服务端截止时间失效。交卷后清理。勾选自动交画且已有笔迹时，在最后约 1.85 秒尝试提交。缓存和丢图重试要检查 `book`，切勿把整册原图塞回每次房间快照。
 
+## Sketch Relay · 双语界面
+
+The shared prompt suggestions and timeout text use the room language. A submitted phrase is passed on verbatim, even when it happens to match a translated button. Edit the STARTERS deck in [english_words.py](../../../games/english_words.py).
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。英文灵感、超时补句和占位提示随房间语言。切换界面不会改写原句，也不应清空输入和画板上的草稿。导出长图按英文单词换行，玩家文字通过 `HallPrints.verbatim` 原样保留。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 三人分别跑三步和五步接力。写句、绘画时各刷新一次，检查双指放大无误笔，已交卷页不再返回上一棒。
@@ -26,11 +32,14 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。默认会等待一次真实倒计时。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_studio.py'
 python3 -B -m unittest discover -s tests -p 'test_round_modes.py'
 export HOST=http://127.0.0.1:15929 OUT=qa-results/gartic
 node qa/ink_play.cjs gartic
 node qa/social_resume.cjs gartic
 ```
+
+中英联机和切换回归见 [party_locale.cjs](../../../qa/party_locale.cjs)，按上面的本机环境运行 `node qa/party_locale.cjs`。
 
 [返回游戏索引](../../README.md)

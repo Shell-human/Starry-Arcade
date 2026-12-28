@@ -8,6 +8,7 @@ import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from core.wordbanks import WAVELENGTH_PROMPTS
+from games import english_words as en
 from games.base import BaseGame, GameError
 
 
@@ -34,7 +35,8 @@ class WavelengthGame(BaseGame):
         self.teams: Dict[str, str] = {}
         self.order: List[str] = []
         self.psychic_idx: int = 0
-        self.prompt: Tuple[str, str] = ("极冷", "极热")
+        self.spectra = en.SPECTRA if getattr(room, "content_lang", "zh") == "en" else WAVELENGTH_PROMPTS
+        self.prompt: Tuple[str, str] = self.spectra[0]
         self.target: int = 50  # 0..100 center of 4-pt bullseye
         self.clue: str = ""
         self.dial: int = 50    # current team pointer 0..100
@@ -45,6 +47,15 @@ class WavelengthGame(BaseGame):
         self.last_points: int = 0
         self.last_msg: str = ""
         self.used_prompts: set[int] = set()
+
+    def _round_count(self) -> int:
+        rounds = self.options.get("rounds", 7)
+        return max(4, min(10, rounds)) if type(rounds) is int else 7
+
+    @property
+    def coop_goal(self) -> int:
+        """Two points per round on average earns the cooperative badge."""
+        return 2 * (self._round_count() if self.phase == "lobby" else self.max_rounds)
 
     def _seated_teams(self) -> Dict[str, str]:
         # Keep chosen sides. A replacement fills the smaller side, even if
@@ -70,13 +81,13 @@ class WavelengthGame(BaseGame):
         return self.order[self.psychic_idx % len(self.order)]
 
     def _new_round(self) -> None:
-        avail = [i for i in range(len(WAVELENGTH_PROMPTS)) if i not in self.used_prompts]
+        avail = [i for i in range(len(self.spectra)) if i not in self.used_prompts]
         if not avail:
             self.used_prompts.clear()
-            avail = list(range(len(WAVELENGTH_PROMPTS)))
+            avail = list(range(len(self.spectra)))
         idx = random.choice(avail)
         self.used_prompts.add(idx)
-        self.prompt = WAVELENGTH_PROMPTS[idx]
+        self.prompt = self.spectra[idx]
         self.target = random.randint(12, 88)
         self.clue = ""
         self.dial = 50
@@ -111,7 +122,7 @@ class WavelengthGame(BaseGame):
         self.psychic_idx = 0
         self.scores = {"red": 0, "blue": 0, "coop": 0}
         self.match_id = secrets.token_hex(6)
-        self.max_rounds = max(4,min(10,int(self.options.get("rounds",7))))
+        self.max_rounds = self._round_count()
         self.options["target_score"] = max(6,min(30,int(self.options.get("target_score",10))))
         self.round_num = 0
         self.used_prompts.clear()
@@ -149,13 +160,19 @@ class WavelengthGame(BaseGame):
             if action == "move_dial":
                 if pid == self._psychic_id():
                     return
-                val = int(data.get("value", 50))
-                self.dial = max(0, min(100, val))
+                val = data.get("value")
+                if type(val) is not int or not 0 <= val <= 100:
+                    raise GameError("请选择 0 到 100 之间的整数位置")
+                self.dial = val
                 self.tuner = pid
                 return
             if action == "lock_guess":
                 if pid == self._psychic_id():
                     raise GameError("出题官不能猜哦")
+                # The untouched midpoint is a placeholder. A deliberate pick
+                # at exactly 50 remains a valid answer, also after reconnect.
+                if self.tuner is None:
+                    raise GameError("请先点选刻度或拖动滑杆")
                 # Only commit the publicly synced position. A teammate may
                 # have moved it during the click or while a sheet was open.
                 if data.get("expected",self.dial)!=self.dial:
@@ -259,9 +276,9 @@ class WavelengthGame(BaseGame):
             if self.round_num >= self.max_rounds:
                 sc = self.scores["coop"]
                 adjusted = sc*7/self.max_rounds
-                rank = "心有灵犀大师" if adjusted >= 20 else ("默契搭档" if adjusted >= 14 else ("还需要多聊聊天" if adjusted >= 8 else "脑电波完全错频"))
+                rank = "心有灵犀大师" if adjusted >= 20 else ("默契搭档" if sc >= self.coop_goal else ("还需要多聊聊天" if adjusted >= 8 else "脑电波完全错频"))
                 self.phase = "ended"
-                self.winner = {"name": f"合作总分 {sc} 分 · {rank}"}
+                self.winner = {"name": f"合作总分 {sc} / {self.coop_goal} 分 · {rank}"}
                 self.last_msg = f"🎉 {self.winner['name']}"
                 return True
         return False
@@ -280,6 +297,7 @@ class WavelengthGame(BaseGame):
             "can_intercept": self.phase=="intercept" and self.teams.get(pid)!=self.teams.get(self._psychic_id()),
             "round": self.round_num,
             "max_rounds": self.max_rounds,
+            "coop_goal": self.coop_goal,
             "psychic_id": self._psychic_id(),
             "is_psychic": is_psy,
             "can_guess": self.phase == "guess" and not is_psy and (

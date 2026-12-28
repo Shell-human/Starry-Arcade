@@ -20,9 +20,14 @@
 - `grid` 为 `[行,列,颜色]` 列表，`offset` 决定错排，`stars` 标出带星格。`me.fx` 带 `serial`、轨迹 `line`、落格 `target`、命中球色、消除掉落列表 `pops`、飞行毫秒数 `ms` 等。`ready` 是下次可出手的服务器时间戳，本发飞行后再等 180 毫秒。用 `Hub.now()` 比较。其他席位只公开 `peers` 摘要。
 - 每颗直接消除得 10 分，掉落得 25 分，每多连击一次本发多 15 分，每颗星 80 分。互攻时每发先抵消己方压力，再把余量发给存活且球数少的对手。结算时仍有至少 6 压力或连续 5 发未消除，下压一排并翻转 `offset`，同发最多一排。触及从零起算的第 13 行即出局。
 
+## 参赛判定
+
+至少发射过一颗冰泡才有资格获得胜场。单独换泡、等待对手爆仓或等倒计时结束都不能拿到胜场。到时先按存活、救援数、积分和余泡排名，再核对领先者的 `shots`。双方都没发射时不写入战绩，并列时不会因另一人未操作而改判独赢。
+
 ## 从项目根目录复测
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_ice_arena.py'
 python3 -B qa/ice_paths.py
 ```

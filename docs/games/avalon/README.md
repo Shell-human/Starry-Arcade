@@ -20,6 +20,12 @@
 
 组队票全部收齐才将个人表决写入 `decisions`。任务票始终匿名，只公布 `quest_results` 里的失败张数。`knowledge`、`my_role_key`、`lady_results` 只属于本人。梅林看不到莫德雷德，奥伯伦与其他邪恶玩家互不相认。身份、笔记和私密选择在窗口失焦、连接恢复、切换阶段或 30 秒后收起。公共背景及音效不能暗示个人阵营。
 
+## Avalon · 双语界面
+
+Role names, private guidance, public votes and quest outcomes follow the interface language. A language change must preserve roles, private notes, the current leader and submitted votes.
+
+界面翻译只处理按玩家权限拿到的内容，公开页面不增加私密角色、阵营、个人任务票或私人标记。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 五人局逐人开身份卡，断开连接再恢复，检查未自动亮牌、记号没有传给其他座位。测试五次否决和三次成功后的刺杀。

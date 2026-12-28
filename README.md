@@ -1,8 +1,12 @@
-# 星夜游戏厅 · 4.3.1
+# 星夜游戏厅 · Starry Arcade 4.4.0
 
-一个朋友之间开房即玩的中文游戏厅。43 个入口中有 42 个支持联机，另有一套本机聚会小工具。手机和电脑用同一网址。每款游戏都可以先点卡片上的书本试一手，再决定是否开房。
+[English README](README.en.md) · [部署与维护](docs/DEPLOY.md) · [中英切换](docs/LANGUAGES.md)
+
+一个朋友之间开房即玩的中英双语游戏厅。43 个入口中有 42 个支持联机，另有一套本机聚会小工具。手机和电脑用同一网址。每款游戏都可以先点卡片上的书本试一手，再决定是否开房。
 
 [桌面飞车](docs/games/webracing/README.md) 和 [分屏卡丁车](docs/games/pitparty/README.md) 采用车后跟随视角。按住油门起步，自己控制方向。电脑用方向键或 WASD，手机可同时操作方向和踏板。旧版升级后，请刷新已打开的页面。
+
+用首页的地球按钮切换中英文。手机在对局中点「更多」，电脑也可直接点房间顶栏的语言按钮。每人可选不同界面。词库和题目按建房时的语言确定，换游戏、换房主、重新连接都不会改变全房共用的答案。想换题库，就先切换语言再建新房。
 
 - [逐款说明和人数表](docs/README.md) 按名称和代码标识收录 43 篇 README，含玩法、实现文件、消息、测试和双端检查清单。
 - [音效与静音](docs/SOUND.md) 介绍 69 种程序合成音效、触发条件和浏览器测试。
@@ -22,7 +26,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-服务显示 `healthy` 后打开 [本机大厅](http://127.0.0.1:8084/)。点击卡片上的书本可以先练习。要试联机，用另一个浏览器或隐私窗口加入同一个房间。
+服务显示 `healthy` 后打开 [本机大厅](http://127.0.0.1:8084/) 或 [English lobby](http://127.0.0.1:8084/?lang=en)。点击卡片上的书本可以先练习。要试联机，用另一个浏览器或隐私窗口加入同一个房间。
 
 默认只允许本机访问。如果需要同一局域网的手机访问，可以在 `compose.yaml` 同层新建 `.env`，写入以下两行，再运行 `docker compose up -d`。这样会监听所有网卡。只希望某个网卡接收连接时，改用那张网卡的局域网地址。已有程序占用 8084 时修改 `HOST_PORT`。
 
@@ -37,7 +41,7 @@ HOST_PORT=8084
 # 查看服务最近的日志
 docker compose logs --tail 40 arcade
 
-# 在独立的临时容器内开房、加入并启动 42 个联机游戏
+# 在独立的临时容器里，用中英两种题库分别启动 42 款联机游戏
 docker compose run --rm --no-deps arcade python qa/public.py --self-test
 
 # 关闭大厅，内存中的房间和战绩会随之结束
@@ -92,7 +96,7 @@ py -3 -m venv .venv
 
 ### 一次联机请求
 
-1. 调用 `GET /api/v2/catalog` 获取游戏和各自的 `ui` 依赖。`POST /api/v2/create` 接收形如 `{"game":"board","subgame":"xiangqi","name":"小星","options":{}}` 的 JSON。其他玩家向 `POST /api/v2/join` 提交 `code` 和 `name`。若预览过邀请，加上 `expected_game`。收到 409 时重新展示最新的房间。
+1. 调用 `GET /api/v2/catalog` 获取游戏和各自的 `ui` 依赖。`POST /api/v2/create` 接收形如 `{"game":"board","subgame":"xiangqi","name":"小星","lang":"zh","options":{}}` 的 JSON。其他玩家向 `POST /api/v2/join` 提交 `code` 和 `name`。若预览过邀请，加上 `expected_game`。收到 409 时重新展示最新的房间。
 2. 对各自的 `/ws/{code}` 建立 WebSocket，在 7 秒内发送第一帧 `{"type":"hello","pid":"座位ID","token":"该座位的凭据","tag":"24位小写十六进制串","resume":false}`。`pid` 和 `token` 来自响应的 `player_id` 与 `token`。自动重连沿用当前标签并设置 `resume=true`，不要重放尚未确认的操作。不要把凭据放进邀请、日志或截图。
 3. 房主发送 `{"type":"action","action":"start_game","data":{}}`。准备区可以用 `set_options` 改设置，用 `add_ai` 补位。具体游戏会检查回合号、动作序号或座位密钥，详见相应游戏的说明。
 4. 读取服务端 `type=state` 帧中的 `state.game`，浏览器里对应 `Hub.getState().game`。为不同座位分别生成可见状态。`back_to_lobby` 返回准备区，`switch_game` 携带 `game_id` 和 `options` 换游戏。
@@ -107,7 +111,7 @@ python -m unittest discover -s tests
 python tests/test_all_games.py
 ```
 
-另开终端让 `python run.py 15929` 保持运行。下面的命令检验主页、游戏目录、所有静态文件和按需加载的脚本样式，再用真实 WebSocket 依次切换并启动 42 个联机入口。
+另开终端让 `python run.py 15929` 保持运行。下面的命令检验主页、游戏目录、所有静态文件和按需加载的脚本样式，再用真实 WebSocket 依次分别在中文房和英文房中切换并启动 42 个联机入口。
 
 ```sh
 HOST=http://127.0.0.1:15929 python qa/public.py
@@ -120,6 +124,8 @@ HOST=http://127.0.0.1:15929 python qa/public.py
 ```sh
 npm ci --ignore-scripts
 npm test
+npm run test:racing
+npm run test:language
 npm run test:browser
 npm run test:walk
 ```
@@ -128,6 +134,12 @@ npm run test:walk
 
 新增游戏时同步更新维护索引、对应 README 和[文档完整性测试](tests/test_game_docs.py)。使用组件的原始许可证和版权声明随附在 `static/packs` 中。修改自动生成的脚本时保留构建源文件和依赖锁。
 
+
+## 双语与辅助局复测
+
+`npm run test:language` 使用本机测试实例，验证中英同房、切换界面、回座、共享题库和战报导出。想遍历全部入口，可以在 macOS 或 Linux 上运行 `UI_LANG=en SWITCH_LANG=1 STRICT_LANG=1 node qa/walk.cjs`。参见[语言与计分说明](docs/LANGUAGES.md)。
+
+`npm test` 包括网球站桩、足球断线和裁判回放。棋牌托管和合作扫雷的测试在 Python 测试集中。明确接受提示或由电脑代打的有效决策超过一半时，个人战绩会显示「辅助局」。队友按实际参与情况结算。
 
 ## 赛车复测
 

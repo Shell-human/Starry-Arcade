@@ -80,21 +80,30 @@ class ArcadeReceipts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(game.bots, [False, False])
 
     async def test_tied_places_and_failed_challenges(self):
-        duel = self.open_round("icepop")
+        with patch("games.ice_room.random.randint", return_value=1450):
+            duel = self.open_round("icepop")
+        for i in range(len(duel.boards)):
+            duel.shoot(i, 0)
         duel._timeout()
         self.check_badge(duel, "lead")
         challenge = self.open_round("icepop", 1)
+        challenge.shoot(0, 0, False)
         challenge._timeout()
         self.check_badge(challenge, "done")
 
         snake = self.open_round("snake")
+        for pid, actor in snake.snakes.items():
+            snake.handle_raw(pid, dict(type="sn_input", angle=actor["angle"] + .25))
         snake._step(snake.time_left)
         self.check_badge(snake, "lead")
         tank = self.open_round("tank")
+        for vehicle in tank.tanks.values():
+            tank._fire(vehicle)
         tank._victory()
         self.check_badge(tank, "lead")
         arena = self.open_round("bomberman")
         for actor in arena.actors.values():
+            arena._place_bomb(actor)
             actor["alive"] = False
         arena._finish("classic")
         self.check_badge(arena, "tie")
@@ -114,6 +123,7 @@ class ArcadeReceipts(unittest.IsolatedAsyncioTestCase):
         game = self.open_round("tetris")
         room = game.room
         first, second = room.players
+        game._step_player(first.id, key="L")
         game.handle_raw(
             second.id, dict(type="block_keys", seq=1, round=game.round, ops=["P"] * 24)
         )

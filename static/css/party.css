@@ -104,6 +104,11 @@ button.cn-card.rev.assassin{background:#090c1b;color:#f5baff;border-color:#db9bf
 .cn-card strong{font-size:clamp(16px,2.5vw,22px);letter-spacing:.02em;font-weight:800;white-space:nowrap;text-align:center}
 .cn-card>span{font-size:12px;font-weight:750;white-space:nowrap;color:#edf5ff}
 .cn-card:not(.rev)>span{color:#113d5a}
+/* English content may be shown in a Chinese interface. Size the face to
+   the card, including narrow landscape boards with a separate clue rail. */
+button.cn-card:has(>strong[lang=en]){container-type:inline-size;padding-inline:3px}
+.cn-desk button.cn-card>strong[lang=en]{min-width:0;letter-spacing:0;font-size:clamp(10px,22cqi,21px);white-space:normal;overflow-wrap:anywhere}
+.cn-desk button.cn-card.cn-long>strong[lang=en]{font-size:clamp(10px,19cqi,18px)}
 .cn-card.cn-last{box-shadow:inset 0 0 0 2px #ffdf97}
 .cn-card .cn-marks{background:#ffdc72;font-size:11px;border-radius:6px;padding:1px 5px;display:inline-block}
 button.cn-card[aria-pressed=true]{outline:3px solid #76ffe3;outline-offset:2px;transform:translateY(-1px);box-shadow:inset 0 0 0 3px #53b794,inset 0 -5px #0002}

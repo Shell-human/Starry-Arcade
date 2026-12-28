@@ -39,7 +39,9 @@ def outcomes(room: Room) -> dict[str, str]:
         return {}
     result = dict.fromkeys(seats, "done")
     winner = game.winner if isinstance(game.winner, dict) else {}
-    if winner.get("cancelled"):
+    if winner.get("cancelled") or getattr(game, "no_contest", False):
+        return {}
+    if key in ("webracing", "websoccer", "webtennis") and (game.result or {}).get("noContest"):
         return {}
     if key == "poker":
         # A side-pot return need not mean a positive net hand. A spectator
@@ -93,7 +95,8 @@ def outcomes(room: Room) -> dict[str, str]:
         result.update(dict.fromkeys(game.teams[team], "team"))
         return result
     if key == "wavelength" and game.options.get("mode", "coop") == "coop":
-        if game.scores.get("coop", 0) > 0:
+        # Match the existing second-highest Wavelength tier, also in short sets.
+        if game.scores.get("coop", 0) >= game.coop_goal:
             return dict.fromkeys(seats, "joint")
         return result
     if key in ("codenames", "wavelength"):
@@ -106,7 +109,13 @@ def outcomes(room: Room) -> dict[str, str]:
     if key == "minesweeper" and winner.get("timeout"):
         return dict.fromkeys(seats, "limit")
     if key == "minesweeper" and game.options.get("mode") != "race" and not winner.get("timeout"):
-        return dict.fromkeys(seats, "joint" if len(seats) > 1 else "clear")
+        participants = set(winner.get("ids", seats))
+        award = "joint" if len(seats) > 1 else "clear"
+        assisted = set(winner.get("assisted", ()))
+        return {
+            pid: "assisted" if pid in assisted else award if pid in participants else "done"
+            for pid in seats
+        }
     if key == "webtennis" and (game.result or {}).get("duet"):
         if game.result.get("cleared"):
             return dict.fromkeys(seats, "joint")
@@ -125,6 +134,13 @@ def outcomes(room: Room) -> dict[str, str]:
     winners = set(winner.get("ids") or ())
     if winner.get("id") is not None:
         winners.add(winner["id"])
+    if winner.get("assisted"):
+        for pid in winner["assisted"]:
+            if pid in result:
+                result[pid] = "assisted"
+        winners.difference_update(winner["assisted"])
+        if not winners:
+            return result  # A delegated win isn't a draw for the others.
     if not winners:
         # Snake and tank always list at least one leader, even for a tie.
         # In bomberman an explicitly empty list is a real mutual knockout.

@@ -125,7 +125,7 @@ async function trial(b){
     const x='.kr-sample canvas';
     await p.drag(await p.pos(x,.18,.5),await p.pos(x,.73,.5));
   }
-  await p.waitForSelector('.kr-garage:has-text("旧版计时")');
+  await p.waitForSelector(process.env.UI_LANG==='en'?'.kr-garage:has-text("Legacy time")':'.kr-garage:has-text("旧版计时")');
   assert.equal(await best(),null);
   await p.snap('trial-ready',true);
   await start(ts);
@@ -171,7 +171,7 @@ async function trial(b){
     const [r3]=await summary(ts,'trial-rejoin');
     assert(r3.time);
     assert.equal((await best()).time,Math.min(r.time,r2.time));
-    await p.waitForSelector('.kr-title:has-text("不记纪录")');
+    await p.waitForSelector(process.env.UI_LANG==='en'?'.kr-title:has-text("Time not recorded")':'.kr-title:has-text("不记纪录")');
   }
   await ts.stop();
 }
@@ -261,7 +261,7 @@ async function testGrip(b){
 async function race(b){
   const ts=await table(b,'pitparty',['desktop','phone']),{p,q}=ts;
   await ts.all(setup);
-  for(let i=0;i<2;i++)await p.hit('button:has-text("添加 AI")');
+  for(let i=0;i<2;i++)await p.hit('.lobby-actions button[onclick*="add_ai"]');
   await ts.until(()=>Hub.getState().players.length===4);
   await p.hit(select('map','glen'));
   if(await p.locator('[data-do=pace]').count())await p.hit(select('pace','pro'));
@@ -278,7 +278,7 @@ async function race(b){
     const ranks=await o.locator('.pp-panes i').allTextContents();
     assert.deepEqual(ranks.sort(),['1','2','3','4']);
     assert.equal(await o.locator('.pp-panes .leading').count(),1);
-    assert.match(await o.locator('.pp-readout b').textContent(),/^我 /);
+    assert.match(await o.locator('.pp-readout b').textContent(),process.env.UI_LANG==='en'?/^You /:/^我 /);
   }
   await q.orient('side');await q.hit(select('full'));await wait(200);await q.snap('race-split');
   const visibleRanks=await q.evaluate(()=>{

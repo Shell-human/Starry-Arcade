@@ -45,6 +45,11 @@ AI_NAMES = [
     "皮蛋AI", "旺财AI", "包子AI", "可乐AI", "薯条AI",
     "团子AI", "大白AI",
 ]
+AI_NAMES_EN = (
+    "Nova AI", "Piper AI", "Milo AI", "Jade AI", "Otis AI",
+    "Remy AI", "Kit AI", "Cleo AI", "Ivy AI", "Finn AI",
+    "Robin AI", "Sunny AI", "Ash AI", "Pepper AI", "Skye AI",
+)
 
 
 def now_ts() -> float:
@@ -100,8 +105,13 @@ class Room:
         game_id: str,
         factory: Callable[["Room", Optional[Dict[str, Any]]], BaseGame],
         options: Optional[Dict[str, Any]] = None,
+        *,
+        content_lang: str = "zh",
     ):
         self.code = code
+        # Choose the shared deck before the game factory runs. Each participant
+        # can change the interface language without changing a secret word.
+        self.content_lang = "en" if content_lang == "en" else "zh"
         self.game_id = game_id
         self.players: List[Player] = []
         self._waiting_next: Set[str] = set()
@@ -227,7 +237,10 @@ class Room:
         if self.game.is_playing():
             raise GameError("游戏进行中无法添加 AI")
         used = {p.name for p in self.players}
-        name = next((n for n in AI_NAMES if n not in used), f"机器人{self.ai_seq + 1}")
+        english = self.content_lang == "en"
+        names = AI_NAMES_EN if english else AI_NAMES
+        fallback = f"Bot {self.ai_seq + 1}" if english else f"机器人{self.ai_seq + 1}"
+        name = next((n for n in names if n not in used), fallback)
         self.ai_seq += 1
         return self.add_player(name, is_ai=True)
 
@@ -283,6 +296,9 @@ class Room:
             "color": color,
             "text": str(text)[:200],
         }
+        # After switching games, a system line still uses its original terms.
+        if kind == "sys":
+            entry["game_id"] = self.game_id
         self.chat.append(entry)
         if len(self.chat) > 80:
             self.chat = self.chat[-80:]
@@ -338,9 +354,10 @@ class Room:
                 gview = self.game.view(pid)
         except Exception as e:
             logger.exception("Error building view for room %s game %s: %s", self.code, self.game_id, e)
-            gview = {"phase": "lobby", "error": str(e)}
+            gview = {"phase": "lobby", "error": "无法加载牌局，请重新连接"}
         return {
             "code": self.code,
+            "content_lang": self.content_lang,
             "game_id": self.game_id,
             "game_name": self.game.name,
             "supports_ai": self.game.supports_ai,
@@ -507,10 +524,12 @@ class RoomManager:
         factory: Callable[[Room, Optional[Dict[str, Any]]], BaseGame],
         host_name: str,
         options: Optional[Dict[str, Any]] = None,
+        *,
+        content_lang: str = "zh",
     ) -> tuple[Room, Player]:
         code = self.new_code()
-        room = Room(code, game_id, factory, options=options)
-        player = room.add_player(clean_name(host_name, "房主"))
+        room = Room(code, game_id, factory, options=options, content_lang=content_lang)
+        player = room.add_player(clean_name(host_name, "Host" if room.content_lang == "en" else "房主"))
         room.add_log(f"{player.name} 创建了房间 {code}，把链接发给朋友就能一起玩！")
         self.rooms[code] = room
         return room, player
@@ -664,4 +683,4 @@ class RoomManager:
             return str(e)
         except Exception as e:
             logger.error("WS error room=%s game=%s: %s\n%s", room.code, room.game_id, e, traceback.format_exc())
-            return f"操作失败：{e}"
+            return "操作失败，请重试"

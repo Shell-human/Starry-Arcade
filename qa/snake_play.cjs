@@ -28,7 +28,7 @@ run(play).catch(failure);
 async function compact(b){
   const ts=await table(b,'snake',['small','desktop']),{p}=ts;
   await feed(p,'sn_tick',decode);
-  for(let i=0;i<6;i++)await p.hit('button:has-text("添加 AI")');
+  for(let i=0;i<6;i++)await p.hit('.lobby-actions button[onclick*="add_ai"]');
   await ts.until(()=>Hub.getState().players.length===8);
   await p.setViewportSize({width:320,height:568});
   await p.hit('[data-arcade-mode="bank"]');
@@ -112,7 +112,7 @@ async function match(b,mode){
   await p.hit('[data-arcade-mode="'+mode+'"]');await p.hit('[data-arcade-option=duration-30]');
   if(slow)await p.hit('[data-arcade-option=pace-80]');
   if(large){
-    for(let i=0;i<4;i++)await p.hit('button:has-text("添加 AI")');
+    for(let i=0;i<4;i++)await p.hit('.lobby-actions button[onclick*="add_ai"]');
     await ts.until(()=>Hub.getState().players.length===8);
     await p.hit('[data-skill="0"]');await ts.until(()=>Hub.getState().game.options.cpu===0);
   }

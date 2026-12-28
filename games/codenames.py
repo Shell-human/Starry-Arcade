@@ -5,6 +5,7 @@ import secrets
 from typing import Any, Dict, List, Optional
 
 from core.wordbanks import CODENAMES_WORDS
+from games import english_words as en
 from games.base import BaseGame, GameError
 
 
@@ -18,6 +19,7 @@ class CodenamesGame(BaseGame):
     def __init__(self, room, options=None):
         super().__init__(room, options)
         self.options.setdefault("custom_words", "")
+        self.english = getattr(room, "content_lang", "zh") == "en"
         self.options.setdefault("double_agent",False)
         self.options.setdefault("quick",False)
         self.side = 5
@@ -75,10 +77,9 @@ class CodenamesGame(BaseGame):
             self._ensure_teams()
 
         raw = str(self.options.get("custom_words") or "")
-        custom = [w.strip() for w in raw[:4000].replace("，", ",").replace("\n", ",").split(",") if 1 <= len(w.strip()) <= 4]
-        pool = list(dict.fromkeys(custom + CODENAMES_WORDS))
-        if len(pool) < 25:
-            pool = CODENAMES_WORDS
+        limit = 12 if self.english else 4
+        custom = [w.strip() for w in raw[:4000].replace("，", ",").replace("\n", ",").split(",") if 1 <= len(w.strip()) <= limit]
+        pool = en.unique(custom + en.AGENTS) if self.english else list(dict.fromkeys(custom + CODENAMES_WORDS))
         self.side = 4 if self.options.get("quick") else 5
         quota = 6 if self.side == 4 else 9
         words = random.sample(pool, self.side**2)
@@ -146,7 +147,9 @@ class CodenamesGame(BaseGame):
             num = int(data.get("num", 1))
             if not word:
                 raise GameError("请输入提示词")
-            if any(c["word"].casefold() == word.casefold() and not c["revealed"] for c in self.cards):
+            if any((en.mentions(word, c["word"]) if self.english
+                    else c["word"].casefold() == word.casefold())
+                   for c in self.cards if not c["revealed"]):
                 raise GameError("提示词不能直接使用未翻开的牌面词")
             if num < 0 or num > 9:
                 raise GameError("数字需在 0–9 之间")

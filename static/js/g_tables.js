@@ -73,7 +73,8 @@
    const clear=stage.querySelector('[data-ld=clear]');
    if(clear)clear.disabled=!picked.length;
  }
- function resetHints(){cursor=0;hintPool=null}
+ let wholeHint=false;
+ function resetHints(){cursor=0;hintPool=null;wholeHint=false}
  function point(i){
    const c=hand[i];
    if(!c)return;
@@ -181,9 +182,13 @@
    observer.observe(row);
  }
  function hint(){
-   if(!hintPool)hintPool=TableKit.matchMoves(hand,[v.advice?.cards,...(v.moves||[])],sel,true);
+   if(!hintPool){
+     wholeHint=!sel.size&&v.advice?.type==='play';
+     hintPool=TableKit.matchMoves(hand,[v.advice?.cards,...(v.moves||[])],sel,true);
+   }
    if(!hintPool.length)return H.toast(sel.size?'没有包含所选牌的提示，点重选后再试':'没有可用提示，可以选择不出');
    const i=cursor++%hintPool.length;
+   if(wholeHint&&i===0)TableKit.assistNotice(g);
    sel=new Set(hintPool[i]);sync();
    const text=stage.querySelector('.ld-hint');
    if(text&&hintPool.length>1)text.textContent+=' · '+(i+1)+'/'+hintPool.length;
@@ -191,9 +196,9 @@
  function print(){
    const r=v.result;
    if(!r)return;
-   const rows=g.names.map((name,i)=>({name,color:TableKit.tone[i],win:r.deltas[i]>0,cells:[role(i),v.handCounts[i],plus(r.deltas[i]),plus(v.scores[i])]}));
+   const rows=g.names.map((name,i)=>({name,color:TableKit.tone[i],win:g.winner.ids.includes(g.seats[i]),cells:[role(i)+TableKit.markerFor(g,i),v.handCounts[i],plus(r.deltas[i]),plus(v.scores[i])]}));
    TableKit.record({key:'doudizhu',rows,label:'第 '+v.round+' / '+g.options.rounds+' 局',frame:'炸弹 '+r.bombs+' 次',
-     title:(r.landlordWin?'地主':'农民')+'获胜'+(r.spring?r.landlordWin?' · 春天':' · 反春':''),
+     title:g.winner.name+(r.spring?r.landlordWin?' · 春天':' · 反春':''),
      detail:'底分 '+g.options.baseScore+'　叫分 '+r.bid+'　倍率 ×'+r.multiplier,columns:['身份','剩牌','本局','总分']});
  }
  function onAction(e){
@@ -202,7 +207,7 @@
   keys.reset();
   switch(a){
    case 'hint':return hint()
-   case 'play':if(sel.size){send('play',{cards:[...sel]});sel.clear();sync()}return
+   case 'play':if(sel.size){send('play',{cards:[...sel],adopted:wholeHint&&cursor>0&&(cursor-1)%hintPool.length===0});sel.clear();sync()}return
    case 'pass':sel.clear();sync();return send('pass')
    case 'bid':return send('bid',{score:+b.value})
    case 'clear':sel.clear();resetHints();sync();return
@@ -211,15 +216,15 @@
    case 'print':return print()
    case 'sort':autoSort=!autoSort;b.textContent=autoSort?'点数排序':'同点分组';return drawHand()
    case 'count':shown=!shown;TableKit.save('ld-counter',shown);stage.querySelector('.ld-counter').hidden=!shown;b.setAttribute('aria-pressed',String(shown));if(g.phase==='playing')sync();return
-   case 'auto':return send('desk_auto',{on:!g.auto})
+   case 'auto':return TableKit.delegate(g)
   }
  }
  function summary(host){
   const r=v.result
-  const best=Math.max(...v.scores),leaders=g.names.filter((_,i)=>v.scores[i]===best)
+  const best=Math.max(...v.scores),leaders=g.names.map((n,i)=>v.scores[i]===best?n+TableKit.markerFor(g,i):null).filter(Boolean)
   const title=g.continuing?'':'<p class="ld-champ">'+(leaders.length===3?'全场平分':(leaders.length>1?'并列冠军':'全场冠军')+' · '+leaders.map(E).join('、'))+' · '+plus(best)+' 分</p>'
   return '<div class="ld-result"><strong>'+E(g.winner.name)+(r.spring?(r.landlordWin?' · 春天！':' · 反春！'):'')+'</strong>'+title+'<p>底分 '+g.options.baseScore+' × 叫分 '+r.bid+' × 倍率 '+r.multiplier+'　/　炸弹 '+r.bombs+' 次</p>'+
-   g.names.map((n,i)=>'<div><b>'+E(n)+(i===v.seat?'（我）':'')+' · '+role(i)+'</b><span class="'+(r.deltas[i]>0?'gain':'')+'">'+plus(r.deltas[i])+'　总分 '+plus(v.scores[i])+'</span></div>').join('')+
+   g.names.map((n,i)=>'<div><b>'+E(n)+(i===v.seat?'（我）':'')+' · '+role(i)+TableKit.markerFor(g,i)+'</b><span class="'+(r.deltas[i]>0?'gain':'')+'">'+plus(r.deltas[i])+'　总分 '+plus(v.scores[i])+'</span></div>').join('')+TableKit.helpResult(g)+
    '<button class="sec" data-ld="print">保存战报</button>'+
    (host?'<button class="gold" onclick="Hub.sendAction(\'start_game\')">'+(g.continuing?'继续下一局':'再来一场')+'</button>':'<small>等待房主继续</small>')+
    '<details><summary>查看余牌与计分记录</summary>'+g.names.map((n,i)=>'<p>'+E(n)+'　'+((v.revealed?.[i]||[]).map(c=>ranks[c.rank]+suits[c.suit]).join(' ')||'已出完')+'</p>').join('')+v.history.map(r=>'<p>第 '+r.round+' 局　'+r.deltas.map(plus).join('　/　')+'</p>').join('')+'</details></div>'

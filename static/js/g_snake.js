@@ -441,7 +441,7 @@
     setText('sn-num',scene==='comet'?me.stars:scene==='bank'?me.load+'/10':me.kills);
     setText('sn-tl',seconds+'s');
     document.getElementById('sn-tl')?.classList.toggle('urgent',seconds<=10);
-    const note=!me.alive?respawnLabel(me):me.surge?
+    const note=!me.alive?respawnLabel(me):me.steered===false?'转向后开始计分':me.surge?
       `免费冲刺 ${me.surge.toFixed(1)}s`:me.shield>0?`保护 ${me.shield.toFixed(1)}s`:
       me.boost?`冲刺 · ${spare} 节`:spare?`可用 ${spare} 节`:'吃光点补充';
     const turn=me.load>=10?'满载，去贝壳站':guide;
@@ -619,7 +619,7 @@
       open({key:'snake',accent:ink,info:()=>({
         frame:looks[me.look]+' · '+me.score+' 分',
         label:variants.snake.find(a=>a[0]===scene)[1]+' · '+g.options.duration+' 秒',
-        result:'第 '+k+' 名',detail:'拦截 '+me.kills+' 次 · 最长 '+me.longest+' 节 · '+
+        result:g.winner?.cancelled?'本局不计分':'第 '+k+' 名',detail:'拦截 '+me.kills+' 次 · 最长 '+me.longest+' 节 · '+
           (scene==='bank'?'交付 '+me.delivered+' 颗':scene==='comet'?'星核 '+me.stars+' 颗':'收集 '+me.food+' 点')}),
         draw(c,w,height,names){
           const data=Array.from({length:40},(_,i)=>[323-6.5*i,54-24*Math.sin(.194*i)]);

@@ -240,7 +240,9 @@ class Pool(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(g.moving)
                 self.assertEqual(g.shots, n + 1)
         self.assertEqual(g.phase, "ended")
-        self.assertEqual(g.winner["id"], g.seats[1])
+        self.assertTrue(g.winner["cancelled"])
+        self.assertIsNone(g.winner.get("id"))
+        self.assertFalse(any(p.score for p in g.room.players))
         self.assertEqual(g.deadline, 0)
 
     async def test_practice_reset_and_restrictions(self):

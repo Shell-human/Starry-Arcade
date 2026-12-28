@@ -1,0 +1,74 @@
+/* Word length varies by deck independently of the viewer's language.
+   Card faces are sized in party.css. These rules adapt translated controls. */
+html[lang=en] .pp-drafts:not(:empty)::before { content:"Teammates’ guesses" }
+html[lang=en] .pp-ballot.scrolling .pp-confirm:before { content:"Scroll for more" }
+html[lang=en] .pp-ballot.scrolling.at-end .pp-confirm:before { content:"End of list" }
+html[lang=en] .pp-side :is(i,small),html[lang=en] .pp-words b { letter-spacing:0 }
+html[lang=en] .pp-shutter[aria-expanded=true] .pp-words b {
+  white-space:normal; overflow-wrap:anywhere; padding-inline:3px; line-height:1.3
+}
+html[lang=en] .pp .pp-top>span { text-align:center; min-width:0; line-height:1.25 }
+html[lang=en] .pp-top>b { flex-shrink:0 }
+html[lang=en] .pp-qbody h2,html[lang=en] .ft-question>b,html[lang=en] .ft-tile>b,
+html[lang=en] .ink-ticket p { text-wrap:balance }
+html[lang=en] .my-seats i { flex-shrink:0; white-space:nowrap }
+html[lang=en] .my-seats bdi { min-width:0; overflow-wrap:anywhere }
+html[lang=en] .my-nav button { line-height:1.25 }
+html[lang=en] .my-expiry [role=timer] { white-space:nowrap }
+html[lang=en] .pt-wrap .room-bar strong { line-height:1.15 }
+html[lang=en] .ft-scroll :is(td,th) { padding-inline:11px }
+html[lang=en] .cn-card>span { letter-spacing:0 }
+html[lang=en] .bp-rule { text-align:center }
+html[lang=en] .bp-clash b { overflow-wrap:anywhere }
+html[lang=en] .bp-room>header>b { white-space:normal; line-height:1.12; overflow-wrap:anywhere }
+html[lang=en] .bp-gear button,html[lang=en] .wl-table .sm { line-height:1.25 }
+html[lang=en] .dg-choices button { line-height:1.26; overflow-wrap:anywhere; text-wrap:balance }
+html[lang=en] .gt-show header { line-height:1.3 }
+@media (max-width:520px), (orientation:landscape) and (max-height:520px) {
+  /* Keep the seat number and the complete status visible together. */
+  html[lang=en] .my-board .my-seats>* {
+    display:grid; grid-template-columns:auto minmax(0,1fr); text-align:left;
+    gap:2px 6px; align-content:center; justify-content:start; min-height:46px
+  }
+  html[lang=en] .my-seats i { grid-area:1/1/3; align-self:center }
+  html[lang=en] .my-seats bdi { grid-column:2; width:100% }
+  html[lang=en] .my-seats small { grid-column:2; margin-left:0; text-align:left; line-height:1.15 }
+  html[lang=en] .ft-operations { grid-template-columns:1fr 1fr .87fr 1.31fr }
+  html[lang=en] .ft-operations button { font-size:13px; line-height:1.22; padding-inline:3px }
+  html[lang=en] .pp-top { gap:6px; font-size:14px }
+  html[lang=en] .pp-top b { font-size:14px }
+  html[lang=en] .pp-board .pp-side { padding-inline:5px }
+  html[lang=en] .pp-board .pp-side>b { margin-inline:1px; font-size:13px }
+  html[lang=en] .pp-board .pp-side i { font-size:11px }
+  html[lang=en] .pp-confirm { flex-wrap:wrap }
+  html[lang=en] .wl-table>header { flex-wrap:wrap; row-gap:6px }
+  html[lang=en] .cn-desk .cn-guide { line-height:1.35; text-wrap:balance }
+  html[lang=en] .cn-stats .sm { padding-inline:8px }
+  html[lang=en] .ink-head>b { letter-spacing:0 }
+  html[lang=en] .bp-room>header>b { font-size:14px }
+  html[lang=en] .bp-room>header { gap:6px }
+  html[lang=en] .bp-room .bp-check { font-size:12px }
+}
+@media (max-width:369px) {
+  html[lang=en] .pt-wrap .room-bar { gap:5px }
+  html[lang=en] .pt-wrap .room-bar strong { font-size:14px }
+  html[lang=en] .pt-wrap .lang-switch svg { display:none }
+  html[lang=en] .pt-wrap nav button { font-size:12px; padding-inline:2px }
+  html[lang=en] .ft-operations { grid-template-columns:1fr 1fr }
+  html[lang=en] .pp-words { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  html[lang=en] .pp-led i { width:8px; height:8px }
+  html[lang=en] .pp-board .pp-side>span { font-size:11px }
+  html[lang=en] .bp-room .bp-gear button { font-size:12px }
+  html[lang=en] .cn-card small i svg { width:9px; height:9px }
+  html[lang=en] .cn-card>span,html[lang=en] .cn-card .cn-marks { font-size:9px }
+}
+@media (orientation:landscape) and (max-height:400px) {
+  html[lang=en] .my-board .my-seats>* { min-height:41px }
+  html[lang=en] .pp-top { gap:4px }
+  html[lang=en] .bp-room>header>b { font-size:13px }
+}
+@media (max-width:340px) {
+  html[lang=en] body:has(#game-stage[data-game="heart"]) #room-bar .room-title strong {
+    font-size:11.5px; letter-spacing:0
+  }
+}

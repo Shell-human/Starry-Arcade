@@ -162,6 +162,8 @@ class _Desk(BaseGame):
         self._seats = []
         self._views = {}
         self._auto = set()
+        self._hinted = set()
+        self._decisions = {}
 
     def _configure(self, opts):
         for key, allowed in self.choices.items():
@@ -197,6 +199,8 @@ class _Desk(BaseGame):
         self._queue = asyncio.Queue(maxsize=self.max_players)
         self._expires = None
         self._pending = set()
+        self._hinted.clear()
+        self._decisions = {i: [0, 0] for i in self._humans}
         self._offline = {}
         self._keys = [None]*self.max_players
         self._feed = []
@@ -230,8 +234,58 @@ class _Desk(BaseGame):
             return
         move = _action(self.game_id, action, data)
         self._auto.discard(seat)
+        if data.get('adopted') is True:
+            self._hinted.add(seat)
+        else:
+            self._hinted.discard(seat)
         self._pending.add(seat)
         self._queue.put_nowait((seat, move, self._keys[seat]))
+
+    def _record_decision(self, seat, move):
+        """Count only accepted choices. A matching human move isn't proof of help."""
+        if seat not in self._decisions:
+            return
+        view = self._views.get(str(seat), {})
+        advice = view.get('advice') or {}
+        kind = (move or advice).get('type')
+        if self.game_id in ('doudizhu', 'guandan'):
+            if kind == 'pass' and not view.get('moves'):
+                return
+            if kind == 'play' and len(view.get('hand', [])) == 1 and not view.get('lastPlay'):
+                return
+        elif self.game_id == 'mahjong':
+            legal = view.get('legal') or {}
+            if legal.get('mustHu'):
+                return
+            if kind == 'discard' and not legal.get('hu') and not legal.get('gang'):
+                ids = set(legal.get('discard', []))
+                types = {(t['suit'], t['rank']) for t in view.get('hand', []) if t['id'] in ids}
+                if len(types) == 1:
+                    return
+        elif self.game_id == 'island' and kind in ('roll', 'end'):
+            # Do not reward tapping through dice and ending empty turns.
+            return
+        elif self.game_id == 'magic' and kind == 'stop' and view.get('castThisTurn', 0) >= 5:
+            return
+        elif self.game_id == 'gems' and (kind == 'pass' or
+                (kind == 'noble' and len(view.get('nobleChoices', [])) == 1)):
+            return
+        helped = move is None
+        if not helped and seat in self._hinted and kind == advice.get('type'):
+            # Only the explicit, unchanged suggested move counts. Server-side
+            # bots use the same recommendation, even during a disconnect.
+            try:
+                candidate = _action(self.game_id, kind, advice)
+            except GameError:
+                # A recommendation from a different engine version must not
+                # invalidate an already accepted move.
+                candidate = None
+            if candidate and kind in ('play', 'exchange'):
+                field = 'cards' if kind == 'play' else 'tiles'
+                helped = sorted(move[field]) == sorted(candidate[field])
+            else:
+                helped = candidate == move
+        self._decisions[seat][int(helped)] += 1
 
     def _automatic(self):
         now = time.monotonic()
@@ -289,10 +343,12 @@ class _Desk(BaseGame):
                     await self.room.send_event(self._seats[seat], {
                         'type': 'error', 'message': result['error']})
                 else:
+                    self._record_decision(seat, move)
                     self._update(result, seat)
                     self.room.schedule_broadcast()
                     if self.phase == 'ended':
                         break
+                self._hinted.discard(seat)
                 seat, move = await self._next()
         except Exception:
             _LOG.exception('DeskPark room %s interrupted', self.room.code)
@@ -370,10 +426,21 @@ class _Desk(BaseGame):
             deltas = [(result['up'] or 1) if i in winners else 0 for i in range(4)]
             label = '打过 A，赢得整场' if result['matchWon'] else f"升 {result['up']} 级"
             message = ' & '.join(self._names[i] for i in winners) + ' ' + label
+        # Preserve the table ledger and team levels. Apply the assistance
+        # threshold only to personal wins and positive room points.
+        assisted = {i for i, (manual, aided) in self._decisions.items() if aided > manual}
+        credited = [i for i in winners if i not in assisted] if len(winners) < len(self._seats) else []
         for i, p in enumerate(self.room.players):
-            p.score += deltas[i]
-        self.winner = {'ids': [self._seats[i] for i in winners] if len(winners) < len(self._seats) else [],
+            p.score += min(0, deltas[i]) if i in assisted else deltas[i]
+        if assisted.intersection(winners) and len(winners) < len(self._seats):
+            if not credited:
+                message = '辅助席获胜，不记个人胜利'
+            elif self.game_id not in ('doudizhu', 'guandan'):
+                message = '、'.join(self._names[i] for i in credited) + ' 获胜'
+        self.winner = {'ids': [self._seats[i] for i in credited],
                        'name': message}
+        if assisted:
+            self.winner['assisted'] = [self._seats[i] for i in sorted(assisted)]
         if self.game_id == 'doudizhu':
             self.winner['role'] = 'landlord' if result['landlordWin'] else 'farmer'
         self.room.add_log(message)

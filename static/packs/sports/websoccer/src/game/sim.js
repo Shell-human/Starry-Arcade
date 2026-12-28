@@ -38,6 +38,8 @@ export function step(state, inputs) {
   if(state.shoot){penaltyStep(state,inputs);return state}
   advancePhase(state);
   if(state.phase!=='play'){
+    // Holding a button through a restart cannot trigger a second kick.
+    for(const team of state.teams)if(team.human)team.prevMask=inputs[team.index]|0;
     if(state.phase==='goal')updateBall(state,inputs);
     return state;
   }
@@ -72,7 +74,6 @@ function advancePhase(state) {
   switch (state.phase) {
     case 'kickoff':
     case 'restart':
-      for(const team of state.teams)team.prevMask=0;
       state.phase = 'play';
       state.message = '';
       state.events.push({ type: 'whistle', kind: 'start' });
@@ -396,17 +397,16 @@ function humanIntent(state, t, i, mask) {
   const owns = b.owner && b.owner.team === t && b.owner.idx === i;
 
   const lead=!!(mask&BTN.SWITCH)&&!(team.prevMask&BTN.SWITCH);
+  // Passive keeper clearances and auto-selection are team rules. They
+  // never count as movement, a pass, a shot or a tackle by the person.
+  if(dir.x||dir.y||(owns&&lead)||(fire&&!prevFire&&(owns||!p.cooldown&&!p.slide))){
+    team.entered=true;
+  }
   if(!owns){
     p.charging=false;p.charge=0;
     if(fire&&!prevFire&&!p.cooldown&&!p.slide){
       if(dir.x||dir.y){p.dirX=dir.x;p.dirY=dir.y}
       intent.slide=true;
-    }else if(!dir.x&&!dir.y&&!team.manualHold&&p.role!=='gk'&&
-        (b.protectedFor===null||b.protectedFor===t)){
-      // Do not park the newly selected receiver while the human changes
-      // direction. Explicit movement immediately overrides this short run.
-      const d=norm(b.x+.12*b.vx-p.x,b.y+.12*b.vy-p.y);
-      if(d.l>7){intent.x=d.x*.81;intent.y=d.y*.81}
     }
     return intent;
   }

@@ -208,7 +208,9 @@ async function play(b){
     assert.equal(await p.locator('[data-roll]').count(),11);
     await p.hit('.sheet-x');
     assert(v.players[v.winner].vpTotal>=v.options.target);
-    assert.deepEqual(g.winner.ids,[g.seats[v.winner]]);
+    const winner=g.seats[v.winner];
+    const aided=g.winner.assisted?.includes(winner);
+    assert.deepEqual(g.winner.ids,aided?[]:[winner]);
     await wait(260);await all(t=>t.snap('over-'+n));
     await p.hit('.ds-result summary');await p.snap('map-end-'+n,true);
     await print(sides.at(-1),'island',n===2?1:n,'[data-desk=print]');

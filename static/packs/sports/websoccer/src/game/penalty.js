@@ -73,6 +73,7 @@ export function strikeWindow(power,high){
 }
 function shoot(s){
   const pk=s.shoot,t=pk.team,power=pk.charge;
+  s.teams[t].entered=true;
   const {z,error,flight}=strikeWindow(power,pk.high);
   const x=pk.aim+error*pk.aimError;
   pk.shot={x,z,age:0,flight,high:pk.high};
@@ -90,6 +91,7 @@ function goalie(s,mask){
   }else if(!pk.lock){
     pk.hand=clamp(pk.hand+d*HAND_STEP,-.79,.79);
     if((mask&48)&&!(pk.keeperMask&48)){
+      s.teams[1-pk.team].entered=true;
       pk.dive={at:s.tick,start:pk.hand,dir:d,high:!!(mask&BTN.SWITCH)};
       s.events.push({type:'pk_dive',team:1-pk.team});
     }
@@ -133,6 +135,9 @@ export function penaltyStep(s,inputs){
     return;
   }
   if(s.phase==='pk_ready'){
+    // A held dive is not a shot after swapping roles and vice versa.
+    p.kickerMask=s.teams[t].human?inputs[t]|0:0;
+    p.keeperMask=s.teams[k].human?inputs[k]|0:0;
     if(--s.phaseTimer<=0){
       s.phase='pk_aim';s.phaseTimer=SHOT_CLOCK;
       s.events.push({type:'whistle',kind:'penalty'});
@@ -149,7 +154,7 @@ export function penaltyStep(s,inputs){
     return;
   }
   p.aim=clamp(p.aim+axis(shooter)*AIM_STEP,-1.04,1.04);
-  const fire=!!(shooter&48);
+  const fire=!!(shooter&48)&&(p.charge>0||!(p.kickerMask&48));
   if(fire){
     if(!p.charge)p.high=!!(shooter&BTN.SWITCH);
     p.charge++;

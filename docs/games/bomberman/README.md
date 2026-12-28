@@ -38,11 +38,16 @@
 - `_fuses` 已把连锁提前量计入引信。`_step` 先处理整条连锁，再结算伤害。同一时刻被炸毁的木箱仍挡住该次连锁的其他水柱。
 - [界面与特效](../../../static/js/g_bubble.js) 配合 [布局](../../../static/css/bubble.css) 和 [公共输入、回放](../../../static/js/g_arcade.js)。结束可本地回看最近约 8 秒或保存战报。刷新后录像从回座时重新积累。
 
+## 参赛判定
+
+实际走动、成功放弹或发动技能就算参赛。站在安全区等待缩圈不能直接获得胜场。接力赛仍按阵营决胜，获胜队中只有参赛者能拿到房间奖励。[结算](../../../games/participation.py) 不会把挂机玩家的名次转给对手。可用 `node qa/water_play.cjs relay` 复测一名队员全程未操作的情况。
+
 ## 复测
 
 从项目根运行。浏览器测试用 Playwright Core 驱动本机 Chrome，先在另一终端运行 `python3 run.py 15929`。
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_bubble_rounds.py'
 python3 -m unittest discover -s tests -p 'test_water_modes.py'
 python3 qa/bubble_trials.py classic,relay,stars 1

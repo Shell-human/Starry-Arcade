@@ -46,7 +46,7 @@ function render(root,S,isHost){
  active.update(newGame||local.recovering)
  local.recovering=false
 }
-function status(msg){const n=$('.av-status');if(n&&n.textContent!==msg)n.textContent=msg}
+function status(msg){const n=$('.av-status');if(n&&(window.ArcadeLang?.source?.(n)??n.textContent)!==msg)n.textContent=msg}
 function hud(s){let n=$('.av-hud');if(n.innerHTML!==s)n.innerHTML=s}
 const side=(name,color,on=true)=>'<b style="color:'+color+'" class="'+(on?'current':'')+'">'+E(name)+'</b>';
 const hexStyle={

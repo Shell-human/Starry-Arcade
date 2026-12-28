@@ -39,6 +39,7 @@ class ClassicPartyGame(BaseGame):
         super().__init__(room, options)
         self.croom: Dict[str, Any] = {
             "code": room.code,
+            "content_lang": getattr(room, "content_lang", "zh"),
             "game": game_key,
             "host": room.host_id,
             "players": [],

@@ -131,7 +131,7 @@ async function pitch(b){
   await p.stick('right');await p.actor(a=>a.facing==='right','turn');await p.stick();
   await p.power();await p.actor(a=>a.target?.[1]===4,'aim throw');
   await resume(p,'#bm-cv');
-  await p.until(()=>document.querySelector('#bm-action').textContent==='投弹');
+  await p.until(()=>document.querySelector('#bm-action').textContent===ArcadeLang.t('投弹'));
   await p.orient('narrow');await fits(p,sizes);await p.snap('pitch-lane');
   await p.orient('phone');await fits(p,sizes);
   await r.stick('left');await r.actor(a=>a.x<6.8,'intercept');await r.stick();
@@ -180,7 +180,7 @@ async function block(b){
     await p.stick('up');await wait(450);await p.snap('block-in-pocket');
     assert(p.own().y>=2.279&&p.own().y<=2.38&&p.own().rush>0);
     assert.deepEqual(p.own().blocked,[1,5]);
-    await p.until(()=>document.querySelector('#bm-feed')?.textContent.includes('水弹封路'));
+    await p.until(()=>document.querySelector('#bm-feed')?.textContent.includes(ArcadeLang.en?'Bomb in the way':'水弹封路'));
     await p.stick();
   })()]);
   await r.snap('block-vantage');
@@ -243,10 +243,13 @@ async function relay(b){
   await s.snap('relay-tagged');
   await r.bomb();
   const second=await finish(ts,'relay-tag',{review:true});
-  assert(second.winner.ids.includes(q.pid)&&second.winner.ids.includes(s.pid));
+  // q stayed in the spawn while s broke through and tagged an opponent.
+  // The team still wins, but the idle seat earns neither points nor a badge.
+  assert.equal(second.winner.team,second.snap.actors.find(a=>a.id===q.pid).team);
+  assert.deepEqual(second.winner.ids,[s.pid]);
   assert(second.snap.actors.every(a=>!a.skill));
   const scores=(await p.state()).players.map(p=>p.score);
-  assert.deepEqual(scores,[10,10,10,10]);
+  assert.deepEqual(scores,[10,0,10,10]);
   await ts.stop();
 }
 
@@ -306,7 +309,7 @@ async function stars(b){
   const ts=await seats(b,['phone','desktop']),{p,q}=ts;
   await board(ts,'stars','night');
   await p.hit('[data-skill=rush]');await q.hit('[data-skill=guard]');
-  await p.hit('button:has-text("添加 AI")');
+  await p.hit('.lobby-actions button[onclick*="add_ai"]');
   await launch(ts,'stars3');
   await p.bomb();await p.actor(a=>a.revive>0,'respawn');
   await p.snap('respawning');
@@ -318,7 +321,7 @@ async function stars(b){
   assert(g.snap.actors.some(a=>a.deaths>0));
   await p.send('back_to_lobby');await ts.phase('lobby');
   await board(ts,'stars','orbit');
-  for(let i=0;i<3;i++)await p.hit('button:has-text("添加 AI")');
+  for(let i=0;i<3;i++)await p.hit('.lobby-actions button[onclick*="add_ai"]');
   await ts.until(()=>Hub.getState().players.length===6);
   await p.snap('six-ready',true);
   await launch(ts,'stars6');await p.orient('side');await fits(p,sizes);

@@ -20,6 +20,12 @@
 
 `exportTable` 导出带 UTF-8 字节序标记的 CSV。默认使用匿名座位，勾选后才导出昵称。保留昵称转义和公式前缀处理。总分包括历史窗口之前的基数，明细超出窗口时要保留“此前累计”列。
 
+## Scoreboard · 双语界面
+
+A language switch preserves the ledger, totals and undo history. CSV headers and default player labels use the exporting viewer’s interface language. Names remain opt-in, with spreadsheet formula prefixes escaped.
+
+CSV 列名跟随下载者当前界面，导出昵称仍须明确勾选。语言变化不影响计分、撤销、分数校验和历史版本。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 手机在同一坐标连续点七次，另一台电脑开明细，第三台开曲线。核对分数、导出选项、选中玩家和历史局号。中途加人、断线再恢复后检查漏掉的分数。
@@ -34,5 +40,7 @@ export HOST=http://127.0.0.1:15929 OUT=qa-results/score
 node qa/friends_play.cjs score
 node qa/social_resume.cjs score
 ```
+
+中英联机和切换回归见 [party_locale.cjs](../../../qa/party_locale.cjs)，按上面的本机环境运行 `node qa/party_locale.cjs`。
 
 [返回游戏索引](../../README.md)

@@ -43,7 +43,7 @@ for(const seat of [0,1])for(const wide of [false,true]){
   assert.equal(faults,2);
 }
 for(const server of [0,1])for(const side of [0,1]){
-  const s=r.create();s.points[0]=side;s.server=server;setupServe(s);
+  const s=r.create({humans:[true,true]});s.points[0]=side;s.server=server;setupServe(s);
   const b=s.ball,p=s.players[1-server],box=serviceBox(s);
   s.lastHitter=server;s.wasServe=true;s.phase='rally';
   Object.assign(b,{x:box.x0-2,y:(box.y0+box.y1)*.5,z:31,vx:0,vy:0,vz:1,live:true});

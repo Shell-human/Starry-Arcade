@@ -20,6 +20,8 @@
     '去哪玩':['看电影','逛公园','去海边','咖啡馆','密室','打球','玩桌游'],
     '谁先来':['左边的人','右边的人','生日最近','穿浅色衣服','睡得最晚','最早到场'],
   };
+  const tr=value=>window.ArcadeLang?.t(value,'party')??value;
+  const preset=key=>recipes[key].map(tr);
   const btn=(id,title,cls='sec',attrs='')=>`<button type="button" data-pt="${id}" class="${cls}" ${attrs}>${title}</button>`;
   const check=(id,title)=>`<label class="pt-check"><input type="checkbox" id="pt-${id}">${title}</label>`;
   const row=html=>`<div class="pt-row">${html}</div>`;
@@ -38,10 +40,11 @@
   GameRenderers.closeTools=()=>{close?.();close=null};
   GameRenderers.openTools=()=>{
     GameRenderers.closeTools();
-    document.title='聚会小工具 · 星夜游戏厅';
+    let recipe='吃什么';
+    document.title=tr('聚会小工具 · 星夜游戏厅');
     window.scrollTo(0,0);
     $('#app').innerHTML=`<main class="hub-wrap pt-wrap">
-      <div class="room-bar">${btn('home','‹ 返回大厅','sm sec')}<strong>聚会小工具</strong><small>仅本机</small>${H.soundButton()}</div>
+      <div class="room-bar">${btn('home','‹ 返回大厅','sm sec')}<strong>聚会小工具</strong><small>仅本机</small><div class="pt-controls">${window.ArcadeLang?.control?.()||''}${H.soundButton()}</div></div>
       <nav aria-label="定位工具">${['骰子','硬币','转盘','分组','计时'].map((t,i)=>btn('go',t,'sm sec',`data-page="${i}"`)).join('')}</nav>
       <div class="pt-grid">
         <section class="pt-quick pt-roll">
@@ -67,10 +70,10 @@
           </div>
           <div id="pt-wout" aria-live="polite">可以拨动转盘</div>
           ${row(btn('spin','转动转盘','gold','id="pt-spin-btn"')+btn('new','重新入池','sm sec','hidden'))}
-          <div class="pt-recipes">${Object.keys(recipes).map(k=>btn('recipe',k,'sm sec')).join('')}</div>
-          <textarea id="pt-opts" rows="4" maxlength="3600" aria-label="转盘选项" placeholder="每行一个选项，最多 48 项">${recipes['吃什么'].join('\n')}</textarea>
+          <div class="pt-recipes">${Object.keys(recipes).map(k=>btn('recipe',k,'sm sec',`data-recipe="${k}"`)).join('')}</div>
+          <textarea id="pt-opts" rows="4" maxlength="3600" aria-label="转盘选项" placeholder="每行一个选项，最多 48 项">${preset(recipe).join('\n')}</textarea>
           <small id="pt-info"></small>
-          <div id="pt-list"></div>
+          <div id="pt-list" role="region" aria-label="转盘选项" tabindex="0"></div>
           <small id="pt-wlog"></small>
         </section>
         <section class="pt-group">
@@ -106,6 +109,7 @@
     const cleanup=()=>{
       cancelAnimationFrame(frame);clearTimeout(timer);started=null;
       document.removeEventListener('visibilitychange',tick);
+      window.removeEventListener('starry-language',switchLanguage);
     };
     close=cleanup;
     const slots=[...main.querySelectorAll('section')];
@@ -168,6 +172,7 @@
     function prepare(){
       const canvas=el('wheel'),n=pool.length;
       disc=document.createElement('canvas');
+      disc.dataset.i18nSkip='';
       disc.width=disc.height=canvas.width;
       const c=disc.getContext('2d'),R=disc.width/2;
       c.translate(R,R);c.scale(R/250,R/250);
@@ -200,9 +205,14 @@
           c.fillStyle=el('unique').checked&&drawn.includes(i)?'#9ba5bd':'#ffffff';
           c.shadowBlur=3;c.shadowColor='#1c163cbb';
           const chars=Array.from(value);
-          const label=n>12?String(i+1):chars.length>6?chars.slice(0,5).join('')+'…':value;
+          const latin=/^[A-Za-zÀ-ÿ0-9 /-]+$/.test(value);
+          const label=n>12?String(i+1):latin&&chars.length<=12?value:chars.length>6?chars.slice(0,5).join('')+'…':value;
           c.rotate(Math.PI/2);
-          if(n>=6&&n<=12&&chars.length>3){
+          if(latin&&n<=12&&label.includes(' ')){
+            const split=label.lastIndexOf(' ');
+            c.fillText(label.slice(0,split),0,-13,812/n);
+            c.fillText(label.slice(split+1),0,13,690/n);
+          }else if(!latin&&n>=6&&n<=12&&chars.length>3){
             const letters=Array.from(label),mid=Math.ceil(letters.length/2);
             c.fillText(letters.slice(0,mid).join(''),0,-13,812/n);
             c.fillText(letters.slice(mid).join(''),0,13,690/n);
@@ -234,12 +244,12 @@
       el('info').textContent=!valid?'请输入 2 到 48 项':el('unique').checked?
         '按行抽取 · '+(n-drawn.length)+' / '+n+' 项可抽':'每行一个选项 · 共 '+n+' 项';
       el('list').innerHTML=valid&&(n>12||pool.some(v=>Array.from(v).length>6))?pool.map((v,i)=>
-        `<div class="${i===last?'winner':drawn.includes(i)?'removed':''}"><b>${n2(i+1)}</b><span>${E(v)}</span></div>`).join(''):'';
+        `<div class="${i===last?'winner':drawn.includes(i)?'removed':''}"><b>${n2(i+1)}</b><span data-i18n-skip>${E(v)}</span></div>`).join(''):'';
       if(last>=0){
         const win=el('list').querySelector('.winner');
         if(win)el('list').scrollTop=win.offsetTop-25;
       }
-      el('wlog').textContent=winners.length?'最近 · '+winners.join(' / '):'';
+      el('wlog').innerHTML=winners.length?'最近 · <span data-i18n-skip>'+winners.map(E).join(' / ')+'</span>':'';
       if(el('unique').checked&&drawn.length>=n&&valid){
         el('spin-btn').disabled=true;
         el('info').textContent='本轮抽完了，点“重新入池”再来。';
@@ -252,6 +262,7 @@
       pool=names('pt-opts');
       angle=-Math.PI/2-Math.PI/Math.max(2,pool.length);
       last=-1;drawn=[];winners=[];
+      el('wout').removeAttribute('data-i18n-skip');
       el('wout').textContent='可以拨动转盘';
       updateList();prepare();
     }
@@ -262,6 +273,7 @@
       const idx=available[draw(available.length)];
       spinning=true;drag=null;
       for(const control of main.querySelectorAll('.pt-spin button,.pt-spin textarea,.pt-spin input,[data-pt=to-wheel]'))control.disabled=true;
+      el('wout').removeAttribute('data-i18n-skip');
       el('wout').textContent='转动中…';
       const from=angle,start=performance.now(),sign=force<0?-1:1;
       const end=mod(-Math.PI/2-(idx+.5)*tau/pool.length);
@@ -281,6 +293,7 @@
         for(const ctl of main.querySelectorAll('.pt-spin button,.pt-spin textarea,.pt-spin input,[data-pt=to-wheel]'))ctl.disabled=false;
         prepare();updateList();
         el('wheel').setAttribute('aria-label','顶部指针选中第 '+(idx+1)+' 项');
+        el('wout').dataset.i18nSkip='';
         pop('wout',(pool.length>12?idx+1+' · ':'')+pool[idx]);
         if(!document.hidden){H.sfx('bell');TableKit.burst(el('wout'),true)}
       };
@@ -311,7 +324,24 @@
       if(drag?.id!==e.pointerId)return;
       angle=drag.start;drag=null;plot();
     };
-    el('opts').oninput=el('unique').onchange=resetWheel;
+    // Recipes share indexes across languages. A switch must preserve the
+    // pointer position, remaining tickets, custom choices and live timer.
+    function switchLanguage(){
+      document.title=tr('聚会小工具 · 星夜游戏厅');
+      display(remaining);
+      if(!recipe)return;
+      const next=preset(recipe);
+      winners=winners.map(v=>next[pool.indexOf(v)]??v);
+      pool=next;
+      el('opts').value=pool.join('\n');
+      prepare();
+      if(spinning)return;
+      if(last>=0)el('wout').textContent=pool[last];
+      updateList();
+    }
+    window.addEventListener('starry-language',switchLanguage);
+    el('opts').oninput=()=>{recipe=null;resetWheel()};
+    el('unique').onchange=resetWheel;
     el('dn').onchange=changeDice;
 
     function result(t){
@@ -349,8 +379,8 @@
       const groups=Array.from({length:n},()=>[]);
       shuffle(members).forEach((name,i)=>groups[i%n].push(name));
       H.sfx('stamp');result(`${members.length} 人 · ${n} 组`);
-      el('members').innerHTML=groups.map((g,i)=>`<article><b>第 ${i+1} 组</b><span>${g.map(E).join('、')}</span></article>`).join('');
-      copy=groups.map((g,i)=>`第 ${i+1} 组　${g.join('、')}`).join('\n');
+      el('members').innerHTML=groups.map((g,i)=>`<article><b>第 ${i+1} 组</b><span data-i18n-skip>${g.map(E).join('、')}</span></article>`).join('');
+      copy=()=>groups.map((g,i)=>tr(`第 ${i+1} 组`)+'  '+g.join(window.ArcadeLang?.en?', ':'、')).join('\n');
     }
     el('names').oninput=el('norepeat').onchange=resetBag;
     // Recompute from a deadline so the countdown does not slow down in a
@@ -359,7 +389,8 @@
     const navTime=main.querySelector('nav [data-page="4"]');
     const custom=el('seconds');
     let remaining=total;
-    const setText=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+    const original=node=>window.ArcadeLang?.source?.(node)??node.textContent;
+    const setText=(node,text)=>{if(original(node)!==text)node.textContent=text};
     function display(rem){
       remaining=rem;
       const secs=Math.ceil(rem/1000);
@@ -370,14 +401,14 @@
       setText(el('clock-status'),!rem?'时间到':live?'计时中':used?'已暂停':'就绪');
       setText(clockButton,!rem?'再计一次':live?'暂停':used?'继续':'开始');
       setText(navTime,live||used?el('time').textContent:'计时');
-      navTime.setAttribute('aria-label','计时 · '+el('clock-status').textContent+' '+el('time').textContent);
+      navTime.setAttribute('aria-label','计时 · '+original(el('clock-status'))+' '+el('time').textContent);
       navTime.classList.toggle('pt-running',live||used>0);
       navTime.classList.toggle('pt-late',secs<=5);
       custom.disabled=el('custom').querySelector('button').disabled=live;
       if(presentation){
         setText(presentation.querySelector('output'),el('time').textContent);
-        setText(presentation.querySelector('[data-pt=clock]'),clockButton.textContent);
-        setText(presentation.querySelector('[role=status]'),el('clock-status').textContent);
+        setText(presentation.querySelector('[data-pt=clock]'),original(clockButton));
+        setText(presentation.querySelector('[role=status]'),original(el('clock-status')));
         presentation.style.setProperty('--remaining',rem/total);
         presentation.classList.toggle('pt-late',secs<=5);
       }
@@ -459,16 +490,16 @@
         case 'dice':return roll();
         case 'coin':return coin();
         case 'clear':return coin(true);
-        case 'recipe':el('opts').value=recipes[b.textContent].join('\n');return resetWheel();
+        case 'recipe':recipe=b.dataset.recipe;el('opts').value=preset(recipe).join('\n');return resetWheel();
         case 'spin':return spin();
         case 'new':return resetWheel();
         case 'group':return group();
         case 'pick':return pick();
         case 'reset':return resetBag();
-        case 'copy':if(copy)H.copyText(copy,'结果');return;
+        case 'copy':if(copy)H.copyText(typeof copy==='function'?copy():tr(copy),tr('结果'));return;
         case 'to-wheel':
           if(members.length<2||members.length>48)return H.toast('名单转盘需要 2 到 48 人');
-          el('opts').value=members.join('\n');resetWheel();jump(2);return;
+          recipe=null;el('opts').value=members.join('\n');resetWheel();jump(2);return;
         case 'present':return present();
         case 'clock':return clock();
         case 'restart':return restart();

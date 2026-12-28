@@ -45,24 +45,31 @@ function count(game, e) {
 function result(game,timeout) {
   const {id,state:s,stats}=game;
   const summary={timeout,stats,last:snapshot(s)};
-  if(id==='websoccer'&&s.shoot){
-    const pk=[...s.shoot.made];
-    const scores=s.config.mode==='penalties'?pk:s.score;
-    return {...summary,pk,scores,winner:pk[0]===pk[1]?-1:pk[0]>pk[1]?0:1};
-  }
-  if(id==='webtennis'&&s.config.mode==='rally'){
-    return {...summary,duet:true,scores:s.rally.valid,bestRun:s.rally.best,
-      cleared:s.rally.best>=s.config.goal,winner:-1};
-  }
   if(id==='webracing'){
     const places=s.cars.map(c=>c.place);
     const noContest=!s.cars.some(c=>c.entered);
     const winner=timeout||noContest?-1:places.indexOf(1);
     return {...summary,scores:places,winner,noContest,best:s.cars.map(c=>c.best)};
   }
+  // A rival's double faults, an own goal or the keeper's routine clearances
+  // cannot earn an unattended human seat a win. Never rewrite the scoreboard.
+  const entered=(s.teams||s.players).map((a,i)=>!a.human||(s.players?stats[i].hits>0:a.entered));
+  const finish=(winner,data)=>{
+    const noContest=!entered.some(Boolean)||(winner>=0&&!entered[winner]);
+    return {...summary,...data,entered,noContest,winner:noContest?-1:winner};
+  };
+  if(id==='websoccer'&&s.shoot){
+    const pk=[...s.shoot.made];
+    const scores=s.config.mode==='penalties'?pk:s.score;
+    return finish(pk[0]===pk[1]?-1:pk[0]>pk[1]?0:1,{pk,scores});
+  }
+  if(id==='webtennis'&&s.config.mode==='rally'){
+    return finish(-1,{duet:true,scores:s.rally.valid,bestRun:s.rally.best,
+      cleared:entered.every(Boolean)&&s.rally.best>=s.config.goal});
+  }
   const scores=s.games || s.score;
   const diff=(scores[0]-scores[1]) || (s.points ? s.points[0]-s.points[1] : 0);
-  return {...summary,scores,winner:diff===0?-1:diff>0?0:1};
+  return finish(diff===0?-1:diff>0?0:1,{scores});
 }
 
 function frame([key,mask,id,opts]) {

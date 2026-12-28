@@ -1,0 +1,130 @@
+/* Table controls need room for translated labels without moving their hit areas. */
+html[lang=en] #game-stage .board-tabs {
+  width:min(100%,600px);
+  grid-template-columns:1fr 1fr 1.38fr 1fr 1.18fr;
+}
+html[lang=en] #game-stage .board-tabs button {
+  font-size:clamp(11px,2.75vw,14px);
+  white-space:normal;
+  line-height:1.14;
+}
+html[lang=en] #game-stage .bs-deploy .bs-fleet-pick {
+  grid-template-columns:repeat(5,minmax(0,1fr)) minmax(96px,1.8fr);
+}
+html[lang=en] .board-tip, html[lang=en] .sheet-note, html[lang=en] .ds-modal p {
+  line-height:1.5;
+  text-wrap:pretty;
+}
+@media(max-width:480px) {
+  html[lang=en] #game-stage .board-tabs {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+  html[lang=en] #game-stage .board-tabs button {
+    grid-column:span 2;
+    min-height:36px;
+    padding-inline:2px;
+    font-size:clamp(12px,3.22vw,14px);
+  }
+  html[lang=en] #game-stage .board-tabs button:nth-child(n+4) {grid-column:span 3}
+  html[lang=en] .ld-meta,html[lang=en] .ld-own {gap:4px;font-size:12px}
+  html[lang=en] .ld-meta span {margin-left:2px}
+  html[lang=en] .ld-own .sm, html[lang=en] .ld-meta .sm {font-size:12px;padding-inline:8px}
+}
+
+/* Keep a single action row on a landscape phone, leaving the fan selectable. */
+html[lang=en] .ld-own b, html[lang=en] .ld-player small {font-variant-numeric:tabular-nums}
+@media (orientation:landscape) and (max-height:565px) {
+  html[lang=en] .ld-felt:not(.ld-ended) .ld-own b {font-size:11px;padding-inline:5px}
+  html[lang=en] .ld-felt:not(.ld-ended) .ld-own button.sm {font-size:11px;padding-inline:5px}
+  html[lang=en] .ld-felt:not(.ld-ended) .ld-own .ld-hint {font-size:11px;line-height:1.2}
+  html[lang=en] .ld-player small {font-size:10px}
+}
+html[lang=en] .dx-magic .dx-rune strong {font-size:clamp(12px,3.4vw,16px);white-space:normal}
+html[lang=en] .dx-magic .dx-rune small {font-size:clamp(10px,2.65vw,13px)}
+html[lang=en] .dx-magic .dx-stack {flex-wrap:wrap;gap:4px 7px}
+@media (max-width:370px) {
+  html[lang=en] .dx-magic button.dx-rune .dx-orb {width:28px}
+  html[lang=en] .dx-magic button.dx-rune {padding-block:4px;gap:2px}
+  html[lang=en] .dx-magic .dx-rune strong {font-size:11px}
+  html[lang=en] .dx-magic .dx-players button.dx-person {line-height:1.16;padding:3px}
+  html[lang=en] .dx-magic .dx-players .dx-life {display:none}
+  html[lang=en] .dx-magic .dx-decision .dx-prompt {margin-block:2px}
+}
+body:has(#game-stage :is(.ld-wrap,.ds-game,.dx-game)) #toast {
+  top:max(6px,env(safe-area-inset-top)); bottom:auto;
+}
+
+
+
+/* Preserve an uninterrupted view of the hand when the one-time notice appears. */
+body:has(#game-stage :is(.ld-wrap,.ds-game,.dx-game)) #toast {
+  padding:6px 14px;
+  top:max(4px,env(safe-area-inset-top));
+  max-width:min(94vw,740px);
+  line-height:1.3;
+  font-size:13px;
+  border-radius:18px;
+}
+html[lang=en] .dx-island .dx-res span i {
+  width:auto;
+  min-width:0;
+  max-width:none;
+  white-space:nowrap;
+  padding:2px 6px;
+  font-size:clamp(11px,2.85vw,14px);
+}
+html[lang=en] #game-stage .dx-game .dx-res span {gap:4px;font-variant-numeric:tabular-nums}
+html[lang=en] .dx-game.dx-island .dx-take button {padding-inline:3px;font-size:12px}
+html[lang=en] .dx-island .dx-take b {font-size:12px}
+html[lang=en] .dx-island .dx-take {gap:3px}
+html[lang=en] .dx-island .dx-map .dx-port text,html[lang=en] .dx-map .dx-port text {
+  font-size:14px!important;
+}
+html[lang=en] .dx-game h3,html[lang=en] .dx-game .dx-news {letter-spacing:normal}
+html[lang=en] .dx-game.dx-magic .dx-players button.dx-person>span,
+html[lang=en] .dx-game.dx-gems .dx-players button.dx-person>span {min-width:0;max-width:100%}
+html[lang=en] .dx-game.dx-gems .dx-players button.dx-person small {white-space:nowrap;font-size:11px}
+@media (max-width:420px),(orientation:landscape) and (max-height:410px) {
+  html[lang=en] .dx-game.dx-island>header button.sm,
+  html[lang=en] .dx-game.dx-magic>header button.sm {
+    font-size:11px;padding-inline:6px;
+  }
+  html[lang=en] .dx-game>header>div {gap:3px}
+  html[lang=en] .dx-game .dx-harvest-btn {font-size:11px;gap:3px}
+  html[lang=en] .dx-game .dx-harvest-btn b {font-size:11px;padding-inline:4px}
+  html[lang=en] .dx-magic button.dx-rune .dx-orb {width:28px}
+  html[lang=en] #game-stage .dx-game .dx-res i {
+    padding-inline:3px;
+    font-size:11px;
+    flex-shrink:0;
+    width:auto;
+    letter-spacing:-.02em;
+  }
+  html[lang=en] #game-stage .dx-game .dx-res span {font-size:12px;gap:3px}
+  html[lang=en] .dx-game.dx-island .dx-take button {font-size:11px;min-width:0}
+  html[lang=en] .dx-game.dx-island .dx-take b {font-size:11px;flex:0 0 48px;white-space:normal}
+  html[lang=en] .dx-game.dx-magic button.dx-rune strong {font-size:12px}
+  html[lang=en] .dx-game.dx-magic button.dx-rune small {font-size:10px}
+}
+@media (max-width:355px) {
+  html[lang=en] .dx-game .dx-harvest-btn .dx-total,html[lang=en] .dx-game .dx-harvest-btn svg {display:none}
+  html[lang=en] .dx-island>header>span {min-width:0}
+  html[lang=en] .dx-game.dx-magic button.dx-rune strong {font-size:11px}
+  html[lang=en] .dx-game.dx-gems .dx-players[data-count="4"] button.dx-person small {display:none}
+  html[lang=en] .dx-game.dx-gems .dx-players button.dx-person small {font-size:10px}
+  html[lang=en] .dx-game.dx-gems .dx-decision .dx-prompt {margin:1px auto;line-height:1.15;font-size:11px}
+  html[lang=en] .dx-game.dx-gems .dx-decision #ds-actions {margin-top:3px;gap:4px}
+  html[lang=en] .dx-game.dx-gems>header {margin-block:0 4px}
+  html[lang=en] .dx-game.dx-gems .dx-players button.dx-person {padding:2px 1px;gap:1px 3px}
+  html[lang=en] .dx-game.dx-gems .dx-wallet,html[lang=en] .dx-game.dx-gems .dx-market {gap:2px}
+}
+@media (orientation:landscape) and (max-height:370px) {
+  html[lang=en] .dx-game.dx-magic button.dx-rune .dx-orb {width:23px;margin:4px 0 1px}
+  html[lang=en] .dx-game.dx-magic button.dx-rune {gap:0;padding-block:2px 3px}
+  html[lang=en] .dx-game.dx-magic button.dx-rune strong {font-size:11px;line-height:1.15}
+  html[lang=en] .dx-game.dx-magic .dx-spells {gap:4px}
+  html[lang=en] .dx-game.dx-magic .dx-players button.dx-person {padding-block:2px;gap:1px 3px}
+  html[lang=en] .dx-game.dx-magic .dx-stack {gap:1px 4px;line-height:1.05;padding:2px}
+  html[lang=en] .dx-game.dx-magic .dx-decision .dx-prompt {margin:2px 0}
+  html[lang=en] .dx-game.dx-magic>header button.sm {padding-inline:4px}
+}

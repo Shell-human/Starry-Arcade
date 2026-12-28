@@ -58,6 +58,10 @@ class ArcadeResultSeats(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.send(r, "start_game"))
         g = r.game
         for actor in g.actors.values():
+            g.handle_action(actor["id"], "bomb", {})
+        g._step(1 / 30)
+        self.assertEqual(len(g.bombs), len(g.actors))
+        for actor in g.actors.values():
             actor["alive"] = actor["team"] == selected[leaving]
         g._finish("relay")
         self.replace_winner(r, leaving, "teams", selected)
@@ -66,8 +70,10 @@ class ArcadeResultSeats(unittest.IsolatedAsyncioTestCase):
         r = self.room("bomberman", n=2, mode="stars")
         self.assertIsNone(self.send(r, "start_game"))
         host = r.host_id
+        r.game._place_bomb(r.game.actors[host])
         r.game.actors[host]["points"] = STAR_GOAL
         r.game._finish("stars")
+        self.assertIn(host, r.game.winner["ids"])
         expected = {p.id: "" for p in r.players}
         r.add_player("Next")
         self.assertEqual(r.build_state(host)["game"]["teams"], expected)
@@ -78,6 +84,11 @@ class ArcadeResultSeats(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.send(r, "start_game"))
         g = r.game
         expected = {pid: u["side"] for pid, u in g.units.items()}
+        # Play through the random order once before resolving both sides.
+        for _ in g.order:
+            pid = g._cur_pid()
+            g._move(pid, 2)
+            g._skip(pid)
         for unit in g.units.values():
             unit["alive"] = unit["side"] == expected[leaving]
         g._next_turn_setup()
@@ -87,10 +98,17 @@ class ArcadeResultSeats(unittest.IsolatedAsyncioTestCase):
         r = self.room("artillery", match="team", seconds=0)
         self.assertIsNone(self.send(r, "set_options", match="solo"))
         self.assertIsNone(self.send(r, "start_game"))
+        for _ in r.game.order:
+            if r.game._cur_pid() == r.host_id:
+                break
+            r.game._skip(r.game._cur_pid())
+        self.assertEqual(r.game._cur_pid(), r.host_id)
+        r.game._move(r.host_id, 2)
         for unit in r.game.units.values():
             unit["alive"] = unit["id"] == r.host_id
         r.game._next_turn_setup()
         view = r.build_state(r.host_id)["game"]
         self.assertEqual(view["phase"], "ended")
+        self.assertIn(r.host_id, view["winner"]["ids"])
         self.assertEqual(view["seats"], {})
         self.assertIsNone(view["my_team"])

@@ -11,7 +11,7 @@ window.Mystery=(()=>{
   const member=(s,id)=>s.players.find(p=>p.id===id);
   const person=(s,id,own=false)=>{
     const p=member(s,id);
-    return p?`<bdi>${code(p)} · ${esc(p.name)}</bdi>${own&&p.is_me?'（我）':''}`:'—';
+    return p?`<bdi data-i18n-skip>${code(p)} · ${esc(p.name)}</bdi>${own&&p.is_me?'（我）':''}`:'—';
   };
   const dot=(text,extra='')=>`<span class="my-tag ${extra}">${text}</span>`;
   const pill=(cmd,name,cls='sec',attrs='')=>`<button type="button" data-my="${cmd}" class="${cls}" ${attrs}>${name}</button>`;
@@ -188,7 +188,7 @@ window.Mystery=(()=>{
     if(!actions)actions=row(pill('cancel','收好卡片','teal'));
     sheet('identity','查看手牌',`<div class="my-face" data-scene="${s.game}">
       ${emblem(s.game,true)}<span>第 ${code(p)} 席 · 仅自己可见</span>
-      <h3>${esc(secret)}</h3>${body}</div>${actions}`,true);
+      <h3 ${uc&&p.word?'data-i18n-skip':''}>${esc(secret)}</h3>${body}</div>${actions}`,true);
   }
 
   function pack(){
@@ -234,11 +234,11 @@ window.Mystery=(()=>{
         <b>任务 ${d.quest} · ${d.approved?'通过':'否决'}${suffix}</b><span>${d.yes.length} 赞成 / ${s.players.length-d.yes.length} 反对</span>
         </div><p>队长 ${person(s,s.players[d.captain-1].id)}</p>
         <div class="my-flags">${s.players.map(p=>`<span class="${d.yes.includes(p.n)?'pro':'con'} ${d.crew.includes(p.n)?'sent':''}">
-          <bdi>${code(p)} ${esc(p.name)}</bdi> ${d.yes.includes(p.n)?'赞成':'反对'}</span>`).join('')}</div></article>`;
+          <bdi data-i18n-skip>${code(p)} ${esc(p.name)}</bdi> ${d.yes.includes(p.n)?'赞成':'反对'}</span>`).join('')}</div></article>`;
     }).join('');
   }
   function statements(arr){
-    return arr?.length?`<div class="my-clues">${arr.map(c=>`<p><bdi>${esc(c.name)}</bdi><span>${esc(c.text)}</span></p>`).join('')}</div>`:'';
+    return arr?.length?`<div class="my-clues">${arr.map(c=>`<p><bdi>${esc(c.name)}</bdi><span data-i18n-skip>${esc(c.text)}</span></p>`).join('')}</div>`:'';
   }
   function summary(a){
     return a.again?'平票加赛':a.tied?'平票，无人出局':a.tally.length?esc(a.tally[0].name)+' 出局':'无人出局';
@@ -279,8 +279,9 @@ window.Mystery=(()=>{
           const win=winning(t,p);
           block(ctx,x,y+3,width,step-6,10,win?'#12403f':'#182640',win?'#4c9381':'#223a5e');
           if(win)spark(ctx,x+17,mid,8,'#ffe5aa');
-          text(ctx,names?p.name:code(p)+' 号玩家',x+31,mid,cols===1?18:15,600,'#edf6ff','left',width-(cols===1?175:114));
-          text(ctx,p.role,x+width-13,mid,cols===1?18:15,730,win?'#95fad2':'#c0cedb','right',cols===1?130:73);
+          const compact=cols===2&&window.ArcadeLang?.en;
+          text(ctx,names?p.name:code(p)+' 号玩家',x+31,mid,cols===1?18:compact?14:15,600,'#edf6ff','left',width-(cols===1?175:compact?137:114));
+          text(ctx,p.role,x+width-13,mid,cols===1?18:compact?13:15,730,win?'#95fad2':'#c0cedb','right',cols===1?130:compact?90:73);
         });
       }});
   }
@@ -289,7 +290,7 @@ window.Mystery=(()=>{
     return `<div class="my-verdict"><h3>${titles[s.winner_key]}</h3>${small(why)}
       ${row(pill('print','保存战报','gold')+(s.is_host?pill('again','再来一局','teal')+pill('lobby','回准备区'):''))}
       <div class="my-faces">${s.players.map(p=>`<div class="${winning(s,p)?'won':''}">
-        <bdi>${person(s,p.id,true)}</bdi><b>${esc(p.role)}</b>${p.word?`<small>${esc(p.word)}</small>`:''}
+        <bdi>${person(s,p.id,true)}</bdi><b>${esc(p.role)}</b>${p.word?`<small data-i18n-skip>${esc(p.word)}</small>`:''}
       </div>`).join('')}</div></div>`;
   }
   function missions(a){

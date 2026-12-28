@@ -109,6 +109,7 @@ function makeTeam(index, human, attackDir, ai, lineup) {
     attackDir, // -1 = attacks towards the top (y decreasing), +1 = towards the bottom
     controlled: mostAdvanced(formation),
     prevMask: 0,
+    entered: false,
     // Ticks left in which the automatic switch keeps its hands off, because you
     // asked for a particular player yourself.
     manualHold: 0,
@@ -256,6 +257,7 @@ export function hashState(state) {
   if(state.shoot){
     const p=state.shoot;
     mix(p.turn);mix(p.aim*100);mix(p.hand*100);mix(p.charge);mix(p.high);
+    mix(p.kickerMask);mix(p.keeperMask);
     mix(p.dive?.at);mix(p.dive?.dir);mix(p.dive?.high);
     mix(p.shot?.x*100);mix(p.shot?.age);mix(p.shot?.z*100);
     for(const i of [0,1]){mix(p.attempts[i]);mix(p.made[i])}
@@ -268,7 +270,7 @@ export function hashState(state) {
   mix(state.ball.vx);
   mix(state.ball.vy);
   for (const team of state.teams) {
-    mix(team.controlled);mix(team.attackDir);
+    mix(team.controlled);mix(team.attackDir);mix(team.entered);mix(team.prevMask);
     for (const p of team.players) {
       mix(p.slide);mix(p.down);mix(p.charge);mix(p.poked);
       mix(p.x);

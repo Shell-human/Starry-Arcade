@@ -13,6 +13,7 @@ const once = process.argv.slice(2),
   report = [],
   failures = [];
 const audit = !!process.env.AUDIT;
+const english = process.env.UI_LANG === 'en';
 const wait = (n) => new Promise((r) => setTimeout(r, n));
 const delay = Number(process.env.LINGER || 420);
 const clean = (s) =>
@@ -104,6 +105,22 @@ async function snapshot(p, key, kind) {
     }
     return stats;
   }, audit);
+  if (english) row.english = await p.evaluate(() => {
+    const han = /[\u3400-\u9fff]/;
+    const remaining = new Set();
+    const boxes = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.closest('[data-i18n-skip],script,style,pre') || !el.getClientRects().length) continue;
+      const check = t => { if(t && han.test(t)) remaining.add(t.trim().slice(0,150)); };
+      for (const txt of el.childNodes) if(txt.nodeType===3)check(txt.data);
+      for (const k of ['aria-label','title','alt','placeholder','aria-valuetext','aria-description','data-legend']) check(el.getAttribute(k));
+      if(el.matches('button,.room-title strong,.lobby-meta,select,legend,label') &&
+          el.scrollWidth > el.clientWidth + 3 && el.clientWidth>0)
+        boxes.push([el.tagName,el.className,el.innerText.slice(0,65),el.scrollWidth-el.clientWidth]);
+    }
+    return {locale:document.documentElement.lang, deck:window.Hub?.getState()?.content_lang || null,
+      words:[...remaining], clipped:boxes, canvas:[...window.__painted].slice(-60)};
+  });
   if (process.env.A11Y) row.ax = await require('./access.cjs').scan(p);
   if (!process.env.NO_SNAPS)
     await p.screenshot({
@@ -132,7 +149,8 @@ async function testOne(b, g, meta, width, height) {
   const record = { key, width, height, touch, engine, errors };
   p.setDefaultTimeout(7500);
   p.on('pageerror', (e) => errors.push(clean(e.message)));
-  let measuring = false;
+  let measuring = false, connections = 0;
+  p.on('websocket', () => connections++);
   p.on('response', (r) => {
     const path = new URL(r.url()).pathname;
     if (r.status() >= 400) errors.push(r.status() + ' ' + clean(path));
@@ -143,9 +161,25 @@ async function testOne(b, g, meta, width, height) {
   await p.route('**/*', (r) => (new URL(r.request().url()).origin === HOST ? r.continue() : r.abort()));
   const hit = (sel) => (touch ? p.tap(sel) : p.click(sel));
   try {
-    await p.goto(HOST);
+    if (english) await p.addInitScript(() => {
+      window.__painted = new Set();
+      for (const k of ['fillText','strokeText']) {
+        const orig=CanvasRenderingContext2D.prototype[k];
+        CanvasRenderingContext2D.prototype[k]=function(value,...args) {
+          if (typeof value === 'string' && /[\u3400-\u9fff]/.test(value) &&
+              window.ArcadeLang?.en && window.__painted.size<100) {
+            // axe-core itself paints the language switch on a detached
+            // canvas for its contrast test. Keep all game draw calls.
+            const axeProbe=!this.canvas.isConnected && window.axe && /axe(?:\.min)?\.js:/.test(new Error().stack);
+            if (!axeProbe) window.__painted.add(value.slice(0,100));
+          }
+          return orig.call(this,value,...args);
+        };
+      }
+    });
+    await p.goto(HOST + (english ? '/?lang=en' : ''));
     await p.waitForSelector('#home-name');
-    await p.fill('#home-name', touch ? '北风' : '仲夏');
+    await p.fill('#home-name', english ? 'Nova' : touch ? '北风' : '仲夏');
     const scripts = await p.evaluate(() => Object.keys(GameRenderers).filter((n) => !n.startsWith('_')));
     assert.equal(scripts.length, 0, 'game renderer loaded on home');
     measuring = true;
@@ -182,7 +216,7 @@ async function testOne(b, g, meta, width, height) {
               method: 'POST',
               body: JSON.stringify({
                 code,
-                name: ['风铃', '时雨', '阿澈', '漫游星球', '小麦', '半夏', '一小碗草莓'][i - 1],
+                name: english ? 'Leaf '+i : ['风铃', '时雨', '阿澈', '漫游星球', '小麦', '半夏', '一小碗草莓'][i - 1],
               }),
             })
           ).json();
@@ -212,6 +246,28 @@ async function testOne(b, g, meta, width, height) {
         ? Math.max(1600, delay)
         : delay,
     );
+    if (english && process.env.SWITCH_LANG) {
+      const before=connections;
+      record.switched = await p.evaluate(async local=>{
+        const a=ArcadeLang, read=()=>Hub.getState();
+        const seat=() => local ? null : [read().you,read().game_id,read().code,read().content_lang].join('|');
+        const initial=seat(), surface=document.querySelector(local?'.pt-wrap':'#game-stage');
+        const frame=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        if (!(await a.set('zh'))) return 'cannot select Chinese';
+        await frame();
+        const chinese = local ? surface.innerText.includes('聚会小工具') :
+          document.querySelector('#room-bar .room-more')?.getAttribute('aria-label')==='房间选项';
+        if (a.en || document.documentElement.lang!=='zh-CN' || !chinese)
+          return 'no Chinese after switching';
+        if (!(await a.set('en'))) return 'cannot restore English';
+        await frame();
+        if (!a.en || initial!==seat() || !surface.isConnected) return 'seat or game changed';
+        return 'ok';
+      },!!g.client_only);
+      assert.equal(record.switched,'ok');
+      assert.equal(connections,before,'switch must preserve connection');
+      await wait(195);
+    }
     record.play = await snapshot(p, key, 'play');
     measuring = false;
     const selected = requests
@@ -220,10 +276,22 @@ async function testOne(b, g, meta, width, height) {
       .sort();
     record.bytes = requests.reduce((n, q) => n + q.bytes, 0);
     record.paths = requests.map((x) => x.path);
-    assert.deepEqual(selected, [...meta.ui[g.id]].sort(), 'misdirected bundle request');
+    const expected = [...meta.ui[g.id]];
+    if (english) {
+      const pack = ({cards:'tables',arcade:'arcade',classic:'party',party:'party'})[
+        meta.games.find(game=>game.id===g.id).cat];
+      expected.push('en-'+pack+'.js','en-'+pack+'.css');
+    }
+    assert.deepEqual(selected, expected.sort(), 'misdirected bundle request');
     for (const state of [record.lobby, record.play].filter(Boolean)) {
       if (state.extraWidth > 1 || state.loading || state.empty || state.unavailable.length)
         errors.push('incomplete layout');
+      if (english && (state.english.locale!=='en' || !g.client_only && state.english.deck!=='en'))
+        errors.push('wrong language');
+      if (english && process.env.STRICT_LANG) {
+        if (state.english.words.length) errors.push('untranslated text');
+        if (state.english.canvas.length) errors.push('untranslated canvas');
+      }
     }
   } catch (e) {
     errors.push(clean(e.message));

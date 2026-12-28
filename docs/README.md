@@ -1,6 +1,6 @@
 # 星夜游戏厅 · 逐款维护索引
 
-[项目启动、协议和测试](../README.md) · [注册表](../games/__init__.py) · [大厅入口](../static/js/lobby.js) · [共用房间](../core/hub.py)
+[项目启动、协议和测试](../README.md) · [双语题库与辅助局](LANGUAGES.md) · [注册表](../games/__init__.py) · [大厅入口](../static/js/lobby.js) · [共用房间](../core/hub.py)
 
 点游戏名打开对应 README。按标识搜索时，可直接在项目根查找 `docs/games/<标识>/README.md`。各篇的测试命令均从项目根执行。
 

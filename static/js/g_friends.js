@@ -9,7 +9,7 @@ window.FriendTable=(()=>{
   const row=(html,cls='')=>`<div class="ft-row ${cls}">${html}</div>`;
   const hint=text=>`<p class="ft-hint">${text}</p>`;
   const btn=(op,txt,cls='sec',attrs='')=>`<button class="${cls}" type="button" data-ft="${op}" ${attrs}>${txt}</button>`;
-  const who=(p,label=false)=>`<bdi>${E(p.name)}</bdi>${label&&p.is_me?' · 我':''}`;
+  const who=(p,label=false)=>`<bdi data-i18n-skip>${E(p.name)}</bdi>${label&&p.is_me?' · 我':''}`;
   const person=(state,id)=>state.players.find(p=>p.id===id);
   const ident=(p)=>`<i class="ft-index">${n2(p.seat)}</i>`;
   const summary=(caption,more,ops)=>`<header><div><b>${caption}</b><small>${more}</small></div>${row(ops)}</header>`;
@@ -67,7 +67,7 @@ window.FriendTable=(()=>{
       ${hint(hearts?`最少中招 ${list[0].score} 次`:`${t.settings.order==='low'?'低分':'高分'}优先 · 第 ${t.round} 局`)}
       ${finishButtons(t)}</div>
       <div class="ft-scores">${list.map(p=>`<div class="${p.place===1?'first':''}">
-        <span class="ft-pos">${p.place}</span><span>${who(p,true)}${hearts?`<small>${E(p.card)}</small>`:''}</span>
+        <span class="ft-pos">${p.place}</span><span>${who(p,true)}${hearts?`<small data-i18n-skip>${E(p.card)}</small>`:''}</span>
         <b>${p.score} ${hearts?'次':'分'}</b></div>`).join('')}</div>`;
   }
   function printScores(t){
@@ -104,7 +104,7 @@ window.FriendTable=(()=>{
       hint('仅展示已经翻开的题卡，最多保留最近 36 次。')+'<div class="ft-hit-rows"></div>');
     const list=panel.querySelector('.ft-hit-rows'),top=panel.scrollTop,old=list.offsetHeight;
     list.innerHTML=state.hits.length?[...state.hits].reverse().map(h=>
-      `<div><span>${E(h.name)}<small>第 ${h.count} 次</small></span><b>${E(h.card)}</b></div>`).join(''):hint('还没有人中招。');
+      `<div><span>${E(h.name)}<small>第 ${h.count} 次</small></span><b data-i18n-skip>${E(h.card)}</b></div>`).join(''):hint('还没有人中招。');
     if(top>0)panel.scrollTop=top+list.offsetHeight-old;
   }
   function heartTable(s){
@@ -115,7 +115,7 @@ window.FriendTable=(()=>{
     if(done)return nav+finalScores(s);
     const prev=s.last_hit;
     const last=prev?`<div class="ft-last">${heartIcon}
-      <div><span>${prev.id===p.id?'你':E(prev.name)} 上次中招</span><b>${E(prev.card)}</b></div></div>`:'';
+      <div><span>${prev.id===p.id?'你':E(prev.name)} 上次中招</span><b data-i18n-skip>${E(prev.card)}</b></div></div>`:'';
     const message=s.reminders.length?`<div class="ft-reminded">
       <span>${s.reminders.map(i=>who(person(s,i))).join('、')} 提醒你核对</span>${btn('dismiss','忽略','sm sec')}</div>`:'';
     const buttons=row(btn('hit',three&&p.score===2?'我中招了 · 结算':'我中招了','danger')+
@@ -129,7 +129,7 @@ window.FriendTable=(()=>{
         `<button type="button" data-ft="remind" data-who="${p.id}" data-shade="${(p.seat-1)%4}" class="ft-tile" ${hidden?'disabled':''}>
           ${pads()}${heartIcon}
           <span>${ident(p)}${who(p)}</span>
-          <b>${hidden?'已盖牌':E(p.card)}</b>
+          <b ${hidden?'':'data-i18n-skip'}>${hidden?'已盖牌':E(p.card)}</b>
           <small>${three?`<i class="ft-lives" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<p.score?'spent':''}">${heartIcon}</i>`).join('')}</i>`:''}
           ${p.reminded?'已提醒':`中招 ${p.score} 次`}</small>
         </button>`).join('')}</div></div>`;
@@ -145,7 +145,7 @@ window.FriendTable=(()=>{
       case 'remind':{
         if(hidden)return;
         const player=person(s,el.dataset.who);
-        const panel=sheet('ft-heart-pop','提醒 '+E(player.name),`<p class="ft-big">${E(player.card)}</p>`+
+        const panel=sheet('ft-heart-pop','提醒 '+E(player.name),`<p class="ft-big" data-i18n-skip>${E(player.card)}</p>`+
           hint(player.reminded?'已经提醒过这张牌，等待朋友自己确认。':'只给对方发送一次提醒，题卡内容保密。由对方确认是否中招。')+
           row(btn('close','关闭')+(player.reminded?'':btn('ping','发送提醒','teal'))));
         const ctl=panel.querySelector('[data-ft=ping]');
@@ -201,11 +201,11 @@ window.FriendTable=(()=>{
       const {answer,matched,total,counts}=u.result;
       return `<div class="ft-bars">${counts.map((n,i)=>
         `<div class="${i===answer?'chosen':''}"><i style="width:${n/total*100}%"></i>
-        <span>${i===answer?'✓ 主角 · ':''}${E(u.question[i+1])}</span><small>${n} 人猜</small></div>`).join('')}</div>
+        <span>${i===answer?'✓ 主角 · ':''}<bdi data-i18n-skip>${E(u.question[i+1])}</bdi></span><small>${n} 人猜</small></div>`).join('')}</div>
         <p class="ft-caption ft-review">共 ${total} 人猜，${matched} 人猜中
           ${u.mine!=null?btn('mine','我的结果','ft-mine'):''}</p>`;
     }
-    return row([0,1].map(i=>btn('answer',E(u.question[i+1]),'sec',`data-choice="${i}" ${u.can_answer?'':'disabled'}`)).join(''),'ft-sides')+
+    return row([0,1].map(i=>btn('answer',E(u.question[i+1]),'sec',`data-i18n-skip data-choice="${i}" ${u.can_answer?'':'disabled'}`)).join(''),'ft-sides')+
       `<p class="ft-caption">${!u.can_answer?'下一轮就能参与':(u.mine!=null?btn('mine','查看我的选择','ft-mine'):'请选择')+' · '+u.count+'/'+u.size+' 已选'}</p>`;
   }
   function truthTable(s){
@@ -223,8 +223,8 @@ window.FriendTable=(()=>{
     const body=!c?`<small>${duet?'默契二选一':'说真话，还是接挑战'}</small><b>${duet?'谁最懂你？':'今天谁先来？'}</b>
         <p class="ft-caption">${duet?'一人作答，其他人猜。选完一起揭晓。':s.is_host?'抽出一位朋友来选题':'等待房主抽人'}</p>`:
       duet?`<small>${u.result?'答案揭晓':c.is_me?'你来作答，朋友们猜':'猜一猜 '+who(c)+' 会选什么'}</small>
-        <b>${E(u.question[0])}</b>${syncChoice(u)}`:
-      s.card?`<small>${s.kind==='truth'?'真心话':'大冒险'}</small><b>${E(s.card)}</b>
+        <b data-i18n-skip>${E(u.question[0])}</b>${syncChoice(u)}`:
+      s.card?`<small>${s.kind==='truth'?'真心话':'大冒险'}</small><b data-i18n-skip>${E(s.card)}</b>
         ${canDraw?row(btn('redraw','换一道题','sec sm')+btn('change',s.kind==='truth'?'改选大冒险':'改选真心话','sec sm')):''}`:
         `<small>第 ${n2(c.seat)} 席</small><b>${c.is_me?'轮到你选了':who(c)+' 来选题'}</b>
          ${canDraw?row(btn('truth','真心话','teal')+btn('dare','大冒险','gold')):hint('等待主角选题')}`;
@@ -240,7 +240,7 @@ window.FriendTable=(()=>{
     const sync=s.settings.mode==='sync';
     return s.memories.length?`<div class="ft-storylog">${[...s.memories].reverse().map(m=>
       `<article><small>第 ${m.round} 轮 · ${who(person(s,m.player))}${sync?'':m.kind==='truth'?' · 真心话':' · 大冒险'}</small>
-        <b>${E(sync?m.question[0]:m.card)}</b>
+        <b data-i18n-skip>${E(sync?m.question[0]:m.card)}</b>
         ${sync?hint('主角选了「'+E(m.question[m.result.answer+1])+'」 · '+m.result.matched+'/'+m.result.total+' 人猜中'):''}
        </article>`).join('')}</div>`:hint('还没有揭晓记录。');
   }
@@ -263,7 +263,7 @@ window.FriendTable=(()=>{
         const note=!result?'揭晓前可以点另一项改选。':s.current===s.me_id?
           `${result.total} 位朋友里有 ${result.matched} 人猜中了你的选择。`:
           mine===result.answer?'猜中了，主角也选了这一项。':`猜错了，主角选了「${E(question[1+result.answer])}」。`;
-        const view=sheet('ft-select-answer',result?'我的结果':'我的选择',`<p class="ft-big">${E(question[1+mine])}</p>`+
+        const view=sheet('ft-select-answer',result?'我的结果':'我的选择',`<p class="ft-big" data-i18n-skip>${E(question[1+mine])}</p>`+
           hint(note)+row(btn('close','收好','teal')));
         setTimeout(()=>{if(view.isConnected)close()},6500);
         return;
@@ -289,7 +289,7 @@ window.FriendTable=(()=>{
           const label='第 '+m.round+' 轮  ·  '+(names?p.name:n2(p.seat)+' 号玩家');
           text(ctx,label,17,y+19,13,650,'#c4d3f8','left',220);
           text(ctx,sync?m.result.matched+'/'+m.result.total+' 猜中':m.kind==='truth'?'真心话':'大冒险',w-18,y+19,14,650,'#f5ce8b','right',155);
-          text(ctx,sync?m.question[0]+' · '+m.question[m.result.answer+1]:m.card,17,y+42,16,680,'#fff','left',w-34);
+          HallPrints.verbatim(ctx,sync?m.question[0]+' · '+m.question[m.result.answer+1]:m.card,17,y+42,16,680,'#fff','left',w-34);
         });
       }
     });
@@ -442,9 +442,10 @@ window.FriendTable=(()=>{
   }
   function exportTable(t,show){
     const {list,base,more}=rounds(t);
-    const lines=[['座位','玩家',...(more?['此前累计']:[]),...list.map(r=>'第'+r.round+'局'),'总计','名次']];
+    const english=window.ArcadeLang?.en;
+    const lines=[english?['Seat','Player',...(more?['Carried over']:[]),...list.map(r=>'Round '+r.round),'Total','Rank']:['座位','玩家',...(more?['此前累计']:[]),...list.map(r=>'第'+r.round+'局'),'总计','名次']];
     for(const p of rank(t).sort((a,b)=>a.seat-b.seat)){
-      lines.push([p.seat,show?p.name:'玩家'+n2(p.seat),...(more?[base[p.id]]:[]),
+      lines.push([p.seat,show?p.name:(english?'Player ':'玩家')+n2(p.seat),...(more?[base[p.id]]:[]),
         ...list.map(r=>r.deltas[p.id]??''),p.score,p.place]);
     }
     const safe=v=>{
@@ -455,7 +456,7 @@ window.FriendTable=(()=>{
     };
     const file=new Blob(['\ufeff'+lines.map(r=>r.map(safe).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
     const link=document.createElement('a');
-    link.download='星夜-记分表-'+t.round+'局.csv';link.href=URL.createObjectURL(file);
+    link.download=english?'starry-scores-'+t.round+'.csv':'星夜-记分表-'+t.round+'局.csv';link.href=URL.createObjectURL(file);
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),15000);
   }
   function ledger(t,current=null){

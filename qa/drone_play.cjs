@@ -62,7 +62,7 @@ async function commander(t){
   await command(t,'home');
   await command(t,'box');
   await t.drag(await t.pos(cv,.03,.18),await t.pos(cv,.72,.77),()=>t.snap('box'));
-  assert.match(await t.locator('[data-dcmd=box]').innerText(),/^已选/);
+  assert.match(await t.locator('[data-dcmd=box]').innerText(),process.env.UI_LANG==='en'?/^Selected/:/^已选/);
   const m=await mark(t,[t.map.w/2,t.map.h/2]);assert.equal(m.group,'pick');assert(m.ids.length);
   await group(t,'all');
   await help(t);await t.snap('brief');await t.hit('.dr-modal [data-dcmd=stop]');

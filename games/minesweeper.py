@@ -44,6 +44,11 @@ class MinesweeperGame(BaseGame):
         self.state: List[List[int]] = []  # -1 hidden, -2 flag, -3 exploded, 0..8 revealed
         self.flags_by: Dict[str, str] = {}
         self.scores: Dict[str, int] = {}
+        # One decision per successful click, even when it floods a region.
+        # Values are [manual, followed a visible clue]. Neither leaves the
+        # server during play. A flag may be changed until the board clears.
+        self.diggers: dict[str, list[int]] = {}
+        self._hint_flags: set[str] = set()
         self.stun_until: Dict[str, float] = {}
         self.started_at: float = 0.0
         self.final_time: float = 0.0
@@ -72,6 +77,8 @@ class MinesweeperGame(BaseGame):
         self.state = [[-1] * self.w for _ in range(self.h)]
         self.flags_by = {}
         self.scores = {p.id: 0 for p in self.room.players}
+        self.diggers.clear()
+        self._hint_flags.clear()
         self.stun_until = {}
         self.last_click = {}
         self.started_at = 0.0
@@ -157,12 +164,23 @@ class MinesweeperGame(BaseGame):
     def _check_win(self) -> None:
         safe_total = self.w * self.h - len(self.mines)
         revealed_safe = sum(1 for row in self.state for v in row if v >= 0)
-        if revealed_safe >= safe_total and self.generated:
+        if self.phase == 'playing' and revealed_safe >= safe_total and self.generated:
             self.phase = "ended"
             self.final_time = round(time.time() - self.started_at, 1)
-            best = max((self.scores.get(p.id, 0) for p in self.room.players), default=0)
             race = self.options["mode"] == "race"
-            winners = [p for p in self.room.players if not race or self.scores.get(p.id, 0) == best]
+            # Evaluate flags only after a clear. An in-progress response must
+            # never signal whether another player's flag covers a real mine.
+            choices = {pid: pair.copy() for pid, pair in self.diggers.items()}
+            if not race:
+                for r, c in self.mines:
+                    key = f"{r},{c}"
+                    marker = self.flags_by.get(key)
+                    if marker:
+                        choices.setdefault(marker, [0, 0])[int(key in self._hint_flags)] += 1
+            assisted = {pid for pid, (manual, aided) in choices.items() if aided > manual}
+            players = [p for p in self.room.players if p.id in choices and p.id not in assisted]
+            best = max((self.scores.get(p.id, 0) for p in players), default=0)
+            winners = [p for p in players if not race or self.scores.get(p.id, 0) == best]
             for player in winners:
                 player.score += 10
             self.freeze_seats()
@@ -172,6 +190,8 @@ class MinesweeperGame(BaseGame):
                 "ids": [player.id for player in winners],
                 "name": f"{title} · 用时 {self.final_time} 秒",
             }
+            if assisted:
+                self.winner["assisted"] = [p.id for p in self.room.players if p.id in assisted]
             self.last_msg = self.winner["name"]
             self.room.add_log(self.last_msg)
 
@@ -202,22 +222,35 @@ class MinesweeperGame(BaseGame):
             if data["around"] != around:
                 return
         self.last_click[pid] = {"r": r, "c": c, "t": time.time()}
+        # The client marks only the requested clue's highlighted cell and
+        # action. Never infer adoption from a player's move or board state.
+        adopted = (self.options["mode"] == "coop" and self.generated
+                   and data.get("adopted") is True)
 
         if action == "reveal":
             if self.state[r][c] != -1:
                 return
             if not self.generated:
                 self._generate(r, c)
-            self._reveal_cell(pid, r, c)
+            # No choice remains if all other covered cells are flagged.
+            forced = sum(row.count(-1) for row in self.state) == 1
+            if self._reveal_cell(pid, r, c) > 0:
+                counts = self.diggers.setdefault(pid, [0, 0])
+                if not forced:
+                    counts[int(adopted)] += 1
             self._check_win()
             return
         if action == "flag":
+            key = f"{r},{c}"
             if self.state[r][c] == -1:
                 self.state[r][c] = -2
-                self.flags_by[f"{r},{c}"] = pid
+                self.flags_by[key] = pid
+                if adopted:
+                    self._hint_flags.add(key)
             elif self.state[r][c] == -2:
                 self.state[r][c] = -1
-                self.flags_by.pop(f"{r},{c}", None)
+                self.flags_by.pop(key, None)
+                self._hint_flags.discard(key)
             return
         if action == "chord":
             val = self.state[r][c]
@@ -234,8 +267,12 @@ class MinesweeperGame(BaseGame):
                         elif self.state[nr][nc] == -1:
                             hidden.append((nr, nc))
             if flag_cnt == val:
+                uncovered = False
                 for nr, nc in hidden:
-                    self._reveal_cell(pid, nr, nc)
+                    if self._reveal_cell(pid, nr, nc) > 0:
+                        uncovered = True
+                if uncovered:
+                    self.diggers.setdefault(pid, [0, 0])[0] += 1
                 self._check_win()
             return
 

@@ -76,7 +76,62 @@ window.Lounge = (() => {
     close:'<path d="m6 6 12 12M6 18 18 6"/>'
   };
   const icon = key => `<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[key]}</svg>`;
+  // Both sets are searchable, independent of the device's UI language.
+  const english={
+    uno:['UNO','Call UNO before you go out'],
+    doudizhu:['Dou Dizhu','Bid to play the landlord'],
+    poker:['Texas Hold’em','Bluff or build the best hand'],
+    blackjack:['Blackjack','Beat the dealer without going bust'],
+    minesweeper:['Minesweeper','Clear a field together or race'],
+    gomoku:['Gomoku','Make a line of five'],
+    xiangqi:['Xiangqi','Outfox the opposing general'],
+    connect4:['Connect Four','Drop discs to line up four'],
+    othello:['Reversi','Trap and flip rival discs'],
+    battleship:['Battleship','Hide your fleet and take aim'],
+    mahjong:['Sichuan Mahjong','Trade three and drop a suit'],
+    guandan:['Guandan','Team up and race to go out'],
+    hex:['Hex','Link your sides of the board'],
+    chess:['Chess','Castle, attack, checkmate'],
+    magic:['Spell Clash','Deduce your hidden spells'],
+    island:['Island Settlers','Trade, build and settle'],
+    gems:['Gem Market','Collect gems and attract nobles'],
+    draw_guess:['Draw & Guess','Sketch a clue, race to guess'],
+    gartic:['Sketch Relay','Pass a drawing down the line'],
+    codenames:['Codenames','Give a clue, avoid the assassin'],
+    bombparty:['Word Bomb','Find a word before time runs out'],
+    wavelength:['Wavelength','Tune in to your team’s thinking'],
+    encrypto:['Code Intercept','Crack the other team’s code'],
+    fibfinder:['Bluff Quiz','Make up a convincing answer'],
+    tetris:['Falling Blocks','Clear lines and dig through rock'],
+    bomberman:['Bubble Arena','Trap rivals on nine maps'],
+    snake:['Snake','Cut off rivals and ferry pearls'],
+    tank:['Tank Battle','Capture points or carry the core'],
+    artillery:['Wind Artillery','Read the wind and land a shot'],
+    webracing:['Tabletop Racer','Steer around miniature tracks'],
+    drones:['Drone Front','Scout the fog and take control'],
+    billiards:['3D Pool','Plan the angle and cue ball path'],
+    webtennis:['Arcade Tennis','Move into position and swing'],
+    websoccer:['Pixel Soccer','Pass, shoot and save penalties'],
+    icepop:['Bubble Duel','Bank shots and rescue stars'],
+    pitparty:['Split Kart','Drift and boost to the finish'],
+    avalon:['Avalon','Send a team and protect Merlin'],
+    werewolf:['Werewolf','Act at night, vote by day'],
+    undercover:['Undercover','Describe your word, find the spy'],
+    heart:['Forbidden Actions','Catch a friend breaking a rule'],
+    truth:['Truth or Dare','Pick a challenge or take a poll'],
+    score:['Scoreboard','Track high or low scores'],
+    tools:['Party Tools','Dice, coins, teams and a wheel']
+  };
+  const aliases = {
+    xiangqi:'Chinese chess',othello:'Othello',doudizhu:'Fight the landlord',
+    tetris:'tetris puzzle',bomberman:'bomberman water bomb',billiards:'billiards 8 ball eight ball',
+    pitparty:'split screen kart racing',webracing:'car race racing',artillery:'cannon shooting',
+    websoccer:'football soccer',draw_guess:'drawing sketch',gartic:'telephone',gems:'gem merchant',
+    connect4:'connect 4', truth:'t or d',heart:'taboo', tools:'random spin picker',
+  };
   const ids = Object.keys(titles);
+  window.ArcadeLang?.add('common',Object.fromEntries(ids.flatMap(k=>
+    titles[k].map((s,i)=>[s,english[k][i]]))));
   function coverSource(key){
     const i=ids.indexOf(key);
     if(i<0)return null;
@@ -112,7 +167,7 @@ window.Lounge = (() => {
   let favorites=new Set(readList('game_stars')), recent=readList('hall_recent').slice(0,5);
   let poll=0, selection='', results=[], observer;
   const groups=['cards','party','arcade','classic'];
-  const norm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[\s·_-]+/g,'');
+  const norm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[\s·'’_&-]+/g,'');
   const fits=(game,n)=>!n||n<=game.max&&(n>=game.min||game.ai);
   const soloButton=g=>`<button class="solo-play" data-solo="${g.key}" data-renderer="${g.id}"
     aria-label="${name(g.key)}，${g.min>1?'人机':'单人'}开局" onclick="Hub.closeModal();Hub.pickGame('${g.key}',true)">${icon('play')} ${g.min>1?'人机开局':'单人开局'}</button>`;
@@ -120,15 +175,16 @@ window.Lounge = (() => {
     const q=norm(needle);
     if(!q)return true;
     if(q==='ai')return game.ai;
-    if(q==='单人')return fits(game,1);
-    if(q==='双人')return fits(game,2);
+    if(['单人','solo','1player','singleplayer'].includes(q))return fits(game,1);
+    if(['双人','duo','2players','twoplayer'].includes(q))return fits(game,2);
     return game.terms.some(t=>t.includes(q));
   };
   function init(catalog){
     list=ids.map(key=>{
       const g=catalog.games.find(item=>item.id===key||item.subgames?.includes(key));
       if(!g)return null;
-      const terms=[key,g.name,g.subgames?'':g.desc,name(key),tagline(key),...Playbook[key][0].split(' ')].map(norm);
+      if(g.id===key && g.name) ArcadeLang.add('common',{[g.name]:english[key][0]});
+      const terms=[key,g.name,g.subgames?'':g.desc,name(key),tagline(key),...english[key],aliases[key],...Playbook[key][0].split(' ')].map(norm).filter(Boolean);
       return {...g,terms,key,subgame:g.id==='board'?key:undefined};
     }).filter(Boolean);
   }
@@ -165,6 +221,7 @@ window.Lounge = (() => {
           <div class="brand"><img alt="" src="/static/art/star.svg">星夜游戏厅</div>
           <div class="mast-right">
            <span class="status-pill"><i></i>${catalog.online_players||0} 人在线</span>
+           ${ArcadeLang.control()}
            <button class="pref-open" aria-label="声音与显示设置" title="声音与显示设置" onclick="RoomUI.preferences()">${icon('sliders')}</button>
           </div>
         </header>
@@ -196,6 +253,7 @@ window.Lounge = (() => {
     const search=$('#lookup'), join=$('#home-code');
     join.oninput=()=>{const id=Hub.parseCode(join.value);if(id)join.value=id};
     if(innerWidth<441)join.placeholder='房间码';
+    if(innerWidth<370)search.placeholder='搜索';
     search.oninput=()=>{query=search.value;paint(true)};
     search.onkeydown=e=>{
       if(e.isComposing)return;
@@ -252,7 +310,7 @@ window.Lounge = (() => {
       if(!games.length)return '';
       return `<section class="shelf shelf-${c}"><h2>${cats[c]} <small>${games.length}</small></h2><div class="library-grid">${games.map(g=>{
         const fill=partySize>0&&g.min>partySize?g.min-partySize:0;
-        const solo=!g.client_only&&(partySize===1||!partySize&&norm(query)==='单人');
+        const solo=!g.client_only&&(partySize===1||!partySize&&['单人','solo','1player','singleplayer'].includes(norm(query)));
         return `<article class="game-tile ${solo?'can-solo ':''}${window.IntersectionObserver?'pending-art':''}" style="--hue:${[331,38,262,172,210,242,348][ids.indexOf(g.key)%7]}">
           <button class="launch" data-game="${g.key}" onclick="Hub.pickGame('${g.key}')" aria-label="打开${name(g.key)}，${g.client_only?'免建房':seats(g)}${g.ai?'，可添加 AI':''}">
             <span class="cover">${art(g.key)}${g.fresh?'<span class="fresh-label">新</span>':updated.has(g.key)?'<span class="fresh-label revised">新版</span>':''}${g.ai?`<span class="ai-tag">${fill?'补 '+fill+' AI':'AI'}</span>`:''}</span>

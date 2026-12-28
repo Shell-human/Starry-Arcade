@@ -1,0 +1,119 @@
+/* Language switch is always available, even before English styles download. */
+button.lang-switch{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+ min-height:40px;min-width:44px;line-height:1;padding:7px 11px;
+ font-size:13px;font-weight:750;font-family:inherit;letter-spacing:.02em;
+ border:1px solid #96b4ed40;border-radius:12px;box-shadow:none;background:#16263c;color:#bfdeff
+}
+button.lang-switch:hover,button.lang-switch:focus-visible{background:#213b51;color:var(--mint,#71efce);border-color:#6ce5c788}
+button.lang-switch[aria-busy=true]{cursor:progress}
+.lang-switch .ui-ico{width:17px;height:17px}
+html[lang=en] .lang-switch [lang=en],html:not([lang=en]) .lang-switch [lang=zh-CN]{display:none}
+.mast-right{gap:12px}
+#room-bar .lang-switch{min-height:38px}
+.lang-setting{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:15px 0 10px;border-bottom:1px solid #9bb1e033;padding-bottom:12px}
+.lang-setting strong{color:#d4e3fc;font-size:14px}
+.join-prompt .brand .lang-switch{margin-left:auto}
+.deck-language{display:inline-flex;align-items:center;color:#a7bddd;font-size:12px;line-height:1.5;margin:5px 0 2px;gap:6px}
+.deck-language::before{content:'';width:6px;height:6px;background:#72e2c2;border-radius:50%}
+@media(max-width:1090px){#room-bar .lang-switch .ui-ico{display:none}#room-bar .lang-switch{padding:6px 4px}}
+@media(max-width:880px){#room-bar .lang-switch{display:none}}
+@media(max-width:620px){
+ .mast-right{gap:7px}.mast button.lang-switch,.join-prompt button.lang-switch{min-height:38px;padding:6px 9px}
+ .brand{white-space:nowrap;letter-spacing:.3px}
+}
+@media(max-width:410px){.mast .lang-switch .ui-ico{display:none}.mast-right{gap:5px}.mast button.lang-switch{min-width:39px;padding:6px 5px}}
+@media(max-width:359px){.mast .status-pill{display:none}.join-prompt .lang-switch .ui-ico{display:none}}
+html[lang=en] body{letter-spacing:normal;word-break:normal}
+html[lang=en] .brand{letter-spacing:-.4px;gap:8px}
+html[lang=en] .cosmos h1{letter-spacing:-.035em}
+html[lang=en] .cosmos h1 span{margin-left:.24em}
+html[lang=en] .tile-note{white-space:normal;text-wrap:pretty;line-height:1.38;overflow:visible}
+html[lang=en] .tile-label{flex-wrap:nowrap;align-items:baseline;gap:5px}
+html[lang=en] .tile-label b{font-size:16px;letter-spacing:-.02em;text-wrap:balance;line-height:1.24}
+html[lang=en] .tile-label>span{font-variant-numeric:tabular-nums}
+html[lang=en] .nav-item{padding:11px 10px;font-size:14px}
+html[lang=en] .finder select{min-width:121px}
+html[lang=en] .dice-pick{white-space:nowrap}
+html[lang=en] .book-top h2{font-size:21px;line-height:1.2}
+html[lang=en] .book-top span:not(.game-art){font-size:12px}
+html[lang=en] .playbook{max-width:530px}
+html[lang=en] .playbook dd{line-height:1.48}
+html[lang=en] .shelf h2,html[lang=en] .lobby-heading h2{letter-spacing:-.025em}
+html[lang=en] .lobby-heading h2{line-height:1.15}
+html[lang=en] .lobby-meta{flex-wrap:wrap;gap:6px 11px}
+html[lang=en] .lobby-actions button{line-height:1.22}
+html[lang=en] .room-bar button.sm{font-size:13px;gap:5px;padding-inline:8px}
+html[lang=en] .room-bar [data-hall-sound],html[lang=en] .room-bar .room-chat,html[lang=en] .room-bar .room-more{padding:0;font-size:16px}
+html[lang=en] .room-tool span{line-height:1.16;overflow-wrap:normal}
+html[lang=en] .lobby-settings{overflow-wrap:break-word}
+html[lang=en] .room-grid .side h3{font-size:14px}
+html[lang=en] .lobby-avatars .lobby-chip{flex-wrap:wrap;line-height:1.28}
+html[lang=en] .sheet-tools .room-tool{min-height:66px}
+html[lang=en] .seat-edit{overflow-wrap:normal}
+html[lang=en] .sw-item,html[lang=en] .sheet-tools{overflow-wrap:break-word}
+@media(max-width:1220px) {
+ html[lang=en] .nav-item{font-size:13px;padding:10px 8px}
+ html[lang=en] .tile-label b{font-size:15px}
+ html[lang=en] .finder input{max-width:154px}
+ html[lang=en] .tile-label>span svg{display:none}
+}
+@media(max-width:1070px){
+ html[lang=en] .filter-bar{flex-wrap:wrap}
+ html[lang=en] .filter-bar nav,html[lang=en] .finder{width:100%}
+ html[lang=en] .nav-item{flex:1 0 auto}
+ html[lang=en] .finder label{flex-grow:1}
+ html[lang=en] .finder input{max-width:none;width:100%}
+ html[lang=en] #room-bar .room-invite{display:none}
+}
+@media(max-width:800px){
+ html[lang=en] .cosmos h1 span{margin:0;display:block}
+ html[lang=en] .cosmos p{max-width:49%}
+ html[lang=en] .tile-label b{font-size:14px}
+ html[lang=en] .filter-bar nav{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
+ html[lang=en] .filter-bar .nav-item{font-size:13px;min-width:max-content}
+ html[lang=en] .filter-bar .nav-item:after{content:none}
+}
+@media(max-width:640px){
+ html[lang=en] .cosmos h1{font-size:clamp(23px,6.4vw,28px);max-width:56%;line-height:1.1}
+ html[lang=en] .brand{font-size:16px;gap:6px}
+ html[lang=en] .filter-bar nav{justify-content:space-between}
+ html[lang=en] .filter-bar .nav-item{padding:8px 4px;min-height:40px;font-size:clamp(11.5px,3.1vw,13px);min-width:0}
+ html[lang=en] .filter-bar .nav-item[data-cat=stars]{font-size:0;display:flex;align-items:center;justify-content:center;min-width:31px;flex-grow:.5}
+ html[lang=en] .filter-bar .nav-item[data-cat=stars] svg{display:inline-block;width:17px;height:17px;margin:0}
+ html[lang=en] .filter-bar .nav-item[data-cat=cards]{font-size:0}
+ html[lang=en] .filter-bar .nav-item[data-cat=cards]::after{content:'Boards';font-size:clamp(11.5px,3.1vw,13px)}
+ html[lang=en] .finder select{font-size:13px;min-width:103px;width:108px}
+ html[lang=en] .shelf h2{font-size:17px}
+ html[lang=en] .tile-label>span{font-size:11px}
+ html[lang=en] .tile-note{font-size:11.5px}
+ html[lang=en] .tile-label b{font-size:14px}
+ html[lang=en] .tile-note,html[lang=en] .tile-label b{overflow-wrap:normal}
+ html[lang=en] .join-bar input{padding-inline:8px;font-size:14px}
+ html[lang=en] .lobby-heading h2{font-size:21px}
+ html[lang=en] .playbook{padding:15px 14px}
+ html[lang=en] .playbook .book-top{gap:10px}
+ html[lang=en] .book-buttons button{padding:9px;font-size:13px;line-height:1.25}
+ html[lang=en] .playbook dd{font-size:14px}
+ html[lang=en] .room-grid .lobby-actions button{line-height:1.2}
+ html[lang=en] .room-grid .lobby-actions button:not(.launch-btn){font-size:13px}
+ html[lang=en] .room-bar .room-title strong{font-size:14px}
+}
+@media(max-width:390px){
+ html[lang=en] .mast .status-pill{gap:4px;font-size:11px}
+ html[lang=en] .tile-label b{font-size:13px}
+ html[lang=en] .game-tile .launch{--gap:8px}
+ html[lang=en] .tile-label{gap:2px}
+ html[lang=en] .book-top .game-art{width:65px}
+ html[lang=en] .join-bar button{padding-inline:8px}
+ html[lang=en] .room-bar .room-title strong{font-size:12.5px}
+ html[lang=en] .finder select{min-width:97px;width:97px;padding-inline:6px;font-size:12.5px}
+}
+@media(max-width:359px){
+ html[lang=en] .filter-bar .nav-item{padding:6px 2px}
+ html[lang=en] .join-bar input{padding:8px 4px;font-size:13px}
+ html[lang=en] .join-bar button svg{display:none}
+ html[lang=en] .game-tile .tile-label{flex-wrap:wrap}
+ html[lang=en] .game-tile .tile-note{font-size:11px}
+}
+@media(max-height:530px) {html[lang=en] .filter-bar{position:relative;top:auto}}

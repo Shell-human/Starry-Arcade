@@ -23,6 +23,15 @@ class Ice(unittest.IsolatedAsyncioTestCase):
     def fire(self, **extras):
         self.g.handle_action(self.pid, "bubble", dict(angle=0, **extras))
 
+    def played_boards(self, n, **opts):
+        # Equal first shots with no incidental clear, rescue or garbage.
+        with patch("games.ice_room.random.randint", return_value=1450):
+            self.board(n, **opts)
+        for i in range(n):
+            self.g.shoot(i, 0)
+        self.assertTrue(all(b["shots"] == 1 and not b["freed"] for b in self.g.boards))
+        return self.g
+
     async def test_shapes(self):
         for rows in (3, 5, 7):
             for shape in ("arch", "full", "peaks"):
@@ -165,8 +174,7 @@ class Ice(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn("id", g.winner)
 
     async def test_rescued_count_precedes_points(self):
-        self.board(3, mode="rescue")
-        g = self.g
+        g = self.played_boards(3, mode="rescue")
         g.on_disconnect(self.pid)
         self.assertFalse(g.paused_at)
         g.boards[1]["score"] = 500
@@ -178,8 +186,7 @@ class Ice(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(g.room.players[2].score, 1)
 
     async def test_tie_and_stale_settings(self):
-        self.board(3)
-        g = self.g
+        g = self.played_boards(3)
         with self.assertRaises(GameError):
             g.set_options(self.pid, dict(rows=3))
         self.assertEqual(g.options["rows"], 5)

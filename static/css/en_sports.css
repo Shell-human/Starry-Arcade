@@ -1,0 +1,67 @@
+/* English controls share the same touch targets, board and orientation rules. */
+html[lang=en] .sp-options [data-field] > strong {
+  flex: 0 0 64px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+html[lang=en] .sp-options [data-field] > div { min-width: 0 }
+html[lang=en] .sp-options small,
+html[lang=en] .sp-keys,
+html[lang=en] .sp-tip { word-break: normal; overflow-wrap: normal; text-wrap: pretty }
+html[lang=en] .sp-self > span bdi { margin-inline-end: .24em }
+html[lang=en] .sp-card dl > div { min-width: 0 }
+html[lang=en] .sp-result[data-game=webracing] dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(49px,1fr));
+  gap: 6px;
+}
+html[lang=en] .sport.sp-websoccer .sp-action:not(.sp-primary) {
+  font-size: clamp(11px,3.25vw,13px);
+  letter-spacing: -.15px;
+}
+html[lang=en] .sport .sp-menu b { letter-spacing: 0; font-variant-numeric: tabular-nums }
+html[lang=en] .sp-result .sp-caption strong { line-height: 1.35 }
+@media(min-width:641px) and (max-width:760px) {
+  html[lang=en] .room-wrap:has(.sport,.sp-options,.sp-result) #room-bar .room-title {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    justify-items: start;
+  }
+  html[lang=en] .room-wrap:has(.sport,.sp-options,.sp-result) .room-title .code-pill {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+@media(max-width:600px) {
+  html[lang=en] .sp-options [data-field] { gap: 6px }
+  html[lang=en] .sp-options [data-field] > strong { flex-basis: 55px; font-size: 12px }
+  html[lang=en] .sp-options [data-field] button.sm { padding-inline: 8px }
+  html[lang=en] .sport .sp-menu button.sm { padding-inline: 6px; font-size: 11px }
+  html[lang=en] .sport .sp-menu { gap: 4px }
+  html[lang=en] .sport .sp-tip { line-height: 1.35 }
+}
+@media(max-width:370px), (orientation:landscape) and (max-height:540px) and (max-width:760px) {
+  html[lang=en] .sport .sp-menu {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) max-content;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 4px;
+    line-height: 1.2;
+  }
+  html[lang=en] .sport .sp-menu strong { grid-area: 1 / 1; font-size: 11px }
+  html[lang=en] .sport .sp-menu b { grid-area: 2 / 1; font-size: 11px }
+  html[lang=en] .sport .sp-menu > div { grid-area: 1 / 2 / span 2; gap: 3px }
+  html[lang=en] .sport .sp-menu button.sm { padding-inline: 5px }
+  html[lang=en] .sport.sp-websoccer .sp-action:not(.sp-primary) { font-size: 11px }
+}
+@media(max-width:360px) {
+  html[lang=en] .sp-runner .sp-me { display: none }
+  html[lang=en] .sp-webracing .sp-runner span { font-size: 10px }
+  html[lang=en] .sp-webracing .sp-runner .sp-bot { font-size: 9px }
+  html[lang=en] .sp-options [data-field] > strong { flex-basis: 50px }
+  html[lang=en] .sp-options [data-field] button.sm { padding-inline: 6px }
+  html[lang=en] .sp-result .sp-card dt { white-space: normal; overflow-wrap: normal }
+  html[lang=en] .sp-result[data-game=webracing] dl { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}

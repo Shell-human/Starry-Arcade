@@ -10,6 +10,7 @@ import secrets
 import time
 
 from games.base import BaseGame, GameError
+from games.participation import NO_CONTEST, begin_play, podium, report
 
 COLS, ROWS, TILE = 20, 14, 40
 W, H = COLS*TILE, ROWS*TILE
@@ -128,6 +129,7 @@ class TankGame(BaseGame):
         self.kill_feed=[]
         self.item_timer=2.7
         self.winner=None
+        begin_play(self)
         if self.options["mode"]=="core":
             self._reset_core(random.randrange(2))
         for idx,p in enumerate(self.room.players):
@@ -231,6 +233,7 @@ class TankGame(BaseGame):
         if not tk["alive"] or tk["cd"]>0 or self.phase!="playing":
             return
         spec=RANGE[tk["kit"]]
+        self.entered.add(tk["id"])
         tk.update(cd=spec["reload"],recoil=1.,flash=.5,shots=tk["shots"]+1)
         for da in ((-.16,0,.16) if tk["triple"]>0 else (0,)):
             a=tk["angle"]+da
@@ -344,18 +347,20 @@ class TankGame(BaseGame):
         score="points" if self.control or self.core else "kills"
         best=max(t[score] for t in self.tanks.values())
         high=[a for a in self.tanks.values() if a[score]==best] if winner is None else [winner]
-        ids=[a["id"] for a in high]
+        ids=podium(self,[a["id"] for a in high])
         unit=" 分" if score=="points" else " 次击毁"
-        if len(ids)==1:
+        if self.no_contest:
+            label=NO_CONTEST
+        elif len(ids)==1:
             pl=self.room.get_player(ids[0])
             if pl:
                 pl.score+=10
             label=f"{high[0]['name']} 获胜 · {best}{unit}"
         else:
             label=f"{len(ids)} 人并列 · {best}{unit}"
-        if self.ticks>=30*LIMIT:
+        if self.ticks>=30*LIMIT and not self.no_contest:
             label="时间到 · "+label
-        self.winner={"id":ids[0] if len(ids)==1 else None,"ids":ids,"name":label}
+        self.winner={"id":ids[0] if len(ids)==1 else None,"ids":ids,"name":label,**report(self)}
         self.last_msg=label
         self.room.add_log(label)
         self.room.schedule_broadcast()
@@ -398,6 +403,8 @@ class TankGame(BaseGame):
                 n=x+max(-step,min(step,offset))
                 if abs(offset)<18 and self._clear(tk,n,y) and self._clear(tk,x+offset,y+step*dy):
                     x=n
+        if (x,y)!=(tk["x"],tk["y"]):
+            self.entered.add(tk["id"])
         tk["x"],tk["y"]=x,y
 
     def _revive(self,t):

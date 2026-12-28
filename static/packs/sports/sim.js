@@ -13,10 +13,22 @@ export async function engine(id) {
     const sides = state.cars || state.teams || state.players;
     const masks = [];
     for(let i=0;i<sides.length;i++) {
-      // A driver's identity is fixed by the starting grid. In the other
-      // sports, bits 24–27 allow temporary CPU substitutes.
-      if(id!=='webracing')sides[i].human=!!(command & (1 << (24+i)));
-      // The high bit per seat is tennis footwork or a driver's half-turn.
+      // Humans and computer opponents are assigned exactly once, at the
+      // start. A lost connection must not turn a person into a bot. Clear
+      // a queued shot before sending neutral input (a release would shoot).
+      if(id!=='webracing'&&sides[i].human&&!(command & (1 << (24+i)))){
+        const side=sides[i];
+        if(id==='webtennis'){
+          side.charging=side.queued=side.strike=false;
+          side.charge=side.swing=0;
+        }else{
+          for(const p of side.players)if(p.charging){p.charging=false;p.charge=0}
+          if(state.shoot?.team===i&&state.phase==='pk_aim')state.shoot.charge=0;
+        }
+        masks.push(0);
+        continue;
+      }
+      // The high bit per seat is the tennis hint or a driver's half-turn.
       const extra=id!=='websoccer'&&(command & (1 << (28+i)));
       masks.push(((command >>> (6*i)) & 63)|(extra?64:0));
     }

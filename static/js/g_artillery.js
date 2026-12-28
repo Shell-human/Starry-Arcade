@@ -471,7 +471,7 @@
     const win=g.winner?.ids||[];
     // At the turn limit, a sole winning team still has several winning seats.
     const tied=g.winner?.limit&&!g.winner.team&&win.length>1;
-    let result=win.length?'本局完成':'同归于尽';
+    let result=g.winner?.cancelled?'本局不计分':win.length?'本局完成':'同归于尽';
     if(win.includes(you))result=tied?'并列第一':'本局获胜';
     const accent=({classic:'#ffda9e',lunar:'#bdcaff',aurora:'#8ef8da',tide:'#7be8ff'})[g.options.mode];
     open({key:'artillery',accent,info:()=>({

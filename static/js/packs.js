@@ -50,7 +50,7 @@ window.HallAssets = (() => {
     if (!/^[a-z][a-z0-9-]*\.(css|js)$/.test(name))
       return Promise.reject(new Error('请刷新游戏厅获取新版本'));
     if (resources.has(name)) return resources.get(name);
-    const url = '/ui/' + name + '?v=430';
+    const url = '/ui/' + name + '?v=440';
     const task = (name.endsWith('.js') ? script(url) : stylesheet(name, url)).catch(() => {
       resources.delete(name);
       throw new Error('没有下载完游戏资源，请检查网络后重试');
@@ -104,7 +104,9 @@ window.HallAssets = (() => {
           throw e;
         }),
       );
-    return jobs.get(id);
+    const pending = jobs.get(id);
+    if (!window.ArcadeLang?.en) return pending;
+    return Promise.all([pending, ArcadeLang.prepare(id)]).then(() => undefined);
   }
   function warm(id) {
     if (id && index[id]) prepare(id).catch(() => {});
@@ -147,7 +149,10 @@ window.HallAssets = (() => {
     if (!Object.hasOwn(extras, name)) throw new Error('未知组件');
     const [symbol, ...names] = extras[name];
     const tasks = names.map(file);
-    if (name === 'lesson') tasks.push(solver(key));
+    if (name === 'lesson') {
+      tasks.push(solver(key));
+      if (window.ArcadeLang?.en) tasks.push(ArcadeLang.prepare('lessons'));
+    }
     await deadline(Promise.all(tasks));
     if (typeof window[symbol] !== 'function') {
       for (const n of names) if (n.endsWith('.js')) resources.delete(n);
@@ -155,5 +160,14 @@ window.HallAssets = (() => {
     }
     return window[symbol];
   }
-  return { init, prepare, warm, extra, has: (id) => ready.has(id) };
+  function language(domain) {
+    const base = domain === 'base';
+    if (!base && !['arcade', 'party', 'tables', 'lessons'].includes(domain))
+      throw new Error('Unknown language pack');
+    const files = [file('en-' + domain + '.js')];
+    if (!base) files.push(file('en-' + domain + '.css'));
+    return deadline(Promise.all(files));
+  }
+  return { init, prepare, warm, extra, language,
+    has: (id) => ready.has(id) && (!window.ArcadeLang || ArcadeLang.has(id)) };
 })();

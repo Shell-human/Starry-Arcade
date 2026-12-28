@@ -17,7 +17,8 @@ const point=async(locator,fx=.5,fy=.5)=>{
   assert(b&&b.width>1&&b.height>1,'empty touch target');
   return [b.x+fx*b.width,b.y+fy*b.height];
 };
-const names=['小麦','北极星','南风','墨鱼','星光','夏天','云舟','橙子','小灰','一路','阿久','三月'];
+const english=process.env.UI_LANG==='en';
+const names=english?['Sky','Polaris','Breeze','Reef','Ember','June','Cloud','Orange','Dawn','Jet','Ivy','March']:['小麦','北极星','南风','墨鱼','星光','夏天','云舟','橙子','小灰','一路','阿久','三月'];
 async function seat(browser,device,index=0,opts={}){
   const phone=device!=='desktop';
   const [width,height]=dims[device];
@@ -71,7 +72,7 @@ async function seat(browser,device,index=0,opts={}){
     return metrics;
   };
   p.go=async()=>{
-    await p.goto(host);await p.fill('#home-name',opts.name||names[index%names.length]);
+    await p.goto(host+(english?'/?lang=en':''));await p.fill('#home-name',opts.name||names[index%names.length]);
   };
   p.open=async key=>{
     await p.hit('[data-game="'+key+'"]');
@@ -105,7 +106,7 @@ async function table(b,key,profiles,extra={}){
   const phase=x=>until(x=>Hub.getState().game.phase===x,x);
   const start=async()=>{
     if((await p.g()).phase==='lobby')await p.hit('.launch-btn');
-    else await p.hit('button:has-text("再来一局")');
+    else await p.hit(english?'button:has-text("Play again")':'button:has-text("再来一局")');
     await until(()=>!['lobby','ended'].includes(Hub.getState().game.phase));
   };
   const change=async id=>{

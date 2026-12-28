@@ -5,7 +5,7 @@ const options={
   spot:[['desktop','phone'],{mode:'点球决胜',stadium:'蓝调夜场'}],
   shoot:[['narrow'],{mode:'点球决胜',difficulty:'挑战',stadium:'青柠午后'}],
   field:[['phone','desktop'],{blue:'菱形中场',red:'3-5-2',stadium:'蓝调夜场'}],
-  extra:[['small','side'],{mode:'金球赛',offside:'关闭',limit:'45 秒',blue:'5-3-2',stadium:'海滨落霞'}],
+  extra:[['small','side'],{mode:'金球赛',offside:'不判越位',limit:'45 秒',blue:'5-3-2',stadium:'海滨落霞'}],
   solo:[['small'],{blue:'4-4-2',red:'菱形中场',stadium:'海滨落霞',tie:'点球决胜'}],
   direct:[['phone'],{mode:'点球决胜',difficulty:'标准',stadium:'海滨落霞'}],
   classic:[['desktop'],{difficulty:'标准',blue:'3-5-2',red:'4-4-2'}],

@@ -19,8 +19,14 @@ class Serpents(unittest.IsolatedAsyncioTestCase):
         g.start()
         return g
 
+    @staticmethod
+    def turn(g):
+        for pid, snake in g.snakes.items():
+            g.handle_raw(pid,dict(type="sn_input",angle=snake["angle"] + .25))
+
     async def test_ties_survive_room_order(self):
         g=self.game()
+        self.turn(g)
         p,q=g.snakes.values()
         for a in (p,q):
             a.update(shield=0,score=100)
@@ -37,6 +43,7 @@ class Serpents(unittest.IsolatedAsyncioTestCase):
 
     async def test_intercept(self):
         g=self.game()
+        self.turn(g)
         a,b=g.snakes.values()
         a.update(shield=0,segs=[[100,200],[100,194]])
         b.update(shield=0,segs=[[126-6*i,200] for i in range(12)])
@@ -49,6 +56,7 @@ class Serpents(unittest.IsolatedAsyncioTestCase):
 
     async def test_bank_and_lose(self):
         g=self.game(mode="bank")
+        self.turn(g)
         p,q=g.snakes.values()
         for a,n in [(p,10),(q,6)]:
             a.update(load=n,segs=[g.depots[0]])
@@ -64,6 +72,7 @@ class Serpents(unittest.IsolatedAsyncioTestCase):
 
     async def test_dot_fairness_and_capacity(self):
         g=self.game(mode="bank")
+        self.turn(g)
         p,q=g.snakes.values()
         p["segs"][0]=[100,101]
         q.update(load=9,target_len=89)

@@ -102,7 +102,7 @@ window.RoomUI=(()=>{
   }
   window.addEventListener('hall-sound-setting',updateSound);
   function preferences(){
-    open('preferences','声音与显示',`<h3>声音与显示</h3>${soundPrefs()}
+    open('preferences','声音与显示',`<h3>声音与显示</h3>${ArcadeLang.setting()}${soundPrefs()}
       <p class="sheet-note">设置保存在这台设备上。对局中可以随时点喇叭静音。</p>
       <button class="teal" onclick="Hub.closeModal()">完成</button>`);
     bindSound();
@@ -127,7 +127,7 @@ window.RoomUI=(()=>{
         ${!host&&lobby?tool('door','离开并让座','RoomUI.leaveSeat()'):''}
         ${document.fullscreenEnabled?tool('fullscreen',document.fullscreenElement?'退出全屏':'全屏游戏','RoomUI.fullscreen()'):''}
       </div>
-      ${soundPrefs()}
+      ${ArcadeLang.setting(s)}${soundPrefs()}
       <div class="sheet-bottom"><span data-ping></span><button class="sm sec" onclick="Hub.leaveRoom()">返回大厅</button></div>
       <p class="sheet-note">回大厅保留座位。输入房间码或打开原邀请，可以回到之前的房间。</p>`);
     bindSound();updatePing(ping);
@@ -186,7 +186,7 @@ window.RoomUI=(()=>{
         ${navigator.share&&window.isSecureContext?'<button class="sec" id="invite-share">分享</button>':''}
       </div>`);
     inviteStatus();
-    if($('#invite-share'))$('#invite-share').onclick=()=>navigator.share({title:'一起玩'+title,url}).catch(e=>{if(e.name!=='AbortError')H.toast('可以改用复制链接')});
+    if($('#invite-share'))$('#invite-share').onclick=()=>navigator.share({title:ArcadeLang.en?'Play '+ArcadeLang.t(title):'一起玩'+title,url}).catch(e=>{if(e.name!=='AbortError')H.toast('可以改用复制链接')});
     const qrEl=box.querySelector('#invite-qr'),create=box.querySelector('#make-ticket');
     try{
       const encoder=await HallAssets.extra('qrcode');
@@ -211,7 +211,7 @@ window.RoomUI=(()=>{
             </div>`);
           const link=modal.querySelector('a');
           link.href=modal.querySelector('img').src=png;
-          link.download='星夜-'+title+'-邀请卡.png';
+          link.download=ArcadeLang.en?'Starry-'+key+'-invite.png':'星夜-'+title+'-邀请卡.png';
         }catch{
           if(box.isConnected){
             create.disabled=false;create.textContent='重新制作';
@@ -293,12 +293,16 @@ window.RoomUI=(()=>{
       if(nodes.has(m.id))continue;
       const line=document.createElement('div');
       const sys=m.kind==='sys';
+      if(!sys)line.dataset.i18nSkip='';
+      else line.dataset.logGame=m.game_id||state()?.game_id||'';
       line.className='chat-line'+(sys?' sys':'');line.dataset.mid=m.id;
       const d=new Date(m.ts*1000);
       const hm=[d.getHours(),d.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':');
       line.innerHTML=sys?'• '+esc(m.text):`<span><b style="color:${esc(m.color)}">${esc(m.sender)}</b><time>${hm}</time></span>${esc(m.text)}`;
       box.appendChild(line);
+      if(sys)ArcadeLang.refresh(line);
     }
+    ArcadeLang.historyPacks(box);
     if(atEnd)box.scrollTop=box.scrollHeight;
     else if(anchor)box.scrollTop+=anchor.getBoundingClientRect().top-prior;
     if(!box.dataset.listen){

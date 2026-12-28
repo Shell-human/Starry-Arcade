@@ -206,7 +206,7 @@
       const {open,block,text,dot}=HallPrints;
       const ac=bmArena(s.map_id)[4],won=win.includes(S.you);
       const tied=mode==='stars'&&win.length>1;
-      let result='平局';
+      let result=g.winner?.cancelled?'本局不计分':'平局';
       if(won)result=tied?'并列第一':'本局获胜';
       else if(win.length)result=mode==='relay'?teamName[g.winner.team]+'胜出':'本局完成';
       open({key:'bomberman',accent:ac,info:()=>({

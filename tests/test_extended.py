@@ -3,6 +3,7 @@ import asyncio
 import unittest, json
 from games import get_factory, GAME_MAP
 from games.base import GameError
+from games.desk import _worker
 from core.hub import RoomManager
 NEW='chess mahjong guandan doudizhu gems island magic encrypto fibfinder pitparty hex icepop billiards drones webracing webtennis websoccer'.split()
 
@@ -12,11 +13,27 @@ async def wait_for_game(g,n=1):
         await asyncio.sleep(.01)
     raise AssertionError('timed out waiting for desk worker')
 
+
+async def wait_for_shutdown(tasks, *workers):
+    """Let cancelled drivers close their pipes before the test loop exits."""
+    async with asyncio.timeout(5):
+        for result in await asyncio.gather(*tasks, return_exceptions=True):
+            if isinstance(result, Exception):
+                raise result
+        for proc in workers:
+            # The final driver releases the reference before Node sees EOF.
+            # A worker still shared with another room must keep running.
+            if proc is not None and proc is not _worker.proc:
+                await proc.wait()
+
+
 async def ddz_round():
     r,p=RoomManager().create_room('doudizhu',get_factory('doudizhu'),'抹茶')
     r.add_player('柠檬');r.add_player('海盐');g=r.game
+    first_worker = None
     try:
         g.start();await wait_for_game(g)
+        first_worker = _worker.proc
         cur=g._active[0];pid=g._seats[cur];key=g.view(pid)['key']
         assert g.view(pid)['desk']['phase']=='bidding'
         assert all(len(g.view(p.id)['desk']['hand'])==17 and not g.view(p.id)['desk']['bottom'] for p in r.players)
@@ -41,7 +58,10 @@ async def ddz_round():
         g.start();await wait_for_game(g)
         assert g._state['result'] is None and g._state['round']==2
         assert not g.view(pid)['plays']
-    finally:r.cleanup();await asyncio.sleep(.02)
+    finally:
+        tasks, second_worker = tuple(g.tasks), _worker.proc
+        r.cleanup()
+        await wait_for_shutdown(tasks, first_worker, second_worker)
 
 class Rooms(unittest.IsolatedAsyncioTestCase):
     async def test_full_switch(self):
@@ -59,9 +79,10 @@ class Rooms(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(.06)
             for p in r.players:json.dumps(r.build_state(p.id),allow_nan=False)
             self.assertNotEqual(g.phase,'lobby')
+            tasks, worker = tuple(g.tasks), _worker.proc
             self.assertIsNone(mgr.safe_handle_message(r,h,{'type':'action','action':'back_to_lobby'}))
             for p in list(r.players[1:]):r.remove_player(p.id)
-            await asyncio.sleep(.05)
+            await wait_for_shutdown(tasks, worker)
         r.cleanup()
     async def test_hex_validation(self):
         r,h=RoomManager().create_room('hex',get_factory('hex'),'A')

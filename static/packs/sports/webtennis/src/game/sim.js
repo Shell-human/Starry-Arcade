@@ -4,7 +4,7 @@ import {BTN,COURT,CHARGE_MAX,DT,GRAVITY,PLAYER_ACC,PLAYER_DAMP,PLAYER_R,PLAYER_S
   WORLD_W,AFTERTOUCH_TICKS,AT_SIDE,AT_LIFT,SURFACES} from '../constants.js';
 import {clamp,norm,randRange} from '../util.js';
 import {maskToDir} from '../input.js';
-import {aiIntent,chase} from './ai.js';
+import {aiIntent} from './ai.js';
 import {awardPoint,setupServe} from './state.js';
 import {advanceBall,aimPoint,contact,launch,legal} from './flight.js';
 export {inSinglesCourt,inServiceBox} from './flight.js';
@@ -15,6 +15,8 @@ export function step(s,inputs=[]){
   s.tick++;
   if(s.phaseTimer>0)s.phaseTimer--;
   if(s.phase==='point'){
+    // A held button across the change of point is not another serve.
+    for(const p of s.players)if(p.human)p.prevMask=inputs[p.index]|0;
     if(!s.phaseTimer)setupServe(s);
   }else if(s.phase==='serve'&&!s.phaseTimer&&--s.serveLeft<=0){
     fault(s,'发球超时');
@@ -23,7 +25,7 @@ export function step(s,inputs=[]){
       if(p.cooldown>0)p.cooldown--;
       if(p.swing>0)p.swing--;
       if(!p.human){
-        p.charging=p.queued=p.strike=p.assisted=false;p.prevMask=0;
+        p.charging=p.queued=p.strike=p.guide=false;p.prevMask=0;
         return aiIntent(s,i);
       }
       return control(s,p,inputs[i]|0);
@@ -49,7 +51,7 @@ function control(s,p,mask){
   const dir=maskToDir(mask);
   const fire=!!(mask&(BTN.FIRE|BTN.SWITCH)),tap=fire&&!(p.prevMask&(BTN.FIRE|BTN.SWITCH));
   const lob=!!(mask&BTN.SWITCH);
-  p.prevMask=mask;p.assisted=!!(mask&BTN.AUTO);
+  p.prevMask=mask;p.guide=!!(mask&BTN.GUIDE);
   const a={...dir,aim:dir,swing:false,toss:false,power:0,lob};
   if(s.phase==='serve'&&s.server===p.index){
     if(!p.tossing){
@@ -67,7 +69,7 @@ function control(s,p,mask){
     return a;
   }
 
-  if(tap){
+  if(tap&&s.phase==='rally'&&s.lastHitter!==p.index){
     p.charging=true;p.charge=0;p.swing=0;
     p.aimX=p.aimY=p.aimTicks=0;
     p.lob=lob;
@@ -88,13 +90,9 @@ function control(s,p,mask){
     const avg=1-.72**Math.max(1,p.aimTicks);
     a.aim={x:p.aimX/avg,y:p.aimY/avg};a.lob=p.lob;a.power=p.charge;
   }
-  const practice=s.config.mode==='rally';
-  const auto=p.assisted&&s.phase==='rally'&&(!dir.x&&!dir.y||p.charging)&&s.tick-s.lastHitTick>=(practice?8:16);
-  if(auto){
-    a.guided=practice?.945:.735;
-    Object.assign(a,chase(s,p,a.guided));
-  }
-  else if(p.charging)a.x=a.y=0;
+  // C only displays a suggested contact position. Get into range by hand,
+  // then plant the feet and use the same stick to aim while winding up.
+  if(p.charging)a.x=a.y=0;
   return a;
 }
 function startToss(s,p){
@@ -138,7 +136,7 @@ function tryHit(s,p,intent){
 function movePlayer(s,p,a){
   if(s.phase==='serve'&&s.server===p.index){p.vx=p.vy=0;return}
   const surface=SURFACES[s.config.court];
-  const speed=PLAYER_SPEED*(a.guided||(p.human||s.config.mode==='rally'?1:p.ai.speed));
+  const speed=PLAYER_SPEED*(p.human||s.config.mode==='rally'?1:p.ai.speed);
   const inc=PLAYER_ACC*DT*surface.grip;
   if(Math.abs(a.x)+Math.abs(a.y)>.03){
     p.faceX=a.x;p.faceY=a.y;

@@ -71,8 +71,10 @@ class PartyStandings(unittest.IsolatedAsyncioTestCase):
     async def test_bomb_winner_can_leave_without_losing_their_row(self):
         room = self.open_room("bombparty", lives=1, kit=True)
         game = room.game
-        winner = room.players[1].id
-        game._explode(room.host_id, "超时")
+        game.order = [room.players[1].id, room.host_id]
+        winner = game._cur_pid()
+        game.handle_action(winner, "submit", {"word": game._answers(game.prompt_char)[0]})
+        game._explode(game._cur_pid(), "超时")
         self.assertEqual(game.winner["id"], winner)
         fresh = self.change_seats(room, {"color", "is_ai", "lives", "words"}, remove=winner)
         self.assertTrue(all(p["lives"] == 1 for p in fresh["players"]))

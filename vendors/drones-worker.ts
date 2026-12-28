@@ -47,6 +47,7 @@ export function create(info){
     const style=['balanced','rush','airswarm','balanced'][(info.seed+i)%4]
     return info.bots[i]?createAiState(style,info.level,info.seed+i):null
   })
+  const entered=ai.map(bot=>!!bot)
   tickFog(w)
   const rate=rulesOf(w).buildSpeed
   const plan=teams.map(()=>null)
@@ -156,12 +157,26 @@ export function create(info){
   }
 
 
+  function finish(seat:number,why:string){
+    // A garrison can repel a raid without a single order. Preserve the actual
+    // battle statistics but never turn an idle HQ into a winning commander.
+    const idle=seat<0?!entered.some(Boolean):!entered[seat]
+    winner=idle?-1:seat
+    reason=idle?'idle':why
+  }
+
   // Resolve flags before production on the next tick. A newly placed factory
   // inherits the flag without needing a second interaction from its owner.
   function simulate(input:Order[]=[]){
     if(winner!==null)return
     tips.fill('')
     const commands=humanCommands(input)
+    // Count accepted orders before adding AI commands or automatic placement.
+    // Camera movement, empty selections, stale orders and flags don't count.
+    for(const c of commands){
+      if(['attack','attackMove','produce','startBuilding','calldown'].includes(c.type))
+        entered[teams.indexOf(c.faction)]=true
+    }
     for(let i=0;i<teams.length;i++){
       const s=teams[i],pending=w.factions[s].pending
       if(ai[i]){
@@ -190,14 +205,13 @@ export function create(info){
       for(const l of w.objectives.uplinks)if(l.owner&&!l.contested)points[teams.indexOf(l.owner)]++
     }
     if(w.winner){
-      winner=w.winner==='draw'?-1:teams.indexOf(w.winner)
-      reason=w.fx.some(e=>e.type==='resign')?'resign':'hq'
+      finish(w.winner==='draw'?-1:teams.indexOf(w.winner),
+        w.fx.some(e=>e.type==='resign')?'resign':'hq')
       return
     }
     const seq=ranking()
     if(seq[0].points>=goal||w.tick>=limit){
-      reason=seq[0].points>=goal?'relay':'time'
-      winner=compare(seq[0],seq[1])===0?-1:seq[0].i
+      finish(compare(seq[0],seq[1])===0?-1:seq[0].i,seq[0].points>=goal?'relay':'time')
     }
   }
   // An eliminated commander cannot win on points. Ties are resolved by

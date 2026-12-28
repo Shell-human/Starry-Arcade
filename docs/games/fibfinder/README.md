@@ -1,6 +1,6 @@
 # 真假答案（fibfinder）
 
-3–12 人，无 AI。房主用 `set_options` 选择 `rounds` 为 2、4、6、8 题，默认 4 题。`deck` 可选综合 `mixed`、常识 `classic`、汉字 `word`、推理 `puzzle`、玩家专场 `table`。`finale` 可将末题真相和骗票得分同时翻倍。
+3–12 人，无 AI。房主用 `set_options` 选择 `rounds` 为 2、4、6、8 题，默认 4 题。`deck` 可选综合 `mixed`、常识 `classic`、文字 `word`、推理 `puzzle`、玩家专场 `table`。`finale` 可将末题真相和骗票得分同时翻倍。
 
 ## 源码与资源
 
@@ -20,6 +20,12 @@
 
 `answer_key` 归一化全角字符、标点和常用数字形式。冲突提示不得标出真相。`sessionStorage` 仅暂存本标签页当前 `serial` 的未交文本，交卷即清。其他玩家提交时只更新人数，保留原输入框和中文输入法状态。作者、真假、各人投票和增分到揭晓才放入 `history`。
 
+## Bluff Quiz · 双语界面
+
+Find the English prompts, answers and fallback bluffs in [english_quiz.py](../../../games/english_quiz.py). Whole-number spellings such as “forty-two” and “42” count as one answer. A game with no votes is a no contest. A played game with no points ends in a tie.
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。英文题目按常识、文字、推理和游戏四类组织，词语类使用英文拼写题。全局无人投票时不计胜负，有投票但无人得分时并列。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 三人局编相同假答案，核对笼统提示。测试跳过写作后备用项补齐。刷新前后草稿仅本人可见。
@@ -28,6 +34,7 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_radio_quiz.py'
 export HOST=http://127.0.0.1:15929 OUT=qa-results/fibfinder
 node qa/radio_quiz_play.cjs quiz

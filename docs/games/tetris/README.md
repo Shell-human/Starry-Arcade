@@ -24,11 +24,16 @@
 2. [浏览器预测](../../../static/js/block_input.js) 在服务器回包前预演操作。[操作与画面](../../../static/js/g_tetris.js) 发送 `Hub.sendRaw({type:"block_keys",round:g.round,seq:next,ops:["CW","L","P"]})`。`g` 为 `Hub.getState().game`。操作依次编号，`next` 必须紧接上次编号，同一包可有 1–48 步。`L R D CW CC H P` 分别对应左、右、下、顺转、逆转、暂存和落底。单人暂停另发 `block_pause`，经典对战选择对手另发 `block_target`，两者均带 `round`。
 3. `tetris_frame.state.players` 含各人的 `stats.seq`、活动块、预览队列及 `grid`。完整快照中 `grid` 是 200 个数的数组，实时帧中是 200 位数字串。按服务器确认号丢弃已处理操作后，重演剩余输入。重连清理旧帧和按键，以首个快照为准。[布局](../../../static/css/blocks.css) 同时覆盖操作、观战和回放。
 
+## 参赛判定
+
+自动下落和连续软降只改变落地时间。横移、旋转、暂存或硬降成功后才算参与摆放。只有自动下落或软降的玩家不能靠另一块场地先堆满拿到胜场。无人参赛时，[房间结算](../../../games/participation.py) 标记 `cancelled`，前端也跳过本地最佳成绩。
+
 ## 复测
 
 从项目根执行。浏览器测试使用 Playwright Core 和本机 Chrome，另开终端运行 `python3 run.py 15929`。
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_block_rounds.py'
 python3 qa/block_logic.py
 python3 qa/block_trials.py 1

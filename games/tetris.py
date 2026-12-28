@@ -10,6 +10,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from games.base import BaseGame, GameError
+from games.participation import NO_CONTEST, begin_play, podium, report
 from games.block_rules import KEYS, Stack, plan
 
 LOGGER = logging.getLogger("party-hub")
@@ -99,6 +100,7 @@ class TetrisGame(BaseGame):
         self.elapsed = self.since_broadcast = 0.0
         self.paused = False
         self.winner = None
+        begin_play(self)
         self.frame_count = 0
         self.phase = "playing"
         self.dirty = True
@@ -134,6 +136,9 @@ class TetrisGame(BaseGame):
         attack = s.key(key) if key else s.tick(dt)
         if rev == s.rev:
             return
+        # Gravity and an uninterrupted soft drop do not decide where to play.
+        if key and key != "D":
+            self.entered.add(pid)
         self.dirty = True
         if s.dead:
             self._lost(pid)
@@ -173,9 +178,12 @@ class TetrisGame(BaseGame):
             return
         self.phase = "ended"
         self.paused = False
+        leaders = podium(self, leaders)
         pid = leaders[0] if len(leaders) == 1 else None
         solo = len(self.stacks) == 1
-        if reason == "out":
+        if self.no_contest and reason != "error":
+            label = NO_CONTEST
+        elif reason == "out":
             if solo:
                 s = next(iter(self.stacks.values()))
                 label = (
@@ -199,7 +207,7 @@ class TetrisGame(BaseGame):
                 label = "时间到 · " + player.name + " 领先"
         else:
             label = f"时间到 · {len(leaders)} 人并列"
-        self.winner = {"id": pid, "ids": leaders, "name": label, "reason": reason}
+        self.winner = {"id": pid, "ids": leaders, "name": label, "reason": reason, **report(self)}
         # This report belongs to the participants in the finished round.
         # Later arrivals have no stack, and vacated seats still affect ranks.
         self.final_players = [self._player(p, False) for p in self.room.players]

@@ -26,9 +26,14 @@
 
 服务端先锁定 `moving`，再将起始时间和稀疏动画帧放入 `motion`。`PoolTable.expand()` 还原轨迹，`sample()` 插值，`resolve()` 最终裁定分数和归属。重连时按 `motion.at` 与 `Hub.now()` 对齐当前进度，无需重发。最近五杆完整回放只在当前页面保留，刷新前的已结束轨迹不会补回，服务端仍提供最近十条 `log`。
 
+## 开杆与计时
+
+[初始瞄准](../../../games/pool_plan.py) 从白球朝向球桌中央，斯诺克开球固定偏转 0.07 弧度避开彩球。对战时不会自动选目标球或袋口，练球时可主动选择推荐球路。超时算在回合数里，实际出杆另记在 `stats[座号].shots`。连续两次超时且对手也没出过杆时本局不计分。若对手已出杆，照常判其获胜。
+
 ## 从项目根目录复测
 
 ```sh
+python3 -m unittest discover -s tests -p "test_active_arcade.py"
 python3 -m unittest discover -s tests -p 'test_pool_arena.py'
 node qa/pool_guide.cjs
 ```

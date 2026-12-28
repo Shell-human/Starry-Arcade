@@ -37,6 +37,7 @@ class DronesGame(Match):
         if DronesGame.live >= 12:
             raise GameError("战场繁忙，请稍后再试")
         self.begin()
+        self.no_contest = False
         self.opponent()
         mode = self.options["terrain"]
         if mode == "random":
@@ -121,6 +122,10 @@ class DronesGame(Match):
                                 {"type": "battle", "rid": rid, "frame": view}, only=pid
                             )
                 if frame["winner"] is not None:
+                    if frame["reason"] == "idle":
+                        self.no_contest = True
+                        self.end(None, "未下达有效指令 · 本局不计分")
+                        break
                     reason = {
                         "time": "到时按存活、占点分、基地血量和击毁数依次决胜",
                         "hq": "总部被摧毁",

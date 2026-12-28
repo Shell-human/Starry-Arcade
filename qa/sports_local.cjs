@@ -1,13 +1,52 @@
 'use strict';
 const {run,table,wait,assert,print,feed,fits,resume,playReview,check,failure}=require('./arcade_local.cjs');
 const cv='canvas[data-sp=canvas]',stick='[data-sp=stick]',a0='[data-sp=act0]',a1='[data-sp=act1]';
+const english=process.env.UI_LANG==='en';
+
+// Run with UI_LANG=en to include a real switch in the lobby and a round trip
+// while scrubbing. Sample actual live game text, not chat or the room code.
+async function inspect(t){
+  if(!english)return;
+  await t.evaluate(async()=>{
+    if(!ArcadeLang.en)await ArcadeLang.set('en');
+    if(!ArcadeLang.en)throw Error('Missing English sports pack');
+    if(window.sportAudit)return;
+    const issues=new Set(),names=Hub.getState().players.map(p=>p.name);
+    const check=(value,kind)=>{
+      if(!ArcadeLang.en||!value||issues.size>=30)return;
+      let q=String(value);
+      for(const name of names)if(name)q=q.split(name).join('Player');
+      if(/\p{Script=Han}|·\s*·/u.test(q))issues.add(kind+': '+q.trim().slice(0,90));
+    };
+    const sample=()=>{
+      const stage=document.querySelector('#game-stage');
+      if(!stage||!ArcadeLang.en)return;
+      for(const line of stage.innerText.split('\n'))check(line,'UI');
+      for(const item of stage.querySelectorAll('[aria-label],[title]')){
+        check(item.getAttribute('aria-label'),'label');check(item.title,'title');
+      }
+    };
+    const ctx=CanvasRenderingContext2D.prototype;
+    for(const k of ['strokeText','fillText']){
+      const draw=ctx[k];
+      ctx[k]=function(text,...rest){
+        if(typeof text==='string')check(ArcadeLang.t(text),'canvas');
+        return draw.call(this,text,...rest);
+      };
+    }
+    setInterval(sample,400);
+    window.sportAudit=()=>{sample();return [...issues]};
+  });
+}
 async function room(b,key,profiles,prefs,extra){
   const ts=await table(b,key,profiles,extra),{p,all,start}=ts;
+  await all(inspect);
   const {engine}=await import('../static/packs/sports/sim.js'),r=await engine(key);
   for(const [name,v] of Object.entries(prefs)){
     const scope=p.locator('.sp-options [data-field="'+name+'"]');
-    const pick=((await scope.count())?scope:p.locator('.sp-options')).getByRole('button',{name:v,exact:true}).first();
-    await p.hit(pick);await p.until(v=>[...document.querySelectorAll('.sp-options button[aria-pressed=true]')].some(e=>e.innerText===v),v);
+    const label=english?await p.evaluate(v=>ArcadeLang.t(v,'arcade'),v):v;
+    const pick=((await scope.count())?scope:p.locator('.sp-options')).getByRole('button',{name:label,exact:true}).first();
+    await p.hit(pick);await p.until(v=>[...document.querySelectorAll('.sp-options button[aria-pressed=true]')].some(e=>e.innerText===v),label);
   }
   await p.snap('lobby',true);
   await all(async t=>{
@@ -60,10 +99,12 @@ async function room(b,key,profiles,prefs,extra){
       await t.underway();await t.snap('opening');await t.field();
     };
     t.rejoin=async()=>{
+      if(english)t.beforeRejoin=await t.evaluate(()=>sportAudit());
       const round=(await t.g()).round,old=t.synced;
       await resume(t,cv);assert.equal((await t.g()).round,round);
       await check(()=>t.synced>old,'sport_sync',7000);
       await t.underway();
+      await inspect(t);
     };
     t.hold=async(sel,up=false)=>{
       if(t.phone)await t.touch(up?'End':'Start',up?null:await t.pos(sel));
@@ -119,6 +160,18 @@ async function room(b,key,profiles,prefs,extra){
       await wait(140);
       await t.snap('seek',true);
       await print(t,key,t===p?1:2,'[data-sp-print]');
+      if(english){
+        const audit=await t.evaluate(async()=>{
+          const el=document.querySelector('.sp-film input'),at=el.value;
+          await ArcadeLang.set('zh');
+          const cn=document.querySelector('[data-clip="-2"]').innerText;
+          await ArcadeLang.set('en');
+          const en=document.querySelector('[data-clip="-2"]').innerText;
+          if(!el.isConnected||el.value!==at||cn===en)throw Error('Replay switch lost state');
+          return sportAudit();
+        });
+        assert.deepEqual([...(t.beforeRejoin||[]),...audit],[]);
+      }
       if(t===p&&process.env.FINISH_RELOAD){
         await resume(t,'.sp-result [data-sp-recover]');
         await t.hit('[data-sp-recover]');

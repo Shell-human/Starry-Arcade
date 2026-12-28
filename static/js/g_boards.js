@@ -8,6 +8,11 @@
     K: '帥', A: '仕', B: '相', N: '傌', R: '俥', C: '炮', P: '兵',
     k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒',
   };
+  // This canvas also draws old positions during replay. Redraw the exact
+  // visible frame, retaining the keyboard cursor and pending destination.
+  window.addEventListener('starry-language',()=>{
+    document.getElementById('xq-cv')?.refreshNotation?.();
+  });
   let xqSel = null;
   let gmHover = null;
   let shipIdx = 0, shipVertical = false, expandedFleet = false;
@@ -579,6 +584,7 @@
   function drawXiangqi(g, myTurn, animate = false) {
     const cv = document.getElementById('xq-cv');
     if (!cv) return;
+    cv.refreshNotation = () => drawXiangqi(g,myTurn);
     const ctx = sharpBoard(cv, 460, 510);
     const W = 460, Hh = 510, flip = g.my_side === 1;
     const cell = 46, ox = 46, oy = 48;
@@ -659,7 +665,7 @@
         ctx.stroke();
       }
     }
-    ctx.font='900 25px "STKaiti","KaiTi","Songti SC",serif';
+    ctx.font=window.ArcadeLang?.en?'700 21px Georgia,serif':'900 25px "STKaiti","KaiTi","Songti SC",serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     for(const [label,col] of [['楚 河',2],['漢 界',6]]){
       const x=ox+col*cell,y=oy+4.5*cell+1;

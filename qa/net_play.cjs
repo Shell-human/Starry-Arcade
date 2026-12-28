@@ -11,44 +11,45 @@ const config={
   pro:[['tablet'],{court:'海湾硬地',skill:'挑战'}],
 };
 async function play(b,kind){
+  const {buttons}=await import('./tennis_driver.mjs');
   const [profiles,params]=config[kind];
   const ts=await room(b,'webtennis',profiles,params),{p,q,all}=ts;
   const opts=p.model.opts,rally=opts.mode==='rally';
   console.log(kind,opts.court,opts.mode);
-  const off=async t=>{
-    if(!t.active)return;
-    if(t.phone)await t.touch('End');
-    else for(const code of t.active)await t.keyboard.up(code);
-    t.active=null;
-  };
-  const shot=async(t,{toward=0,lob=false}={})=>{
+  const press=async(t,mask)=>{
+    if((t.active||0)===mask)return;
     const wide=await t.evaluate(()=>{let c=document.querySelector('canvas[data-sp=canvas]');return c.width>1.1*c.height});
-    const dir=toward*(t.uid===0?1:-1);
-    const action=lob?a0:a1;
-    const keys=[];
+    const sign=t.uid===0?1:-1;
+    const dx=sign*(+!!(mask&8)-!!(mask&4)),dy=sign*(+!!(mask&2)-!!(mask&1));
+    const [x,y]=wide?[-dy,dx]:[dx,dy];
     if(t.phone){
-      if(dir)await t.pads([[stick,wide?.5:.5+dir*.32,wide?.5+dir*.32:.5,1],[action,.5,.5,2]]);
-      else await t.hold(action);
+      if(t.active)await t.touch('End');
+      const pads=[];
+      if(x||y)pads.push([stick,.5+x*.32,.5+y*.32,1]);
+      if(mask&48)pads.push([mask&32?a0:a1,.5,.5,2]);
+      if(pads.length)await t.pads(pads);
     }else{
-      if(dir)keys.push(wide?(dir>0?'ArrowDown':'ArrowUp'):(dir>0?'ArrowRight':'ArrowLeft'));
-      keys.push(lob?'k':'Space');
-      for(const code of keys)await t.keyboard.down(code);
+      const keys=[x<0?'a':x>0?'d':null,y<0?'w':y>0?'s':null,mask&32?'k':mask&16?'Space':null].filter(Boolean);
+      for(const code of t.keys||[])if(!keys.includes(code))await t.keyboard.up(code);
+      for(const code of keys)if(!(t.keys||[]).includes(code))await t.keyboard.down(code);
+      t.keys=keys;
     }
-    t.active=keys;
+    t.active=mask;
   };
+  const off=t=>press(t,0);
   if(kind==='teach'){
-    await p.hit('[data-sp=guide]');assert.equal(await p.locator('[data-sp=guide]').innerText(),'手动');
+    await p.hit('[data-sp=guide]');assert.equal(await p.locator('[data-sp=guide]').getAttribute('aria-pressed'),'false');
     await p.hit('[data-sp=guide]');
   }
   if(kind==='first'){
-    await p.keyboard.press('c');await p.swait(s=>!s.players[0].assisted,'manual');
-    await p.keyboard.press('c');await p.swait(s=>s.players[0].assisted,'guided');
+    await p.keyboard.press('c');await p.swait(s=>!s.players[0].guide,'manual');
+    await p.keyboard.press('c');await p.swait(s=>s.players[0].guide,'guided');
     const y=p.model.s.players[0].y;
     await p.keyboard.down('ArrowRight');await wait(420);
     assert.equal(p.model.s.players[0].y,y);
     await p.keyboard.up('ArrowRight');
     await p.keyboard.press('Space',{delay:60});await p.swait(s=>s.players[0].tossing,'toss');
-    await p.until(()=>document.querySelector('[data-sp=act1]')?.textContent==='再按');
+    await p.until(()=>document.querySelector('[data-sp=act1]')?.textContent===ArcadeLang.t('再按'));
     await p.swait(s=>s.tick-s.players[0].tossAt>=19,'toss timing');
     await p.snap('toss');
     await p.swait(s=>s.tick-s.players[0].tossAt>=29,'apex');
@@ -62,7 +63,7 @@ async function play(b,kind){
     await p.snap('fault');await p.swait(s=>s.points[1]===1,'double fault',14400);
     assert.equal(p.events.fault,2);await p.snap('double');
   }
-  let then=0,tc=0;
+  let then=0;
   const snaps=new Set(),st=Date.now();
   const photo=async label=>{
     if(snaps.has(label))return;
@@ -90,27 +91,12 @@ async function play(b,kind){
     }
     await all(async t=>{
       const s=t.model.s,i=t.uid;
-      const mine=s.players[i];
-      const hit=Math.max(0,s.tick-(s.lastHitTick||s.tick));
-      const shouldServe=s.phase==='serve'&&s.server===i;
-      const incoming=s.phase==='rally'&&s.lastHitter!==i;
-      if(t.active&&!incoming&&!shouldServe){await off(t);return}
-      if(t.active)return;
-      if(shouldServe){
-        await shot(t);
-        if(s.players[i].tossing)await t.snap('serve');
-      }else if(incoming&&hit>=12){
-        // Keep two players playing for long enough to see a rally, then
-        // leave an opening on one side. Distinguish the active receiver.
-        if((kind==='net'||kind==='pair')&&i===1&&s.rallyLength>=3)return;
-        const aim=s.players[1-i].x>294?-1:1;
-        const lob=(kind==='duo'&&s.tick>2200&&s.tick<2500)||(kind==='first'&&tc===1)||
-          (kind==='pair'&&s.rallyLength===2);
-        await shot(t,{toward:rally?0:aim,lob});tc++;
-        if(!rally){
-          await check(()=>t.inputs.some(m=>(m&12)===(aim<0?4:8)),t.device+' direction',800);
-        }
-      }
+      // Each receiving player actually runs to the guide and stops before
+      // aiming. In a two-player match leave an opening after a few returns.
+      if((kind==='net'||kind==='pair')&&i===1&&s.phase==='rally'&&s.rallyLength>=3)return off(t);
+      const lob=(kind==='duo'&&s.tick>2200&&s.tick<2500)||
+        ((kind==='first'||kind==='pair')&&s.rallyLength===2);
+      await press(t,buttons(s,i,lob?'lob':'smart'));
       if(s.phase==='serve'&&s.server!==i&&kind==='pair'&&!then){
         then++;
         const xy=await t.pos(cv,.63,.6);
@@ -128,6 +114,9 @@ async function play(b,kind){
   }
   await all(off);
   const r=(await p.g()).result;assert(r,'finish');
+  assert(!r.noContest);
+  assert(p.inputs.some(m=>(m&15)!==0),'ran to the incoming ball');
+  assert(p.inputs.some(m=>(m&48)!==0),'swung the racket');
   if(rally){
     assert.equal(r.winner,-1);assert(r.duet);assert.equal(r.last.tick,3600);
     assert.equal(r.scores.reduce((v,n)=>v+n,0),p.events.valid);

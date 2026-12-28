@@ -8,6 +8,7 @@ import math
 import random
 
 from .arena_base import GameError, Match, now, num
+from .participation import NO_CONTEST
 
 HEIGHT = 12.72
 D = 0.8660254
@@ -233,6 +234,7 @@ class IceGame(Match):
 
     def start(self):
         self.begin()
+        self.no_contest = False
         o = self.options
         self.formation = (
             random.choice(["full", "arch", "peaks"]) if o["formation"] == "random" else o["formation"]
@@ -257,6 +259,12 @@ class IceGame(Match):
             return
         self.elapsed = round(max(0, self.options["duration"] - max(0, self.until - now()) / 1000), 2)
         self.paused_at = 0
+        # An untouched board can outlive a playing opponent. Require a shot
+        # before awarding survival, and don't turn an empty round into a tie.
+        if i is not None and (not any(b["shots"] for b in self.boards)
+                              or (i >= 0 and not self.boards[i]["shots"])):
+            self.no_contest = True
+            i, reason = None, NO_CONTEST
         super().end(i, reason)
         if len(self.seats) == 1 and i == 0:
             self.winner["name"] = reason + " · " + str(self.boards[i]["score"]) + " 分"
@@ -269,7 +277,13 @@ class IceGame(Match):
             self.end(-1, "时间到，挑战结束")
             return
         top = max(map(rank, self.boards))
-        ids = [i for i, b in enumerate(self.boards) if rank(b) == top]
+        leaders = [i for i, b in enumerate(self.boards) if rank(b) == top]
+        ids = [i for i in leaders if self.boards[i]["shots"]]
+        # Removing an idle seat cannot turn a tie into an outright win.
+        if not ids or (len(leaders) > 1 and len(ids) == 1):
+            self.no_contest = True
+            self.end(None, NO_CONTEST)
+            return
         if len(ids) == 1:
             self.end(
                 ids[0],

@@ -35,7 +35,7 @@
   const isSnook=g=>g.options.rules==='snooker';
   const practice=g=>g.options.rules==='practice';
   const ballName=(n,g)=>!n?'白球':isSnook(g)?(n<=15?'红':snames[n-16])+'球':n+' 号';
-  const text=(el,t)=>{if(el&&el.textContent!==String(t))el.textContent=t};
+  const text=(el,t)=>{if(el&&(window.ArcadeLang?.source?.(el)??el.textContent)!==String(t))el.textContent=t};
   const playerTurn=m=>m.g.phase==='playing'&&m.g.turn===m.me&&!m.g.moving;
   const ready=m=>playerTurn(m)&&m.wait<performance.now()&&m.active();
   function objective(g){
@@ -556,7 +556,7 @@
     const last=tape.at(-1);
     open({key:'billiards',accent:'#ffdc96',info:names=>({
       frame:labels[g.options.rules],label:P.palettes[palette][0]+' · '+g.shots+' 杆',
-      result:practice(g)?(names?g.labels[me]+' · ':'')+g.message:g.winner?.id?name(names,g.seats.indexOf(g.winner.id))+' 获胜':'平分',
+      result:g.winner?.cancelled?'本局不计分':practice(g)?(names?g.labels[me]+' · ':'')+g.message:g.winner?.id?name(names,g.seats.indexOf(g.winner.id))+' 获胜':'平分',
       detail:'进袋 '+g.stats[me].pots+' 球 · 犯规 '+g.stats[me].fouls+' 次 · 最佳连杆 '+g.stats[me].best+(isSnook(g)?' 分':' 球')
     }),draw(c,w,h,names){
       const cv=document.createElement('canvas');

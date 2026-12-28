@@ -65,7 +65,7 @@ def create_app() -> web.Application:
 
     # ---------- Health & Static ----------
     async def health(_req: web.Request) -> web.Response:
-        return web.json_response({"ok": True, "rooms": len(mgr.rooms), "version": "4.3.1"})
+        return web.json_response({"ok": True, "rooms": len(mgr.rooms), "version": "4.4.0"})
 
     index = register_text_assets(app.router, STATIC_DIR)
 
@@ -92,7 +92,8 @@ def create_app() -> web.Application:
         game_id = str(body.get("game") or "").strip()
         if game_id not in GAME_MAP or GAME_MAP[game_id].get("client_only"):
             return web.json_response({"error": "游戏不存在"}, status=400)
-        name = clean_name(body.get("name"), "房主")
+        lang = "en" if body.get("lang") == "en" else "zh"
+        name = clean_name(body.get("name"), "Host" if lang == "en" else "房主")
         if not isinstance(body.get("options", {}), dict):
             return web.json_response({"error": "设置格式错误"}, status=400)
         options: Dict[str, Any] = dict(body.get("options") or {})
@@ -100,7 +101,7 @@ def create_app() -> web.Application:
             options["subgame"] = str(body["subgame"])
         try:
             factory = get_factory(game_id)
-            room, player = mgr.create_room(game_id, factory, name, options=options)
+            room, player = mgr.create_room(game_id, factory, name, options=options, content_lang=lang)
             return web.json_response({
                 "code": room.code,
                 "player_id": player.id,
@@ -112,7 +113,7 @@ def create_app() -> web.Application:
             return web.json_response({"error": str(e)}, status=400)
         except Exception as e:
             logger.error("create failed: %s\n%s", e, traceback.format_exc())
-            return web.json_response({"error": f"创建失败: {e}"}, status=500)
+            return web.json_response({"error": "创建失败，请稍后再试"}, status=500)
 
     async def api_join(req: web.Request) -> web.Response:
         try:
@@ -122,7 +123,7 @@ def create_app() -> web.Application:
         except Exception:
             return web.json_response({"error": "请求格式错误"}, status=400)
         code = str(body.get("code") or "").strip().upper()
-        name = clean_name(body.get("name"), "玩家")
+        name = clean_name(body.get("name"), "Player" if body.get("lang") == "en" else "玩家")
         if not code:
             return web.json_response({"error": "请输入房间码"}, status=400)
         room = mgr.get(code)
@@ -169,6 +170,7 @@ def create_app() -> web.Application:
             return web.json_response({"exists": False}, status=404)
         return web.json_response({
             "exists": True,
+            "content_lang": room.content_lang,
             "code": room.code,
             "game_id": room.game_id,
             "game_name": room.game.name,

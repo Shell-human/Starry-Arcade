@@ -55,7 +55,7 @@ class SportsProtocol(unittest.IsolatedAsyncioTestCase):
     def raw(self, game, seat, mask):
         return game.handle_raw(seat, {"type": "sport_input", "round": game.token, "mask": mask})
 
-    async def test_field_wait_for_both_then_handoff(self):
+    async def test_field_wait_for_both_then_release_on_disconnect(self):
         g, (p, q) = self.session("websoccer")
         self.assertEqual(g.command(time.monotonic())[1], -1)
         self.raw(g, p, 18)
@@ -65,11 +65,11 @@ class SportsProtocol(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(g.command(now)[1], (3 << 24) | 18 | (33 << 6))
         g.room.get_player(q).connected = False
         g.on_disconnect(q)
-        self.assertEqual(g.command(now + 0.8)[1], (3 << 24) | 18)
-        self.assertEqual(g.command(now + 3)[1], 3 << 24)
+        self.assertEqual(g.command(now + 0.8)[1], (1 << 24) | 18)
+        self.assertEqual(g.command(now + 3)[1], 0)
         self.assertEqual(g.command(now + 8)[1], 0)
         self.raw(g, p, 18)
-        self.assertEqual(g.command(time.monotonic())[1], (3 << 24) | 18)
+        self.assertEqual(g.command(time.monotonic())[1], (1 << 24) | 18)
         g.room.get_player(q).connected = True
         self.raw(g, q, 16)
         self.assertEqual(g.command(time.monotonic())[1], (3 << 24) | 18 | (16 << 6))

@@ -344,7 +344,7 @@
     else if(m.steady)text='点按瞄准 · 按发射键出手';
     else text=badge(a);
     const e=m.q('.ic-hint');
-    if(e.textContent!==text)e.textContent=text;
+    if((window.ArcadeLang?.source?.(e)??e.textContent)!==text)e.textContent=text;
     if(e.dataset.tone!==tone)e.dataset.tone=tone;
   }
   function update(m){
@@ -352,7 +352,7 @@
     const rescue=g.options.mode==='rescue',duel=g.options.mode==='attack'&&g.seats.length>1;
     const put=(sel,txt)=>{
       const el=q(sel);
-      if(el.textContent!==String(txt))el.textContent=txt;
+      if((window.ArcadeLang?.source?.(el)??el.textContent)!==String(txt))el.textContent=txt;
     };
     put('.ic-score b',a.score);
     const stars='★'.repeat(a.freed)+'☆'.repeat(3-a.freed);

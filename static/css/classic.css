@@ -9,6 +9,8 @@
 .pt-wrap{--mid:#bdd0e9;--warm:#ffe3a3;--pt-rule:1px solid #b8caf82e;max-width:1270px;padding-top:15px;overflow-wrap:anywhere}
 .pt-wrap .room-bar{display:grid;grid-template-columns:auto 1fr auto auto;gap:13px}
 .pt-wrap .room-bar strong{font-size:18px;text-align:left}
+.pt-wrap .pt-controls{display:flex;align-items:center;gap:6px}
+@media(max-width:450px){.pt-wrap .pt-controls .lang-switch{padding-inline:8px}.pt-wrap .room-bar>small{display:none}.pt-wrap .room-bar:has(.pt-controls){grid-template-columns:auto 1fr auto}}
 .pt-wrap small{color:var(--mid);font-size:13px;line-height:1.65}
 .pt-grid{display:grid;grid-template-columns:minmax(0,.81fr) minmax(0,1fr) minmax(0,1.02fr);grid-template-areas:"dice wheel group" "coin wheel group" "timer wheel group";gap:14px;align-items:start}
 .pt-grid>section{scroll-margin-top:70px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;position:relative;align-content:start;min-width:0;padding:19px;border:var(--pt-rule);border-radius:20px;box-shadow:inset 0 1.5px #bbdbff0a,0 8px 18px #04091c14;background:radial-gradient(ellipse at 50% -42%,#3b598b5e,transparent 70%),linear-gradient(140deg,#172640,#121d34);text-align:center}

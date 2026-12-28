@@ -6,6 +6,7 @@ import json
 import math
 
 from .arena_base import NODE, VENDOR, GameError, Match, logger, now, num
+from .participation import NO_CONTEST
 from .pool_plan import aim_info, free, layout, plan, respot, setup_hand, white
 
 POOL_SLOTS = None
@@ -107,6 +108,7 @@ class PoolGame(Match):
             mode = self.options["rules"] = "short"
             self.room.add_log("对手已入座，练习结束，切换为三球抢二")
         self.begin()
+        self.no_contest = False
         self.mode = mode
         if mode != "practice":
             self.opponent()
@@ -215,7 +217,13 @@ class PoolGame(Match):
         self.turn = 1 - t
         self.hand = self.mode != "snooker" and self.options["fouls"] == "place"
         if stats["stalls"] >= 2:
-            self.end(1 - t, "连续两次未出杆")
+            # The shot clock counts misses as turns, not actual strokes.
+            # Two absent players must not hand a win to the second seat.
+            if self.stats[1 - t]["shots"]:
+                self.end(1 - t, "连续两次未出杆")
+            else:
+                self.no_contest = True
+                self.end(None, NO_CONTEST)
         elif final_black:
             self.settle_black()
         if self.phase == "playing" and self.shots >= TURN_CAP:

@@ -57,7 +57,8 @@ for(const plan of ['timeout','cpu','trained']){
   let saves=0,out=0,goals=0,early=0,tie=0,extra=0,wins=0,off=0,turns=0,ticks=0;
   for(let j=0;j<n;j++){
     const seed=j*37071+12983,opts={mode:'penalties',difficulty,seed};
-    const s=r.create(opts),k=j%2;
+    const k=j%2;
+    const s=r.create({...opts,humans:[0,1].map(i=>plan==='timeout'||(plan!=='cpu'&&i===k))});
     let previous=0,finishes=0;
     while(s.phase!=='fulltime'&&s.tick<60*180){
       const cmd=plan==='timeout'?3<<24:plan==='cpu'?0:bot(s,k,plan);

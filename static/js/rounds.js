@@ -12,6 +12,7 @@ window.showMyRounds = (() => {
     ahead: ['领先', 'sun'],
     limit: ['超时', 'steel'],
     tie: ['平局', 'lilac'],
+    assisted: ['辅助局', 'lilac'],
     done: ['已完成', 'steel'],
   };
   const colors = { sun: '#ffe49d', mint: '#8ef6d9', lilac: '#e0caff', steel: '#c6d6f1' };
@@ -131,7 +132,7 @@ window.showMyRounds = (() => {
       .reverse()
       .map((k) => art(k))
       .join('')}</div>
-     <p><strong>${rows.length}</strong> 局 <span>·</span> ${games} 款 <span>·</span> ${span}</p></div>
+     <p><strong>${rows.length} 局</strong> <span>·</span> ${games} 款 <span>·</span> ${span}</p></div>
      <div class="rounds-toolbar">${select}
        <button type="button" class="teal" data-rounds-share>${icon('ticket')} 生成纪念票</button></div>
      <p role="status" class="sheet-note" data-rounds-status></p>
@@ -276,10 +277,10 @@ window.showMyRounds = (() => {
       }
       text(c, two(row.i), 133, y, 28, 800, '#53667b', 'center', 78);
       tile(row.key, 195, y - 39, 78);
-      text(c, name(row.key), 299, y, 37, 800, '#172d4c', 'left', 278);
-      text(c, lengthText(row.seconds), 769, y, 28, 650, '#425670', 'right', 190);
+      text(c, name(row.key), 299, y, ArcadeLang.en ? 29 : 37, 800, '#172d4c', 'left', 292);
+      text(c, ArcadeLang.t(lengthText(row.seconds),''), 769, y, 28, 650, '#425670', 'right', 164);
       block(c, 797, y - 31, 176, 62, 31, tint);
-      text(c, label, 885, y, 30, 800, ink, 'center', 161);
+      text(c, ArcadeLang.t(label,''), 885, y, ArcadeLang.en ? 25 : 30, 800, ink, 'center', 164);
     }
     rule(h - 149);
     text(c, '星夜游戏厅', 100, h - 103, 29, 800, '#274363');
@@ -299,7 +300,7 @@ window.showMyRounds = (() => {
       if (!current(m) || task !== m.seq) return;
       m.host.innerHTML = `<h3>对局纪念票</h3><div class="rounds-preview"><img alt="我的对局纪念票">
        <div><p class="sheet-note">图片在本机绘制，不含昵称、房间号或聊天。手机可长按保存。</p>
-       <a class="save-print" download="星夜-对局纪念票.png">保存图片</a>
+       <a class="save-print" download="${ArcadeLang.en?'Starry-rounds.png':'星夜-对局纪念票.png'}">保存图片</a>
        <button type="button" class="sec" data-rounds-back>返回记录</button><p class="sheet-note" role="status" data-rounds-status></p></div></div>`;
       m.host.querySelector('img').src = m.host.querySelector('a').href = data;
       m.panel.scrollTop = 0;

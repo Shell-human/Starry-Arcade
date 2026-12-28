@@ -25,7 +25,7 @@
 docker compose run --rm --no-deps arcade python qa/public.py --self-test
 ```
 
-此命令使用同一镜像内部的随机回环端口，自动创建测试房间、补足玩家、切换并开局，结束时销毁临时实例。运行中的服务可以单独检查页面和文件，以下命令不会创建房间。
+此命令使用同一镜像内部的随机回环端口，分别创建中文房间和英文房间、补足玩家、切换并开局，结束时销毁临时实例。运行中的服务可以单独检查页面和文件，以下命令不会创建房间。
 
 ```sh
 docker compose exec -T -e HOST=http://127.0.0.1:8084 arcade python qa/public.py --static-only

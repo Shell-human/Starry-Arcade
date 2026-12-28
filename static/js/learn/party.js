@@ -253,8 +253,10 @@
   });
 
   add('bombparty', '连续接上两棒', (t) => {
-    const words = ['空手', '山水', '星空', '云朵', '水手', '风车'];
-    const chain = [t.odd ? '火山' : '海星'];
+    // Keep both solutions in the same positions and compare actual letters.
+    const en = !!window.ArcadeLang?.en;
+    const words = en ? ['nest','goat','rain','moon','tree','bird'] : ['空手', '山水', '星空', '云朵', '水手', '风车'];
+    const chain = [en ? (t.odd ? 'frog' : 'star') : (t.odd ? '火山' : '海星')];
     const path = t.odd ? [1, 4] : [2, 0];
     t.prompt('上一词的最后一个字，必须是下一个词的第一个字。用词卡接两棒。');
     t.set('<div class="ls-chain"></div>' + group(words, 3, 'ls-agents'));

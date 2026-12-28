@@ -20,6 +20,12 @@
 
 `speaking_order` 在空白模式避开让空白牌首位发言。主持操作必须核对当前发言人和轮次。未收齐时只展示进度和 `my_vote`，结算只显示票数分布。被淘汰者可公开身份，其他人的词到整局结束才揭晓。本人词卡和笔记在 30 秒到期、切后台、断线恢复或换阶段时收起。
 
+## Undercover · 双语界面
+
+English word pairs live in WORD_PACKS in [english_friends.py](../../../games/english_friends.py). A blank card may make a final guess. Spelling comparisons ignore case, spacing and punctuation. Other players never receive your word before the reveal.
+
+房间 `content_lang` 在创建时确定，切换界面不更换题库。四套主题词库按房间语言抽取。英文发言防泄题和空白牌反猜统一忽略大小写、空格和标点。描述里的独立词算泄题，单词的一部分不算。例如密词是 ice 时，可以用 nice 描述，不能写 I-C-E。 译文见 [party.js](../../../static/js/i18n/party.js)，英文布局见 [en_party.css](../../../static/css/en_party.css)。
+
 ## 复测
 
 1. 四人局试直说原词、合法描述、改票、平票和房主提前投票。核查对手视图没有他人的词和个人票。
@@ -28,6 +34,7 @@
 在项目根运行规则测试。另开终端按[项目说明](../../../README.md)启动本机服务，浏览器用例需要 Chrome、Node.js 和 `playwright-core`。以下命令假设服务由 `python3 -B run.py 15929` 启动。`EXPIRE=1` 会验证一次 30 秒自动收起。
 
 ```sh
+python3 -B -m unittest discover -s tests -p 'test_party_language.py'
 python3 -B -m unittest discover -s tests -p 'test_mystery.py'
 python3 -B -m unittest discover -s tests -p 'test_social_rounds.py'
 export HOST=http://127.0.0.1:15929 OUT=qa-results/undercover

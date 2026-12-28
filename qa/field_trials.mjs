@@ -13,7 +13,7 @@ for(const mode of process.argv.slice(3).length?process.argv.slice(3):['classic']
     const vs=i%2?key:names[(names.indexOf(key)+i+1)%names.length];
     const bucket=mode+'-'+key;
     const totals=groups[bucket]??={matches:0,score1:0,score2:0,ties:0,nil:0,pk:0,goal:0,play:0,mid:0,time:0,save:0,shots:0,touch:0,kick:0,slide:0,restart:0,off:0,own:0};
-    const options={mode,difficulty,seed:89997+16123*games,formations:[key,vs],blue:key,red:vs,offside:i%5!==3,halfSeconds:30,limit:60};
+    const options={mode,difficulty,seed:89997+16123*games,formations:[key,vs],blue:key,red:vs,offside:i%5!==3,halfSeconds:30,limit:60,humans:[false,false]};
     const s=r.create(options);
     let running=null,active=0,goals=0;
     const inspect=e=>{

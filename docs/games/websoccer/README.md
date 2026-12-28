@@ -21,15 +21,25 @@
 
 [操作层](../../../static/js/g_sports.js) 发送 `sport_input`，方向占低四位，主动作 16，副动作 32。`sport_frame` 每帧推进两个 60 Hz 模拟步。轻点按 [球门布局](../../../static/packs/sports/websoccer/src/render/spot.js) 换算坐标，用 [点球逻辑](../../../static/packs/sports/websoccer/src/game/penalty.js) 的 `AIM_STEP` 和 `HAND_STEP` 估算松键时机，收到确认后微调。转屏、换人主罚和方向输入都会中断自动定位。`strikeWindow` 共用力度、飞行时间和散布范围，最佳力度区间为 18–32 模拟步，预览不使用随机误差方向。
 
-`game.result.pk` 是点球比分。单独玩点球时 `scores` 也是点球比分，场上比赛转点球则 `scores` 仍保留原比分。胜负按 `winner` 读取，−1 表示平局。
+`game.result.pk` 是点球比分。单独玩点球时 `scores` 也是点球比分，场上比赛转点球则 `scores` 仍保留原比分。胜负按 `winner` 读取，−1 且 `noContest` 为假时表示平局。
 
 [场上提示与镜头](../../../static/packs/sports/websoccer/src/render/renderer.js)、[球场](../../../static/packs/sports/websoccer/src/render/pitch.js)、[球员](../../../static/packs/sports/websoccer/src/render/sprites.js)、[布局](../../../static/css/sports.css)、[回放](../../../static/js/sports_review.js) 和 [原作许可](../../../static/packs/sports/websoccer/LICENSE)。
+
+## 控球与参赛判定
+
+受控球员不会在松开摇杆后自动追球。队友仍会跑位，门将仍会解围。换边、重开球和下一轮点球前要重新按键，断线时清空滞留的按键，电脑不会接替真人。
+
+方向操作、传射、滑铲和点球扑救都会被裁判记录到 `game.result.entered`。仅靠门将解围或对方乌龙取得领先的挂机队伍不能获胜。场上比分保留，`noContest` 为真时跳过战绩。可用 [模拟回归](../../../qa/active_sports.mjs) 复测。
+
+[英文词表](../../../static/js/i18n/sports.js) 和 [回放](../../../static/js/sports_review.js) 共享比赛术语。可在对局或回放中切换中英文，复测时同时检查球员昵称、回放进度和导出的图片。
 
 ## 复测
 
 从项目根运行，浏览器脚本使用 Playwright Core 和本机 Chrome。在另一终端启动 `python3 run.py 15929`。
 
 ```sh
+node qa/active_sports.mjs
+UI_LANG=en node qa/foot_play.cjs tap field
 python3 -m unittest discover -s tests -p 'test_sports.py'
 node qa/arcade_focus.cjs websoccer
 node qa/soccer_rules.mjs
