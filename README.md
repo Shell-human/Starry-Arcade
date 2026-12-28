@@ -58,60 +58,70 @@ Captured live from **Starry Arcade v4.4.0** running in a standard web browser—
     <td width="50%" align="center" valign="top">
       <a href="docs/games/webracing/README.md"><img src="docs/preview/game-webracing.jpg" width="100%" alt="Tabletop Racer 桌面飞车 multiplayer browser chase-camera miniature racing game"></a><br>
       <strong><a href="docs/games/webracing/README.md">Tabletop Racer · 桌面飞车</a></strong><br>
-      <sub>Chase-camera drift racing on 6 tracks · 车后视角迷你赛道漂移竞速</sub>
+      <sub>Chase-camera drift racing on 6 tracks</sub><br>
+      <sub>车后视角迷你赛道漂移竞速</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/pitparty/README.md"><img src="docs/preview/game-pitparty.jpg" width="100%" alt="Split Kart 分屏卡丁车 3D multiplayer browser kart racing with drift boost and pedals"></a><br>
       <strong><a href="docs/games/pitparty/README.md">Split Kart · 分屏卡丁车</a></strong><br>
-      <sub>3D kart racing with drift boost &amp; items · 3D 卡丁车漂移蓄能道具赛</sub>
+      <sub>3D kart racing with drift boost &amp; items</sub><br>
+      <sub>3D 卡丁车漂移蓄能道具赛</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/billiards/README.md"><img src="docs/preview/game-billiards.jpg" width="100%" alt="3D Pool 3D 台球 multiplayer Three.js browser billiards game with spin dial and cue view"></a><br>
       <strong><a href="docs/games/billiards/README.md">3D Pool · 3D 台球</a></strong><br>
-      <sub>Three.js 3D billiards with spin dial &amp; cue view · 3D 台球瞄准走位与杆法</sub>
+      <sub>Three.js 3D billiards with spin dial &amp; cue view</sub><br>
+      <sub>3D 台球瞄准走位与杆法控制</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/artillery/README.md"><img src="docs/preview/game-artillery.jpg" width="100%" alt="Wind Artillery 弹弹堂 multiplayer browser turn-based wind artillery battle"></a><br>
       <strong><a href="docs/games/artillery/README.md">Wind Artillery · 弹弹堂</a></strong><br>
-      <sub>Wind-adjusted artillery duels on destructible hills · 借风抛射与地形破坏炮战</sub>
+      <sub>Wind-adjusted artillery duels on destructible hills</sub><br>
+      <sub>借风抛射与地形破坏炮战</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/bomberman/README.md"><img src="docs/preview/game-bomberman.jpg" width="100%" alt="Bubble Arena 泡泡堂 multiplayer Bomberman-style browser arena on Neon Hub"></a><br>
       <strong><a href="docs/games/bomberman/README.md">Bubble Arena · 泡泡堂</a></strong><br>
-      <sub>Up to 6 players across 9 upgradeable maps · 九张地图多人实时炸弹对战</sub>
+      <sub>Up to 6 players across 9 upgradeable maps</sub><br>
+      <sub>九张地图多人实时技能炸弹对战</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/codenames/README.md"><img src="docs/preview/game-codenames.jpg" width="100%" alt="Codenames 行动代号 bilingual multiplayer browser word association party game"></a><br>
       <strong><a href="docs/games/codenames/README.md">Codenames · 行动代号</a></strong><br>
-      <sub>Bilingual 5×5 Spymaster word grid · 双语词库团队猜词对决</sub>
+      <sub>Bilingual 5×5 Spymaster word grid</sub><br>
+      <sub>中英双语词库团队猜词对决</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/island/README.md"><img src="docs/preview/game-island.jpg" width="100%" alt="Island Settlers 卡旦岛 multiplayer hex resource trading and settlement strategy board game"></a><br>
       <strong><a href="docs/games/island/README.md">Island Settlers · 卡旦岛</a></strong><br>
-      <sub>Hex-grid resource trading, roads &amp; settlements · 六边形资源拓荒与交易桌游</sub>
+      <sub>Hex-grid resource trading, roads &amp; settlements</sub><br>
+      <sub>六边形资源拓荒与交易桌游</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/gems/README.md"><img src="docs/preview/game-gems.jpg" width="100%" alt="Gem Market 宝石商会 multiplayer engine-building gem and noble tabletop strategy game"></a><br>
       <strong><a href="docs/games/gems/README.md">Gem Market · 宝石商会</a></strong><br>
-      <sub>Gem engine-building, reservations &amp; nobles · 宝石筹码构筑与贵族卡竞争</sub>
+      <sub>Gem engine-building, reservations &amp; nobles</sub><br>
+      <sub>宝石筹码构筑与贵族卡竞争</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/poker/README.md"><img src="docs/preview/game-poker.jpg" width="100%" alt="Texas Hold'em 德州扑克 multiplayer browser poker table with blinds and AI bots"></a><br>
       <strong><a href="docs/games/poker/README.md">Texas Hold'em · 德州扑克</a></strong><br>
-      <sub>2–9 player poker table with rising blinds · 多人围桌博弈与自动涨盲</sub>
+      <sub>2–9 player poker table with rising blinds</sub><br>
+      <sub>多人围桌博弈与自动涨盲</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="docs/games/mahjong/README.md"><img src="docs/preview/game-mahjong.jpg" width="100%" alt="Sichuan Mahjong 四川麻将 4-player online browser mahjong table with Swap 3"></a><br>
       <strong><a href="docs/games/mahjong/README.md">Sichuan Mahjong · 四川麻将</a></strong><br>
-      <sub>4-player Bloody-Battle Mahjong with Swap 3 · 换三张定缺血战到底</sub>
+      <sub>4-player Bloody-Battle Mahjong with Swap 3</sub><br>
+      <sub>换三张定缺血战到底</sub>
     </td>
   </tr>
 </table>
@@ -144,64 +154,64 @@ Click any title for its per-game guide (rules, protocol, source entry points, an
 
 | Game · 游戏 | Players | AI | Highlights · 简介 |
 | --- | :---: | :---: | --- |
-| [UNO](docs/games/uno/README.md) | 2–10 | ✓ | Call UNO, challenge draws, multi-round points · 喊牌、质疑，挑战积分赛 |
-| [Dou Dizhu · 斗地主](docs/games/doudizhu/README.md) | 3 | ✓ | Fight the Landlord with card counter & drag select · 记牌、滑选，打多局积分 |
-| [Texas Hold'em · 德州扑克](docs/games/poker/README.md) | 2–9 | ✓ | Bluff, bet, optional automatic blind levels · 围桌博弈，可选自动涨盲 |
-| [Blackjack · 21 点](docs/games/blackjack/README.md) | 1–7 | — | Beat the dealer without going bust · 要牌或停牌，别超过 21 |
-| [Minesweeper · 扫雷](docs/games/minesweeper/README.md) | 1–12 | — | Cooperative clearing or timed multiplayer race · 合作排雷，挑战限时通关 |
-| [Gomoku · 五子棋](docs/games/gomoku/README.md) | 2 | ✓ | Classic five-in-a-row strategy board game · 横、竖、斜线先连五子 |
-| [Xiangqi · 中国象棋](docs/games/xiangqi/README.md) | 2 | ✓ | Chinese Chess with step-by-step replay · 楚河对弈，逐步复盘 |
-| [Connect Four · 四子棋](docs/games/connect4/README.md) | 2 | ✓ | Drop discs to line up four · 选列落子，抢先连四 |
-| [Reversi · 黑白棋](docs/games/othello/README.md) | 2 | ✓ | Othello — trap and flip rival discs · 夹住对手，翻转棋子 |
-| [Battleship · 海战棋](docs/games/battleship/README.md) | 2 | ✓ | Hide your fleet and call coordinates · 布下舰队，盲猜对方坐标 |
-| [Sichuan Mahjong · 四川麻将](docs/games/mahjong/README.md) | 4 | ✓ | Swap 3, drop a suit, bloody-battle scoring · 换三张，定缺，血战到底 |
-| [Guandan · 掼蛋](docs/games/guandan/README.md) | 4 | ✓ | 2v2 partnership climbing card game · 两两组队，争当头游 |
-| [Hex · 六贯棋](docs/games/hex/README.md) | 2 | ✓ | Link opposite sides of the hex board · 突破封锁，连通同色两边 |
-| [Chess · 国际象棋](docs/games/chess/README.md) | 2 | ✓ | Full chess rules, castling & AI opponents · 王车易位，设局将杀 |
-| [Spell Clash · 魔法出包](docs/games/magic/README.md) | 2–5 | ✓ | Deduce your own hidden spells from rivals · 看对手，猜自己的咒语 |
-| [Island Settlers · 卡旦岛](docs/games/island/README.md) | 2–4 | ✓ | Trade resources, build roads & settle · 修路建村，交换资源拓荒 |
-| [Gem Market · 宝石商会](docs/games/gems/README.md) | 2–4 | ✓ | Collect gems, reserve cards & attract nobles · 积累宝石，经营你的商会 |
+| [**UNO**](docs/games/uno/README.md)<br><sub>UNO</sub> | 2–10 | ✓ | Call UNO, challenge draws, multi-round points<br><sub>喊牌、质疑，挑战积分赛</sub> |
+| [**Dou Dizhu**](docs/games/doudizhu/README.md)<br><sub>斗地主</sub> | 3 | ✓ | Fight the Landlord with card counter & drag select<br><sub>记牌、滑选，打多局积分</sub> |
+| [**Texas Hold'em**](docs/games/poker/README.md)<br><sub>德州扑克</sub> | 2–9 | ✓ | Bluff, bet, optional automatic blind levels<br><sub>围桌博弈，可选自动涨盲</sub> |
+| [**Blackjack**](docs/games/blackjack/README.md)<br><sub>21 点</sub> | 1–7 | — | Beat the dealer without going bust<br><sub>要牌或停牌，别超过 21</sub> |
+| [**Minesweeper**](docs/games/minesweeper/README.md)<br><sub>扫雷</sub> | 1–12 | — | Cooperative clearing or timed multiplayer race<br><sub>合作排雷，挑战限时通关</sub> |
+| [**Gomoku**](docs/games/gomoku/README.md)<br><sub>五子棋</sub> | 2 | ✓ | Classic five-in-a-row strategy board game<br><sub>横、竖、斜线先连五子</sub> |
+| [**Xiangqi**](docs/games/xiangqi/README.md)<br><sub>中国象棋</sub> | 2 | ✓ | Chinese Chess with step-by-step replay<br><sub>楚河对弈，逐步复盘</sub> |
+| [**Connect Four**](docs/games/connect4/README.md)<br><sub>四子棋</sub> | 2 | ✓ | Drop discs to line up four<br><sub>选列落子，抢先连四</sub> |
+| [**Reversi**](docs/games/othello/README.md)<br><sub>黑白棋</sub> | 2 | ✓ | Othello — trap and flip rival discs<br><sub>夹住对手，翻转棋子</sub> |
+| [**Battleship**](docs/games/battleship/README.md)<br><sub>海战棋</sub> | 2 | ✓ | Hide your fleet and call coordinates<br><sub>布下舰队，盲猜对方坐标</sub> |
+| [**Sichuan Mahjong**](docs/games/mahjong/README.md)<br><sub>四川麻将</sub> | 4 | ✓ | Swap 3, drop a suit, bloody-battle scoring<br><sub>换三张，定缺，血战到底</sub> |
+| [**Guandan**](docs/games/guandan/README.md)<br><sub>掼蛋</sub> | 4 | ✓ | 2v2 partnership climbing card game<br><sub>两两组队，争当头游</sub> |
+| [**Hex**](docs/games/hex/README.md)<br><sub>六贯棋</sub> | 2 | ✓ | Link opposite sides of the hex board<br><sub>突破封锁，连通同色两边</sub> |
+| [**Chess**](docs/games/chess/README.md)<br><sub>国际象棋</sub> | 2 | ✓ | Full chess rules, castling & AI opponents<br><sub>王车易位，设局将杀</sub> |
+| [**Spell Clash**](docs/games/magic/README.md)<br><sub>魔法出包</sub> | 2–5 | ✓ | Deduce your own hidden spells from rivals<br><sub>看对手，猜自己的咒语</sub> |
+| [**Island Settlers**](docs/games/island/README.md)<br><sub>卡旦岛</sub> | 2–4 | ✓ | Trade resources, build roads & settle<br><sub>修路建村，交换资源拓荒</sub> |
+| [**Gem Market**](docs/games/gems/README.md)<br><sub>宝石商会</sub> | 2–4 | ✓ | Collect gems, reserve cards & attract nobles<br><sub>积累宝石，经营你的商会</sub> |
 
 ### Party & Word Games · 脑洞派对 (7)
 
 | Game · 游戏 | Players | AI | Highlights · 简介 |
 | --- | :---: | :---: | --- |
-| [Draw & Guess · 你画我猜](docs/games/draw_guess/README.md) | 2–12 | — | Sketch a clue while friends race to guess · 画出关键词，让好友抢答 |
-| [Sketch Relay · 画画传声筒](docs/games/gartic/README.md) | 2–12 | — | Telephone drawing & caption chain · 传一句画一张，越传越歪 |
-| [Codenames · 行动代号](docs/games/codenames/README.md) | 2–12 | — | Give clues to find agents, avoid the assassin · 听线索找队友，避开杀手 |
-| [Word Bomb · 词语拆弹](docs/games/bombparty/README.md) | 2–10 | ✓ | Fast word chain (English & Chinese decks) · 接上词，把炸弹传下去 |
-| [Wavelength · 波长](docs/games/wavelength/README.md) | 2–12 | — | Turn the dial to match your team's thinking · 转动指针，猜队友的想法 |
-| [Code Intercept · 暗号截听](docs/games/encrypto/README.md) | 4–8 | — | Transmit codes & crack the rival channel · 编暗号，截听对方频道 |
-| [Bluff Quiz · 真假答案](docs/games/fibfinder/README.md) | 3–12 | — | Make up a convincing fake answer to fool everyone · 编个假答案，骗过所有人 |
+| [**Draw & Guess**](docs/games/draw_guess/README.md)<br><sub>你画我猜</sub> | 2–12 | — | Sketch a clue while friends race to guess<br><sub>画出关键词，让好友抢答</sub> |
+| [**Sketch Relay**](docs/games/gartic/README.md)<br><sub>画画传声筒</sub> | 2–12 | — | Telephone drawing & caption chain<br><sub>传一句画一张，越传越歪</sub> |
+| [**Codenames**](docs/games/codenames/README.md)<br><sub>行动代号</sub> | 2–12 | — | Give clues to find agents, avoid the assassin<br><sub>听线索找队友，避开杀手</sub> |
+| [**Word Bomb**](docs/games/bombparty/README.md)<br><sub>词语拆弹</sub> | 2–10 | ✓ | Fast word chain (English & Chinese decks)<br><sub>接上词，把炸弹传下去</sub> |
+| [**Wavelength**](docs/games/wavelength/README.md)<br><sub>波长</sub> | 2–12 | — | Turn the dial to match your team's thinking<br><sub>转动指针，猜队友的想法</sub> |
+| [**Code Intercept**](docs/games/encrypto/README.md)<br><sub>暗号截听</sub> | 4–8 | — | Transmit codes & crack the rival channel<br><sub>编暗号，截听对方频道</sub> |
+| [**Bluff Quiz**](docs/games/fibfinder/README.md)<br><sub>真假答案</sub> | 3–12 | — | Make up a convincing fake answer to fool everyone<br><sub>编个假答案，骗过所有人</sub> |
 
 ### Real-Time Arcade, Sports & Racing · 实时动作与竞速 (12)
 
 | Game · 游戏 | Players | AI | Highlights · 简介 |
 | --- | :---: | :---: | --- |
-| [Falling Blocks · 俄罗斯方块](docs/games/tetris/README.md) | 1–8 | ✓ | Competitive line-clearing & rock-digging battle · 连消对战，竞速挖穿石层 |
-| [Bubble Arena · 泡泡堂](docs/games/bomberman/README.md) | 2–6 | ✓ | Bomberman-style arena across nine maps · 九张地图，升级技能封路 |
-| [Snake · 贪吃蛇](docs/games/snake/README.md) | 2–8 | ✓ | Dash, cut off rivals & ferry pearls · 冲刺截击，运送珍珠 |
-| [Tank Battle · 坦克大战](docs/games/tank/README.md) | 2–6 | ✓ | Pick vehicles to capture points or escort the core · 选战车，抢点或护送 |
-| [Wind Artillery · 弹弹堂](docs/games/artillery/README.md) | 2–6 | ✓ | Read the wind and survive the rising tide · 借风开炮，躲避涨潮 |
-| [Tabletop Racer · 桌面飞车](docs/games/webracing/README.md) | 1–4 | — | Chase-camera miniature track drift racing · 弯道漂移，竞速或集星 |
-| [Drone Front · 无人机前线](docs/games/drones/README.md) | 1–4 | ✓ | Scout fog of war with air-ground tactics · 穿越迷雾，空地协同 |
-| [3D Pool · 3D 台球](docs/games/billiards/README.md) | 1–2 | ✓ | Three.js 3D billiards with dedicated physics worker · 瞄准走位，练习杆法 |
-| [Arcade Tennis · 街机网球](docs/games/webtennis/README.md) | 1–2 | — | Anticipate bounces and charge curved shots · 预判落点，蓄力打弧线球 |
-| [Pixel Soccer · 像素足球](docs/games/websoccer/README.md) | 1–2 | — | Through balls, shots & penalty shootouts · 直塞、射门和点球决胜 |
-| [Bubble Duel · 冰泡对决](docs/games/icepop/README.md) | 1–20 | ✓ | Bank shots and rescue stars up to 20 players · 反弹连消，救出星星 |
-| [Split Kart · 分屏卡丁车](docs/games/pitparty/README.md) | 1–4 | ✓ | 3D kart drifting, boosts & track items · 漂移蓄能，冲向终点 |
+| [**Falling Blocks**](docs/games/tetris/README.md)<br><sub>俄罗斯方块</sub> | 1–8 | ✓ | Competitive line-clearing & rock-digging battle<br><sub>连消对战，竞速挖穿石层</sub> |
+| [**Bubble Arena**](docs/games/bomberman/README.md)<br><sub>泡泡堂</sub> | 2–6 | ✓ | Bomberman-style arena across nine maps<br><sub>九张地图，升级技能封路</sub> |
+| [**Snake**](docs/games/snake/README.md)<br><sub>贪吃蛇</sub> | 2–8 | ✓ | Dash, cut off rivals & ferry pearls<br><sub>冲刺截击，运送珍珠</sub> |
+| [**Tank Battle**](docs/games/tank/README.md)<br><sub>坦克大战</sub> | 2–6 | ✓ | Pick vehicles to capture points or escort the core<br><sub>选战车，抢点或护送</sub> |
+| [**Wind Artillery**](docs/games/artillery/README.md)<br><sub>弹弹堂</sub> | 2–6 | ✓ | Read the wind and survive the rising tide<br><sub>借风开炮，躲避涨潮</sub> |
+| [**Tabletop Racer**](docs/games/webracing/README.md)<br><sub>桌面飞车</sub> | 1–4 | — | Chase-camera miniature track drift racing<br><sub>弯道漂移，竞速或集星</sub> |
+| [**Drone Front**](docs/games/drones/README.md)<br><sub>无人机前线</sub> | 1–4 | ✓ | Scout fog of war with air-ground tactics<br><sub>穿越迷雾，空地协同</sub> |
+| [**3D Pool**](docs/games/billiards/README.md)<br><sub>3D 台球</sub> | 1–2 | ✓ | Three.js 3D billiards with dedicated physics worker<br><sub>瞄准走位，练习杆法</sub> |
+| [**Arcade Tennis**](docs/games/webtennis/README.md)<br><sub>街机网球</sub> | 1–2 | — | Anticipate bounces and charge curved shots<br><sub>预判落点，蓄力打弧线球</sub> |
+| [**Pixel Soccer**](docs/games/websoccer/README.md)<br><sub>像素足球</sub> | 1–2 | — | Through balls, shots & penalty shootouts<br><sub>直塞、射门和点球决胜</sub> |
+| [**Bubble Duel**](docs/games/icepop/README.md)<br><sub>冰泡对决</sub> | 1–20 | ✓ | Bank shots and rescue stars up to 20 players<br><sub>反弹连消，救出星星</sub> |
+| [**Split Kart**](docs/games/pitparty/README.md)<br><sub>分屏卡丁车</sub> | 1–4 | ✓ | 3D kart drifting, boosts & track items<br><sub>漂移蓄能，冲向终点</sub> |
 
 ### Social Deduction & Party Tools · 聚会推理与工具 (7)
 
 | Game · 游戏 | Players | AI | Highlights · 简介 |
 | --- | :---: | :---: | --- |
-| [Avalon · 阿瓦隆](docs/games/avalon/README.md) | 5–10 | — | Assemble quest teams and protect Merlin · 组队做任务，掩护梅林 |
-| [Werewolf · 狼人杀](docs/games/werewolf/README.md) | 6–15 | — | Night roles and daytime village votes · 夜里行动，白天找狼 |
-| [Undercover · 谁是卧底](docs/games/undercover/README.md) | 4–15 | — | Describe your secret word and spot the spy · 描述手中的词，揪出卧底 |
-| [Forbidden Actions · 害你在心口难开](docs/games/heart/README.md) | 3–15 | — | Catch friends breaking their hidden taboo · 当心说出自己的禁忌 |
-| [Truth or Dare · 真心话大冒险](docs/games/truth/README.md) | 2–20 | — | Prompts, dares & anonymous compatibility polls · 抽题挑战，匿名测默契 |
-| [Scoreboard · 记分板](docs/games/score/README.md) | 2–20 | — | Round-by-round high-score or low-score tracker · 分局记分，支持低分获胜 |
-| [Party Tools · 聚会小工具](docs/games/tools/README.md) | Local | — | Dice, coin flip, spin wheel, teams & timer · 骰子、硬币、转盘和分组 |
+| [**Avalon**](docs/games/avalon/README.md)<br><sub>阿瓦隆</sub> | 5–10 | — | Assemble quest teams and protect Merlin<br><sub>组队做任务，掩护梅林</sub> |
+| [**Werewolf**](docs/games/werewolf/README.md)<br><sub>狼人杀</sub> | 6–15 | — | Night roles and daytime village votes<br><sub>夜里行动，白天找狼</sub> |
+| [**Undercover**](docs/games/undercover/README.md)<br><sub>谁是卧底</sub> | 4–15 | — | Describe your secret word and spot the spy<br><sub>描述手中的词，揪出卧底</sub> |
+| [**Forbidden Actions**](docs/games/heart/README.md)<br><sub>害你在心口难开</sub> | 3–15 | — | Catch friends breaking their hidden taboo<br><sub>当心说出自己的禁忌</sub> |
+| [**Truth or Dare**](docs/games/truth/README.md)<br><sub>真心话大冒险</sub> | 2–20 | — | Prompts, dares & anonymous compatibility polls<br><sub>抽题挑战，匿名测默契</sub> |
+| [**Scoreboard**](docs/games/score/README.md)<br><sub>记分板</sub> | 2–20 | — | Round-by-round high-score or low-score tracker<br><sub>分局记分，支持低分获胜</sub> |
+| [**Party Tools**](docs/games/tools/README.md)<br><sub>聚会小工具</sub> | Local | — | Dice, coin flip, spin wheel, teams & timer<br><sub>骰子、硬币、转盘和分组</sub> |
 
 ---
 
