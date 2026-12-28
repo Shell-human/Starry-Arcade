@@ -9,6 +9,7 @@
 [![Bilingual](https://img.shields.io/badge/language-English%20%2F%20%E4%B8%AD%E6%96%87-0ea5e9?style=flat-square)](docs/LANGUAGES.md)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ed?style=flat-square&logo=docker&logoColor=white)](#start-with-docker-compose)
 [![Runtime](https://img.shields.io/badge/Python%203.11%2B%20%7C%20Node.js%2022%2B-f59e0b?style=flat-square)](#start-with-python-and-nodejs)
+[![License: MIT](https://img.shields.io/badge/license-MIT%20(Original%20Code)-3b82f6?style=flat-square)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/Shell-human/Starry-Arcade?style=flat-square&color=eab308)](https://github.com/Shell-human/Starry-Arcade/stargazers)
 
 Play with friends from phones and computers using a single self-hosted URL. **Starry Arcade** packs **42 online multiplayer browser games** plus a local party toolkit (dice, coin, wheel, teams, timer) into a zero-database Python + Node.js web server—with instant room codes, QR invites, AI bots, built-in practice lessons, and full **English / Chinese mixed-language rooms**.
@@ -223,4 +224,6 @@ npm run test:walk
 
 ## Credits & Licensing
 
-See [THIRD_PARTY.md](THIRD_PARTY.md) and [static/sources.html](static/sources.html) for upstream repositories, authors, modifications, and license texts (MIT, Apache-2.0, GPL-2.0, GPL-3.0, AGPL-3.0). Retain all bundled author credits, notices, and component licenses. The project has no single unified license covering all code and artwork.
+Original code in this repository is licensed under the **[MIT License](LICENSE)**.
+
+Bundled third-party components and adaptations in `static/packs` and `vendors`—including **MIT**, **Apache-2.0** (`battledrones`), **GPL-2.0** (`frozen-bubble-sdl3`), **GPL-3.0** (`billiards`), and **AGPL-3.0** (`playhex`)—are **not** relicensed under MIT and remain governed by their original copyright notices and licenses. See [THIRD_PARTY.md](THIRD_PARTY.md) and [static/sources.html](static/sources.html) for upstream repositories, authors, modifications, and full license texts.

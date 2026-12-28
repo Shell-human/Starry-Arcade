@@ -9,6 +9,7 @@
 [![Bilingual](https://img.shields.io/badge/language-English%20%2F%20%E4%B8%AD%E6%96%87-0ea5e9?style=flat-square)](docs/LANGUAGES.md)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ed?style=flat-square&logo=docker&logoColor=white)](#quick-start)
 [![Runtime](https://img.shields.io/badge/Python%203.11%2B%20%7C%20Node.js%2022%2B-f59e0b?style=flat-square)](#python-node)
+[![License: MIT](https://img.shields.io/badge/license-MIT%20(Original%20Code)-3b82f6?style=flat-square)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/Shell-human/Starry-Arcade?style=flat-square&color=eab308)](https://github.com/Shell-human/Starry-Arcade/stargazers)
 
 **Play 43 browser games with friends from phones and computers using a single self-hosted URL.**  
@@ -339,7 +340,8 @@ All **69 sound effects** are synthesized in real time via the browser's Web Audi
 <a id="credits"></a>
 ## Credits & Licensing · 项目来源与许可
 
-- [THIRD_PARTY.md](THIRD_PARTY.md): Complete list of upstream projects, original authors, licenses (MIT, Apache-2.0, GPL-2.0, GPL-3.0, AGPL-3.0), and local adapter entry points.
+- **Original Code / 原创代码**：Original code in this repository is licensed under the **[MIT License](LICENSE)** (`Copyright (c) 2026 Shell-human`). 本仓库的原创代码采用 [MIT 协议](LICENSE) 开源。
+- **Third-Party Components / 第三方组件**：Bundled third-party components and adaptations in `static/packs` and `vendors`—including **MIT**, **Apache-2.0** (`battledrones`), **GPL-2.0** (`frozen-bubble-sdl3`), **GPL-3.0** (`billiards`), and **AGPL-3.0** (`playhex`)—are **not** relicensed under MIT and remain governed by their original copyright notices and upstream licenses. 随附的第三方开源组件与改编代码不适用 MIT 重新授权，继续保留各自原作者的版权声明与原协议。
+- [THIRD_PARTY.md](THIRD_PARTY.md): Complete table of upstream repositories, original authors, licenses, and local adapter entry points.
 - [static/sources.html](static/sources.html): Also linked from the in-app lobby footer, including the downloadable [arena component source archive](static/packs/arena/sources.zip).
 - [docs/SOUND.md](docs/SOUND.md): Documentation for all 69 synthesized Web Audio sound effects.
-- Individual third-party components retain their original copyright notices and licenses (bundled in `static/packs` and `vendors`). **This repository does not apply a single unified license covering all code and artwork.** / 各组件保留自身的版权声明和许可，项目没有为整套代码和美术指定统一的开源许可证。
