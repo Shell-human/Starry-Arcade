@@ -41,16 +41,22 @@ def create_app() -> web.Application:
         mgr.start_gc()
 
     async def on_shutdown(_app: web.Application) -> None:
-        # Close all open WebSockets immediately so systemd restarts never hang
+        # Send the restart code before retiring the rooms.
         coros = []
         for r in list(mgr.rooms.values()):
             for p in list(r.players):
                 if p.ws is not None and not p.ws.closed:
                     coros.append(request_close(p.ws, 1001, b"server restarting"))
-        if coros:
-            await asyncio.gather(*coros, return_exceptions=True)
+        try:
+            if coros:
+                await asyncio.gather(*coros, return_exceptions=True)
+        finally:
+            # aiohttp 3.9 waits for request-created tasks before on_cleanup.
+            # Cancel game timers and release the race referees before that wait.
+            mgr.stop_gc()
 
     async def on_cleanup(_app: web.Application) -> None:
+        # Idempotent fallback for partial startup or a late request.
         mgr.stop_gc()
 
     app.on_startup.append(on_startup)

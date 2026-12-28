@@ -11,6 +11,37 @@ from games.base import GameError
 
 
 class SportsProtocol(unittest.IsolatedAsyncioTestCase):
+    async def test_shutdown_releases_active_races_before_runner_wait(self):
+        # Some runners wait for tasks created during a match before they
+        # invoke on_cleanup. Neither referee may keep that wait open.
+        from core.hub import RoomManager
+        from games.sports import _REFEREE
+        from server import create_app
+
+        manager = RoomManager()
+        with patch("server.RoomManager", return_value=manager):
+            app = create_app()
+        app.freeze()
+        await app.startup()
+        self.addAsyncCleanup(app.cleanup)
+        race, host = manager.create_room("webracing", get_factory("webracing"), "驾驶员")
+        kart, _ = manager.create_room("pitparty", get_factory("pitparty"), "车手")
+        host.connected = True
+        with patch.object(_REFEREE, "register"):
+            race.game.start()
+        token = race.game.token
+        _REFEREE.matches[token] = race.game
+        self.addCleanup(_REFEREE.matches.pop, token, None)
+        worker = kart.game.spawn(asyncio.Event().wait())
+        await asyncio.sleep(0)
+        self.assertFalse(worker.done())
+        await app.shutdown()
+        await asyncio.sleep(0)
+        self.assertTrue(worker.cancelled())
+        self.assertNotIn(token, _REFEREE.matches)
+        self.assertTrue(race.closed and kart.closed)
+        self.assertFalse(manager.rooms)
+
     def session(self, key="webracing", n=2):
         room = Room("TEST", key, get_factory(key))
         self.addCleanup(room.cleanup)
