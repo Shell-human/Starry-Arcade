@@ -1,160 +1,224 @@
 <div align="center">
 
+<img src="static/art/star.svg" width="68" height="68" alt="Starry Arcade logo">
+
 # Starry Arcade
 
-**Self-Hosted Bilingual (EN / ZH) Multiplayer Browser Game Hall**
+**Self-hosted bilingual (EN / ZH) multiplayer browser game hall — 43 games in one URL.**
 
-[![Version](https://img.shields.io/badge/version-v4.4.0-6366f1?style=flat-square)](https://github.com/Shell-human/Starry-Arcade/releases/tag/v4.4.0)
-[![Games](https://img.shields.io/badge/games-43%20(42%20Online%20%2B%20Toolkit)-10b981?style=flat-square)](#all-43-games)
-[![Bilingual](https://img.shields.io/badge/language-English%20%2F%20%E4%B8%AD%E6%96%87-0ea5e9?style=flat-square)](docs/LANGUAGES.md)
-[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ed?style=flat-square&logo=docker&logoColor=white)](#start-with-docker-compose)
-[![Runtime](https://img.shields.io/badge/Python%203.11%2B%20%7C%20Node.js%2022%2B-f59e0b?style=flat-square)](#start-with-python-and-nodejs)
-[![License: MIT](https://img.shields.io/badge/license-MIT%20(Original%20Code)-3b82f6?style=flat-square)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/Shell-human/Starry-Arcade?style=flat-square&color=eab308)](https://github.com/Shell-human/Starry-Arcade/stargazers)
+<p>
+  <a href="https://github.com/Shell-human/Starry-Arcade/releases/tag/v4.4.0"><img src="https://img.shields.io/badge/release-v4.4.0-6366f1?style=flat-square" alt="Release v4.4.0"></a>
+  <a href="#all-43-games"><img src="https://img.shields.io/badge/games-43%20total-10b981?style=flat-square" alt="43 Games"></a>
+  <a href="docs/LANGUAGES.md"><img src="https://img.shields.io/badge/i18n-EN%20%2F%20%E4%B8%AD%E6%96%87-0ea5e9?style=flat-square" alt="English and Chinese"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/docker-compose%20ready-2496ed?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose Ready"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License"></a>
+  <a href="https://github.com/Shell-human/Starry-Arcade/stargazers"><img src="https://img.shields.io/github/stars/Shell-human/Starry-Arcade?style=flat-square&color=eab308" alt="GitHub Stars"></a>
+</p>
 
-Play with friends from phones and computers using a single self-hosted URL. **Starry Arcade** packs **42 online multiplayer browser games** plus a local party toolkit (dice, coin, wheel, teams, timer) into a zero-database Python + Node.js web server—with instant room codes, QR invites, AI bots, built-in practice lessons, and full **English / Chinese mixed-language rooms**.
+<p>
+  <a href="README.md">Bilingual README (EN / 中文)</a> ·
+  <a href="#gameplay-screenshots">Screenshots</a> ·
+  <a href="#all-43-games">All 43 Games</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="docs/LANGUAGES.md">Language Guide</a> ·
+  <a href="THIRD_PARTY.md">Licenses</a> ·
+  <a href="https://github.com/Shell-human/Starry-Arcade/releases">Releases</a>
+</p>
 
-[Bilingual Main README (EN / 中文)](README.md) · [Gameplay Screenshots](#gameplay-screenshots) · [All 43 Games](#all-43-games) · [Quick Start](#start-with-docker-compose) · [Language & Scoring Guide](docs/LANGUAGES.md) · [Game Docs Index](docs/README.md) · [Third-Party Licenses](THIRD_PARTY.md) · [Releases](https://github.com/Shell-human/Starry-Arcade/releases)
+<p>
+  <img src="docs/preview/desktop-en.jpg" width="75%" alt="Starry Arcade desktop English lobby showing game categories, search, and instant room join">
+  <img src="docs/preview/phone-en.jpg" width="24%" alt="Starry Arcade mobile English lobby showing a two-column game library and quick join">
+</p>
 
 </div>
 
+**Starry Arcade** packs **42 online multiplayer browser games** plus a local party toolkit (dice, coin, wheel, teams, timer) into a single zero-database Python + Node.js web server. Play with friends across desktop and mobile from one URL with instant room codes, QR invites, AI bots, built-in practice lessons, and **English / Chinese mixed-language rooms**.
+
 ---
 
-## Lobby Preview
-
-<p align="center">
-  <img src="docs/preview/desktop-en.jpg" width="78%" alt="Starry Arcade desktop English lobby showing game categories, search, and instant room join">
-  <img src="docs/preview/phone-en.jpg" width="20%" alt="Starry Arcade mobile English lobby showing a two-column game library and quick join">
-</p>
-
-<a id="gameplay-screenshots"></a>
 ## Gameplay Screenshots
 
-| [Tabletop Racer](docs/games/webracing/README.md) | [Split Kart](docs/games/pitparty/README.md) |
-| :---: | :---: |
-| <img src="docs/preview/game-webracing.jpg" width="100%" alt="Tabletop Racer browser multiplayer chase-camera miniature racing game screenshot"> | <img src="docs/preview/game-pitparty.jpg" width="100%" alt="Split Kart 3D multiplayer browser kart racing with drift and boost controls"> |
-| [3D Pool](docs/games/billiards/README.md) | [Wind Artillery](docs/games/artillery/README.md) |
-| <img src="docs/preview/game-billiards.jpg" width="100%" alt="3D Pool multiplayer Three.js browser billiards game with cue aiming and spin dial"> | <img src="docs/preview/game-artillery.jpg" width="100%" alt="Wind Artillery multiplayer browser turn-based artillery battle screenshot"> |
-| [Bubble Arena](docs/games/bomberman/README.md) | [Codenames](docs/games/codenames/README.md) |
-| <img src="docs/preview/game-bomberman.jpg" width="100%" alt="Bubble Arena multiplayer Bomberman-style browser arena battle"> | <img src="docs/preview/game-codenames.jpg" width="100%" alt="Codenames bilingual multiplayer browser word association party game"> |
-| [Island Settlers](docs/games/island/README.md) | [Gem Market](docs/games/gems/README.md) |
-| <img src="docs/preview/game-island.jpg" width="100%" alt="Island Settlers multiplayer hex resource trading and settlement strategy board game"> | <img src="docs/preview/game-gems.jpg" width="100%" alt="Gem Market multiplayer engine-building gem and noble tabletop strategy game"> |
-| [Texas Hold'em](docs/games/poker/README.md) | [Sichuan Mahjong](docs/games/mahjong/README.md) |
-| <img src="docs/preview/game-poker.jpg" width="100%" alt="Texas Hold'em multiplayer browser poker table with blinds, pot, and AI bots"> | <img src="docs/preview/game-mahjong.jpg" width="100%" alt="Sichuan Mahjong 4-player online browser mahjong table with Swap 3 phase"> |
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/webracing/README.md"><img src="docs/preview/game-webracing.jpg" width="100%" alt="Tabletop Racer multiplayer browser chase-camera miniature racing game"></a><br>
+      <strong><a href="docs/games/webracing/README.md">Tabletop Racer</a></strong><br>
+      <sub>Chase-camera drift racing across 6 tracks</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/pitparty/README.md"><img src="docs/preview/game-pitparty.jpg" width="100%" alt="Split Kart 3D multiplayer browser kart racing with drift boost"></a><br>
+      <strong><a href="docs/games/pitparty/README.md">Split Kart</a></strong><br>
+      <sub>3D kart racing with drift boost, items &amp; touch pedals</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/billiards/README.md"><img src="docs/preview/game-billiards.jpg" width="100%" alt="3D Pool multiplayer Three.js browser billiards game with spin dial"></a><br>
+      <strong><a href="docs/games/billiards/README.md">3D Pool</a></strong><br>
+      <sub>Three.js 3D billiards with spin dial &amp; cue view</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/artillery/README.md"><img src="docs/preview/game-artillery.jpg" width="100%" alt="Wind Artillery multiplayer browser turn-based artillery battle"></a><br>
+      <strong><a href="docs/games/artillery/README.md">Wind Artillery</a></strong><br>
+      <sub>Wind-adjusted artillery duels on destructible hills</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/bomberman/README.md"><img src="docs/preview/game-bomberman.jpg" width="100%" alt="Bubble Arena multiplayer Bomberman-style browser arena battle"></a><br>
+      <strong><a href="docs/games/bomberman/README.md">Bubble Arena</a></strong><br>
+      <sub>Up to 6 players across 9 upgradeable maps</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/codenames/README.md"><img src="docs/preview/game-codenames.jpg" width="100%" alt="Codenames bilingual multiplayer browser word association party game"></a><br>
+      <strong><a href="docs/games/codenames/README.md">Codenames</a></strong><br>
+      <sub>Bilingual 5×5 Spymaster word grid with shared room deck</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/island/README.md"><img src="docs/preview/game-island.jpg" width="100%" alt="Island Settlers multiplayer hex resource trading strategy board game"></a><br>
+      <strong><a href="docs/games/island/README.md">Island Settlers</a></strong><br>
+      <sub>Hex-grid resource trading, roads &amp; settlements</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/gems/README.md"><img src="docs/preview/game-gems.jpg" width="100%" alt="Gem Market multiplayer gem engine-building tabletop strategy game"></a><br>
+      <strong><a href="docs/games/gems/README.md">Gem Market</a></strong><br>
+      <sub>Gem engine-building, card reservations &amp; nobles</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/poker/README.md"><img src="docs/preview/game-poker.jpg" width="100%" alt="Texas Hold'em multiplayer browser poker table with blinds and AI bots"></a><br>
+      <strong><a href="docs/games/poker/README.md">Texas Hold'em</a></strong><br>
+      <sub>2–9 player poker table with rising blinds &amp; hand history</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/games/mahjong/README.md"><img src="docs/preview/game-mahjong.jpg" width="100%" alt="Sichuan Mahjong 4-player online browser mahjong table"></a><br>
+      <strong><a href="docs/games/mahjong/README.md">Sichuan Mahjong</a></strong><br>
+      <sub>4-player Bloody-Battle Mahjong with Swap 3 &amp; AI fill</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Why Starry Arcade?
+## Key Features
 
-- **43 Games, One URL**: Tabletop & card classics (UNO, Texas Hold'em, Chess, Xiangqi, Sichuan Mahjong, Dou Dizhu, Guandan, Island Settlers, Gem Market), party & word hits (Draw & Guess, Sketch Relay, Codenames, Word Bomb, Wavelength, Code Intercept, Bluff Quiz), real-time arcade & 3D racing (Bubble Arena, Falling Blocks, Tank Battle, Wind Artillery, 3D Pool, Tabletop Racer, Split Kart, Bubble Duel, Arcade Tennis, Pixel Soccer), social deduction (Avalon, Werewolf, Undercover), and a local party toolkit.
-- **Same-Room Bilingual Play (`v4.4.0`)**: Use the globe button, **More** in a room, or `?lang=en` / `?lang=zh`. Each browser keeps its own UI language, while the room locks the shared clue/word deck chosen by the host at creation—preserved across game switches, host transfers, and reconnects.
-- **Practice Before Hosting**: Tap the **book icon** on any game card to run an interactive solo exercise before creating a room.
-- **Chase-Camera Racing**: [Tabletop Racer](docs/games/webracing/README.md) and [Split Kart](docs/games/pitparty/README.md) feature chase-camera steering (Arrow keys / WASD on desktop; simultaneous multitouch steering + pedals on mobile).
-- **AI Bots & Fair "Assisted" Scoring**: 25 games support AI bots and solo starts. In seven tabletop games and cooperative Minesweeper, seats where over half of eligible choices come from autoplay or accepted hints are labeled **Assisted** so teammates keep fair results without inflating personal wins.
-- **Zero Database, Zero Accounts, 69 Synthesized SFX**: Everything runs in memory with no cloud dependencies, accounts, or API keys. Sound effects are procedurally generated via Web Audio API ([docs/SOUND.md](docs/SOUND.md)).
+- **43 Games, One URL** — 17 tabletop & board games, 7 drawing & word party games, 12 real-time arcade/sports/3D racing games, 6 social deduction & score tools, plus a local party toolkit.
+- **Same-Room Bilingual Play (v4.4.0)** — Switch languages anytime via the globe icon, **More** in a room, or `?lang=en` / `?lang=zh`. Each browser remembers its own UI language while sharing one deck locked at room creation.
+- **Practice Before Hosting** — Tap the **book icon** on any game card to run a solo interactive exercise before creating a room.
+- **Chase-Camera Racing** — [Tabletop Racer](docs/games/webracing/README.md) and [Split Kart](docs/games/pitparty/README.md) support Arrow keys / WASD on desktop and simultaneous multitouch steering + pedals on mobile.
+- **AI Bots & Fair Assisted Scoring** — 25 games support AI bots and solo starts. Seven tabletop games and co-op Minesweeper track autoplay/hint ratios and label seats above 50% as **Assisted** while preserving fair team results.
+- **Zero Database & 69 Synthesized SFX** — Purely in-memory rooms with no accounts or cloud API keys. All 69 SFX are procedurally generated via Web Audio API ([docs/SOUND.md](docs/SOUND.md)).
 
 ---
 
-<a id="all-43-games"></a>
 ## All 43 Games
 
-Per-game documentation under [docs/README.md](docs/README.md) includes rules, WebSocket messages, source files, and tests (in Chinese).
+Per-game documentation under [docs/README.md](docs/README.md) covers rules, WebSocket actions, source files, and tests (in Chinese).
 
 ### Tabletop & Board Games (17)
 
-| Game | Chinese Title | ID | Players | AI Bots | Highlights |
-| --- | --- | --- | :---: | :---: | --- |
-| [UNO](docs/games/uno/README.md) | UNO | `uno` | 2–10 | ✅ | Call UNO, challenge draws, multi-round points |
-| [Dou Dizhu](docs/games/doudizhu/README.md) | 斗地主 | `doudizhu` | 3 | ✅ | Fight the Landlord with card counter & drag selection |
-| [Texas Hold'em](docs/games/poker/README.md) | 德州扑克 | `poker` | 2–9 | ✅ | Bluff, bet, optional rising blinds |
-| [Blackjack](docs/games/blackjack/README.md) | 21 点 | `blackjack` | 1–7 | — | Hit or stand against the dealer |
-| [Minesweeper](docs/games/minesweeper/README.md) | 扫雷 | `minesweeper` | 1–12 | — | Cooperative clearing or timed race |
-| [Gomoku](docs/games/gomoku/README.md) | 五子棋 | `gomoku` | 2 | ✅ | Classic five-in-a-row |
-| [Xiangqi](docs/games/xiangqi/README.md) | 中国象棋 | `xiangqi` | 2 | ✅ | Chinese Chess with move-by-move review |
-| [Connect Four](docs/games/connect4/README.md) | 四子棋 | `connect4` | 2 | ✅ | Drop discs to connect four |
-| [Reversi (Othello)](docs/games/othello/README.md) | 黑白棋 | `othello` | 2 | ✅ | Outflank and flip rival discs |
-| [Battleship](docs/games/battleship/README.md) | 海战棋 | `battleship` | 2 | ✅ | Hide your fleet and call shots |
-| [Sichuan Mahjong](docs/games/mahjong/README.md) | 四川麻将 | `mahjong` | 4 | ✅ | Swap 3, drop a suit, bloody-battle scoring |
-| [Guandan](docs/games/guandan/README.md) | 掼蛋 | `guandan` | 4 | ✅ | 2v2 partnership climbing card game |
-| [Hex](docs/games/hex/README.md) | 六贯棋 | `hex` | 2 | ✅ | Connect opposite sides of the hex board |
-| [Chess](docs/games/chess/README.md) | 国际象棋 | `chess` | 2 | ✅ | Full rules, castling, AI opponents |
-| [Spell Clash](docs/games/magic/README.md) | 魔法出包 | `magic` | 2–5 | ✅ | Watch opponents to deduce your own hidden spells |
-| [Island Settlers](docs/games/island/README.md) | 卡旦岛 | `island` | 2–4 | ✅ | Trade resources, build roads & settlements |
-| [Gem Market](docs/games/gems/README.md) | 宝石商会 | `gems` | 2–4 | ✅ | Collect gems, reserve cards & attract nobles |
+| Game | Players | AI | Highlights |
+| --- | :---: | :---: | --- |
+| [UNO](docs/games/uno/README.md) | 2–10 | ✓ | Call UNO, challenge draws, multi-round points |
+| [Dou Dizhu](docs/games/doudizhu/README.md) | 3 | ✓ | Fight the Landlord with card counter & drag selection |
+| [Texas Hold'em](docs/games/poker/README.md) | 2–9 | ✓ | Bluff, bet, optional automatic rising blinds |
+| [Blackjack](docs/games/blackjack/README.md) | 1–7 | — | Hit or stand against the dealer |
+| [Minesweeper](docs/games/minesweeper/README.md) | 1–12 | — | Cooperative clearing or timed multiplayer race |
+| [Gomoku](docs/games/gomoku/README.md) | 2 | ✓ | Classic five-in-a-row |
+| [Xiangqi](docs/games/xiangqi/README.md) | 2 | ✓ | Chinese Chess with move-by-move replay |
+| [Connect Four](docs/games/connect4/README.md) | 2 | ✓ | Drop discs to connect four |
+| [Reversi](docs/games/othello/README.md) | 2 | ✓ | Othello — trap and flip rival discs |
+| [Battleship](docs/games/battleship/README.md) | 2 | ✓ | Hide your fleet and call coordinates |
+| [Sichuan Mahjong](docs/games/mahjong/README.md) | 4 | ✓ | Swap 3, drop a suit, bloody-battle scoring |
+| [Guandan](docs/games/guandan/README.md) | 4 | ✓ | 2v2 partnership climbing card game |
+| [Hex](docs/games/hex/README.md) | 2 | ✓ | Link opposite sides of the hex board |
+| [Chess](docs/games/chess/README.md) | 2 | ✓ | Full rules, castling & AI opponents |
+| [Spell Clash](docs/games/magic/README.md) | 2–5 | ✓ | Deduce your own hidden spells from rivals |
+| [Island Settlers](docs/games/island/README.md) | 2–4 | ✓ | Trade resources, build roads & settlements |
+| [Gem Market](docs/games/gems/README.md) | 2–4 | ✓ | Collect gems, reserve cards & attract nobles |
 
 ### Party & Word Games (7)
 
-| Game | Chinese Title | ID | Players | AI Bots | Highlights |
-| --- | --- | --- | :---: | :---: | --- |
-| [Draw & Guess](docs/games/draw_guess/README.md) | 你画我猜 | `draw_guess` | 2–12 | — | Sketch a clue while friends race to guess |
-| [Sketch Relay](docs/games/gartic/README.md) | 画画传声筒 | `gartic` | 2–12 | — | Telephone drawing & caption chain |
-| [Codenames](docs/games/codenames/README.md) | 行动代号 | `codenames` | 2–12 | — | Give clues to find agents, avoid the assassin |
-| [Word Bomb](docs/games/bombparty/README.md) | 词语拆弹 | `bombparty` | 2–10 | ✅ | Pass the ticking bomb (Latin & Chinese dictionaries) |
-| [Wavelength](docs/games/wavelength/README.md) | 波长 | `wavelength` | 2–12 | — | Turn the dial to match your team's thinking |
-| [Code Intercept](docs/games/encrypto/README.md) | 暗号截听 | `encrypto` | 4–8 | — | Transmit codes and crack the rival channel |
-| [Bluff Quiz](docs/games/fibfinder/README.md) | 真假答案 | `fibfinder` | 3–12 | — | Invent fake answers to fool the room |
+| Game | Players | AI | Highlights |
+| --- | :---: | :---: | --- |
+| [Draw & Guess](docs/games/draw_guess/README.md) | 2–12 | — | Sketch a clue while friends race to guess |
+| [Sketch Relay](docs/games/gartic/README.md) | 2–12 | — | Telephone drawing & caption chain |
+| [Codenames](docs/games/codenames/README.md) | 2–12 | — | Give clues to find agents, avoid the assassin |
+| [Word Bomb](docs/games/bombparty/README.md) | 2–10 | ✓ | Fast word chain (English & Chinese dictionaries) |
+| [Wavelength](docs/games/wavelength/README.md) | 2–12 | — | Turn the dial to match your team's thinking |
+| [Code Intercept](docs/games/encrypto/README.md) | 4–8 | — | Transmit codes & crack the rival channel |
+| [Bluff Quiz](docs/games/fibfinder/README.md) | 3–12 | — | Make up a convincing fake answer to fool the room |
 
 ### Real-Time Arcade, Sports & Racing (12)
 
-| Game | Chinese Title | ID | Players | AI Bots | Highlights |
-| --- | --- | --- | :---: | :---: | --- |
-| [Falling Blocks](docs/games/tetris/README.md) | 俄罗斯方块 | `tetris` | 1–8 | ✅ | Competitive line-clearing & rock-digging battle |
-| [Bubble Arena](docs/games/bomberman/README.md) | 泡泡堂 | `bomberman` | 2–6 | ✅ | Trap rivals across nine upgradeable maps |
-| [Snake](docs/games/snake/README.md) | 贪吃蛇 | `snake` | 2–8 | ✅ | Dash, cut off rivals, and ferry pearls |
-| [Tank Battle](docs/games/tank/README.md) | 坦克大战 | `tank` | 2–6 | ✅ | Choose vehicles to capture points or escort the core |
-| [Wind Artillery](docs/games/artillery/README.md) | 弹弹堂 | `artillery` | 2–6 | ✅ | Read the wind and survive the rising tide |
-| [Tabletop Racer](docs/games/webracing/README.md) | 桌面飞车 | `webracing` | 1–4 | — | Chase-camera drift racing & star collection |
-| [Drone Front](docs/games/drones/README.md) | 无人机前线 | `drones` | 1–4 | ✅ | Scout the fog of war with air-ground tactics |
-| [3D Pool](docs/games/billiards/README.md) | 3D 台球 | `billiards` | 1–2 | ✅ | Three.js 3D billiards with dedicated physics worker |
-| [Arcade Tennis](docs/games/webtennis/README.md) | 街机网球 | `webtennis` | 1–2 | — | Anticipate bounces and charge curved shots |
-| [Pixel Soccer](docs/games/websoccer/README.md) | 像素足球 | `websoccer` | 1–2 | — | Through balls, shots, and penalty shootouts |
-| [Bubble Duel](docs/games/icepop/README.md) | 冰泡对决 | `icepop` | 1–20 | ✅ | Bank shots and rescue stars with up to 20 players |
-| [Split Kart](docs/games/pitparty/README.md) | 分屏卡丁车 | `pitparty` | 1–4 | ✅ | 3D kart drifting, boosts, and items |
+| Game | Players | AI | Highlights |
+| --- | :---: | :---: | --- |
+| [Falling Blocks](docs/games/tetris/README.md) | 1–8 | ✓ | Competitive line-clearing & rock-digging battle |
+| [Bubble Arena](docs/games/bomberman/README.md) | 2–6 | ✓ | Bomberman-style arena across nine maps |
+| [Snake](docs/games/snake/README.md) | 2–8 | ✓ | Dash, cut off rivals & ferry pearls |
+| [Tank Battle](docs/games/tank/README.md) | 2–6 | ✓ | Pick vehicles to capture points or escort the core |
+| [Wind Artillery](docs/games/artillery/README.md) | 2–6 | ✓ | Read the wind and survive the rising tide |
+| [Tabletop Racer](docs/games/webracing/README.md) | 1–4 | — | Chase-camera drift racing & star collection |
+| [Drone Front](docs/games/drones/README.md) | 1–4 | ✓ | Scout fog of war with air-ground tactics |
+| [3D Pool](docs/games/billiards/README.md) | 1–2 | ✓ | Three.js 3D billiards with dedicated physics worker |
+| [Arcade Tennis](docs/games/webtennis/README.md) | 1–2 | — | Anticipate bounces and charge curved shots |
+| [Pixel Soccer](docs/games/websoccer/README.md) | 1–2 | — | Through balls, shots & penalty shootouts |
+| [Bubble Duel](docs/games/icepop/README.md) | 1–20 | ✓ | Bank shots and rescue stars up to 20 players |
+| [Split Kart](docs/games/pitparty/README.md) | 1–4 | ✓ | 3D kart drifting, boosts & track items |
 
 ### Social Deduction & Party Tools (7)
 
-| Game | Chinese Title | ID | Players | AI Bots | Highlights |
-| --- | --- | --- | :---: | :---: | --- |
-| [Avalon](docs/games/avalon/README.md) | 阿瓦隆 | `avalon` | 5–10 | — | Assemble quest teams and protect Merlin |
-| [Werewolf](docs/games/werewolf/README.md) | 狼人杀 | `werewolf` | 6–15 | — | Night roles and daytime village votes |
-| [Undercover](docs/games/undercover/README.md) | 谁是卧底 | `undercover` | 4–15 | — | Describe your secret word and spot the spy |
-| [Forbidden Actions](docs/games/heart/README.md) | 害你在心口难开 | `heart` | 3–15 | — | Catch friends breaking their hidden taboo |
-| [Truth or Dare](docs/games/truth/README.md) | 真心话大冒险 | `truth` | 2–20 | — | Prompts, challenges, and anonymous compatibility polls |
-| [Scoreboard](docs/games/score/README.md) | 记分板 | `score` | 2–20 | — | Round-by-round high-score or low-score tracker |
-| [Party Tools](docs/games/tools/README.md) | 聚会小工具 | `tools` | Local | — | Dice, coin flip, spin wheel, team splitter & timer |
+| Game | Players | AI | Highlights |
+| --- | :---: | :---: | --- |
+| [Avalon](docs/games/avalon/README.md) | 5–10 | — | Assemble quest teams and protect Merlin |
+| [Werewolf](docs/games/werewolf/README.md) | 6–15 | — | Night roles and daytime village votes |
+| [Undercover](docs/games/undercover/README.md) | 4–15 | — | Describe your secret word and spot the spy |
+| [Forbidden Actions](docs/games/heart/README.md) | 3–15 | — | Catch friends breaking their hidden taboo |
+| [Truth or Dare](docs/games/truth/README.md) | 2–20 | — | Prompts, challenges & anonymous polls |
+| [Scoreboard](docs/games/score/README.md) | 2–20 | — | Round-by-round high-score or low-score tracker |
+| [Party Tools](docs/games/tools/README.md) | Local | — | Dice, coin flip, spin wheel, teams & timer |
 
 ---
 
-<a id="start-with-docker-compose"></a>
-## Start with Docker Compose
+## Quick Start
 
-Run these commands inside the directory containing [compose.yaml](compose.yaml). The first build downloads the Python/Node base images and Python packages.
+### Docker Compose
+
+Run inside the directory containing [compose.yaml](compose.yaml):
 
 ```sh
 docker compose up --build -d
 docker compose ps
 ```
 
-Once the service is `healthy`, open the [English lobby](http://127.0.0.1:8084/?lang=en) (or [Chinese lobby](http://127.0.0.1:8084/?lang=zh)). Enter a nickname and choose a game. To test two seats, open a private browser window and paste the room code.
+Once `healthy`, open [http://127.0.0.1:8084/?lang=en](http://127.0.0.1:8084/?lang=en) or [http://127.0.0.1:8084/?lang=zh](http://127.0.0.1:8084/?lang=zh).
+
+> [!TIP]
+> **LAN & Mobile Access**
+>
+> Create a `.env` file beside `compose.yaml` and run `docker compose up -d`:
+> ```dotenv
+> BIND_ADDRESS=0.0.0.0
+> HOST_PORT=8084
+> ```
+> Open the lobby via your host's **LAN IP** before sharing invitations.
 
 ```sh
-# Self-test all 42 online games in both English and Chinese inside a temporary container
+# Self-test all 42 online games in both EN and ZH
 docker compose run --rm --no-deps arcade python qa/public.py --self-test
 
 # Stop the service and clear in-memory rooms
 docker compose down
 ```
 
-For update procedures, Nginx reverse-proxy snippets, and troubleshooting, see [docs/DEPLOY.md](docs/DEPLOY.md) (in Chinese).
+### Python & Node.js
 
----
+Requires **Python 3.11+** and **Node.js 22+**. Frontend bundles and game workers are pre-compiled—no `npm install`, database, or API key is required.
 
-<a id="start-with-python-and-nodejs"></a>
-## Start with Python and Node.js
-
-Use **Python 3.11+** and **Node.js 22+**. Browser assets and game workers are pre-compiled—you only need to install Python dependencies. No external account, database, or API key is required.
-
-**macOS and Linux**
+**macOS & Linux**
 
 ```sh
 node --version
@@ -173,31 +237,11 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe run.py 15929
 ```
 
-Open [Starry Arcade in English](http://127.0.0.1:15929/?lang=en) or [the Chinese lobby](http://127.0.0.1:15929/?lang=zh). In a room, use the globe button or **More** to switch languages at any time. A room keeps the clue and question language chosen when it was created; player names, chat, drawings, and custom answers stay as entered.
+Open [http://127.0.0.1:15929/?lang=en](http://127.0.0.1:15929/?lang=en). For direct LAN play without Docker, run `python server.py` (port `8084` by default; override with `PORT`). Behind a reverse proxy, route all paths to a single process and preserve WebSocket `Upgrade` headers on `/ws/`. See [docs/DEPLOY.md](docs/DEPLOY.md) for Nginx examples.
 
 ---
 
-## Connect a Phone or Another Computer
-
-Both [run.py](run.py) and the default Compose binding listen on localhost only.
-
-- **Direct Python LAN play**: run `python server.py` inside the virtual environment (listens on all interfaces on port `8084` by default; override with `PORT`).
-- **Docker Compose LAN play**: create a `.env` file beside `compose.yaml` (set `BIND_ADDRESS` to your host's LAN IP or `0.0.0.0`) and run `docker compose up -d`:
-
-```dotenv
-BIND_ADDRESS=0.0.0.0
-HOST_PORT=8084
-```
-
-Visit your computer's LAN IP and port from your phone, and open that same LAN address before generating invitations (a `127.0.0.1` link points each guest back to their own device).
-
-Behind an existing reverse proxy (Nginx, Caddy, Traefik), serve the app at the root path, forward WebSocket upgrades under `/ws/`, and route all assets, API calls, and connections to a single process instance.
-
----
-
-## Verify or Modify the Project
-
-From the project root with the Python virtual environment active:
+## Verify or Modify
 
 ```sh
 python qa/public.py --self-test
@@ -206,7 +250,7 @@ python tests/test_all_games.py
 python notices.py --check
 ```
 
-For optional developer checks, install Chrome and run `npm ci --ignore-scripts`. Run `npm test` for rule/physics suites and `npm run test:racing` for steering and camera invariants. For browser suites, keep `python run.py 15929` running in another terminal:
+Optional Chrome + Node suites (`npm ci --ignore-scripts`, keeping `python run.py 15929` running for browser tests):
 
 ```sh
 npm test
@@ -216,14 +260,13 @@ npm run test:browser
 npm run test:walk
 ```
 
-- `npm run test:language` covers mixed-language seats, shared decks, reconnects, private chat drafts, accessible room labels, and image exports.
-- For a cold start and live language switch across all 43 entries on macOS/Linux: `UI_LANG=en STRICT_LANG=1 SWITCH_LANG=1 node qa/walk.cjs`.
-- To rebuild and byte-compare all bundled workers and scripts: `python qa/rebuild.py`. After editing included arena adapters, run `python notices.py` to refresh [static/packs/arena/sources.zip](static/packs/arena/sources.zip).
+- Cold start & live language switch sweep (POSIX): `UI_LANG=en STRICT_LANG=1 SWITCH_LANG=1 node qa/walk.cjs`
+- Rebuild & byte-compare all workers: `python qa/rebuild.py`
 
 ---
 
 ## Credits & Licensing
 
-Original code in this repository is licensed under the **[MIT License](LICENSE)**.
+Original code in this repository is licensed under the **[MIT License](LICENSE)** (`Copyright (c) 2026 Shell-human`).
 
-Bundled third-party components and adaptations in `static/packs` and `vendors`—including **MIT**, **Apache-2.0** (`battledrones`), **GPL-2.0** (`frozen-bubble-sdl3`), **GPL-3.0** (`billiards`), and **AGPL-3.0** (`playhex`)—are **not** relicensed under MIT and remain governed by their original copyright notices and licenses. See [THIRD_PARTY.md](THIRD_PARTY.md) and [static/sources.html](static/sources.html) for upstream repositories, authors, modifications, and full license texts.
+Bundled third-party components and adaptations in `static/packs` and `vendors`—including **MIT**, **Apache-2.0** (`battledrones`), **GPL-2.0** (`frozen-bubble-sdl3`), **GPL-3.0** (`billiards`), and **AGPL-3.0** (`playhex`)—are **not** relicensed under MIT and remain governed by their original copyright notices and upstream licenses. See [THIRD_PARTY.md](THIRD_PARTY.md) and [static/sources.html](static/sources.html) for full details.
