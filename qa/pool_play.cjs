@@ -81,9 +81,9 @@ async function play(browser,kind){
   await p.hit('[data-cam]');await wait(120);
   if(kind==='clock'){
     await until(()=>Hub.getState().game.turn===1,null,31000);
-    const g=await q.g();
+    const g=await p.g(), second=lookup(g.seats[1]);
     assert(g.hand&&g.stats[0].fouls===1);
-    await q.snap('timeout');await fits(q,openControls);
+    await second.snap('timeout');await fits(second,openControls);
   }
   const practice=settings.rules==='practice';
   let undo=practice,placed=false;

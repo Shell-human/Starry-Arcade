@@ -1,4 +1,5 @@
 """Personal room credit must reflect decisions, never just a pilot toggle."""
+import asyncio
 import unittest
 from unittest.mock import patch
 
@@ -104,3 +105,23 @@ class DeskCredit(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(game.winner["assisted"], [pid])
         self.assertEqual(game.room.players[0].score, 0)
         self.assertEqual(game._state["result"]["winner"], 0)
+
+    async def test_chess_defaults_to_random_side_and_varies_across_starts(self):
+        room = Room("CHSS", "chess", get_factory("chess"))
+        self.addCleanup(room.cleanup)
+        room.add_player("P0")
+        room.add_player("P1")
+        self.assertEqual(room.game.options["side"], "random")
+        seen = set()
+        for _ in range(25):
+            room.game.start()
+            for _ in range(200):
+                if room.game._state is not None:
+                    break
+                await asyncio.sleep(0.01)
+            seen.add(tuple(room.game._state["colors"]))
+            room.game.cleanup()
+            room.game.phase = "ended"
+            if len(seen) == 2:
+                break
+        self.assertEqual(seen, {("w", "b"), ("b", "w")})

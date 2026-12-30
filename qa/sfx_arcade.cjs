@@ -123,18 +123,20 @@ async function play(game){
      }
      await d.waitCue('bubble');await d.waitCue('bounce');
    }else if(game==='hex'){
-     await d.act('[data-cell="1"]');await q.waitCue('stoneDark');
-     await q.act('[data-swap]');await d.waitCue('flip');
-     await d.act('[data-cell="2"]');await q.waitCue('stoneLight');await q.act('[data-end]');
-     await d.waitForSelector('[data-prev]');const before=(await d.cues()).length;
-     await d.act('[data-prev]');await d.act('[data-next]');await sleep(200);
-     assert.equal((await d.cues()).length,before);report.reviewSilent=true;
+     const s=await d.get(), [first,second]=s.game.seats[0]===s.you?[d,q]:[q,d];
+     await first.act('[data-cell="1"]');await second.waitCue('stoneDark');
+     await second.act('[data-swap]');await first.waitCue('flip');
+     await first.act('[data-cell="2"]');await second.waitCue('stoneLight');await second.act('[data-end]');
+     await first.waitForSelector('[data-prev]');const before=(await first.cues()).length;
+     await first.act('[data-prev]');await first.act('[data-next]');await sleep(200);
+     assert.equal((await first.cues()).length,before);report.reviewSilent=true;
    }else if(game==='billiards'){
-     await d.locator('.cue-set input').press('End'); // 100% straight break sinks the 2.
-     await d.act('[data-hit]');await d.waitCue('cue');await d.waitCue('impact');
-     await q.waitCue('cue');await q.waitCue('impact');
-     await d.waitCue('pocket');await q.waitCue('pocket');
-     await d.waitForFunction(()=>!Hub.getState().game.moving,null,{timeout:10500});
+     const s=await d.get(), [first,second]=s.game.seats[0]===s.you?[d,q]:[q,d];
+     await first.locator('.cue-set input').press('End'); // 100% straight break sinks the 2.
+     await first.act('[data-hit]');await first.waitCue('cue');await first.waitCue('impact');
+     await second.waitCue('cue');await second.waitCue('impact');
+     await first.waitCue('pocket');await second.waitCue('pocket');
+     await first.waitForFunction(()=>!Hub.getState().game.moving,null,{timeout:10500});
      for(const p of pages)assert.equal((await p.cues()).filter(x=>x[1]==='cue').length,1);
    }else if(game==='drones'){
      await d.waitForSelector('[data-order][data-tip=""]');

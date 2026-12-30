@@ -261,7 +261,7 @@ async function chess(p, q) {
   assert.equal((await game(p)).desk.moves[1].san, 'e5');
 }
 
-async function hex(p, q) {
+async function hex(p, q, phone) {
   await p.hit(cell(84));
   assert(await p.locator('[data-hx-ok]').isEnabled());
   await p.down();
@@ -273,28 +273,32 @@ async function hex(p, q) {
   await p.waitForFunction(() => Hub.getState().game.moves.length === 1);
   await q.up();
   await q.waitForSelector('[data-swap]');
-  const size = () => q.locator(cell(0)).boundingBox();
+  const size = () => phone.locator(cell(0)).boundingBox();
   const tall = await size();
-  assert.equal(await q.locator('.av-hx').getAttribute('data-direction'), 'tall');
+  assert.equal(await phone.locator('.av-hx').getAttribute('data-direction'), 'tall');
   await q.mark('hex-swap');
-  await q.hit('.hx-caption');
+  await phone.hit('.hx-caption');
   const wide = await size();
-  assert.equal(await q.locator('.av-hx').getAttribute('data-direction'), 'wide');
+  assert.equal(await phone.locator('.av-hx').getAttribute('data-direction'), 'wide');
   assert(tall.height > wide.height);
-  await q.hit('.hx-caption');
+  await phone.hit('.hx-caption');
   await q.hit('[data-swap]');
   await p.waitForFunction(() => Hub.getState().game.swapped);
   await p.hit(cell(21));
   await p.hit('[data-hx-ok]');
   await q.waitForFunction(() => Hub.getState().game.moves.length === 2);
   await q.hit(cell(96));
-  await q.setViewportSize({ width: 844, height: 390 });
-  await q.waitForSelector('.av-hx[data-direction=wide] .hx-pinned');
-  assert.equal(await q.locator('.hx-pinned').getAttribute('data-cell'), '96');
+  await phone.setViewportSize({ width: 844, height: 390 });
+  if (phone === q) {
+    await q.waitForSelector('.av-hx[data-direction=wide] .hx-pinned');
+    assert.equal(await q.locator('.hx-pinned').getAttribute('data-cell'), '96');
+  } else {
+    await phone.waitForSelector('.av-hx[data-direction=wide]');
+  }
   await q.hit('[data-hx-ok]');
   await p.waitForFunction(() => Hub.getState().game.moves.length === 3);
   assert.equal((await game(p)).moves[2][0], 96);
-  await q.setViewportSize({ width: 390, height: 844 });
+  await phone.setViewportSize({ width: 390, height: 844 });
 }
 async function mines(p, q) {
   await q.down();
@@ -383,10 +387,12 @@ async function main() {
       await both((t) => t.waitForFunction(() => Hub.getState()?.game.phase === 'playing'));
       if (key === 'chess') {
         await both((t) => t.waitForSelector('.cg-grid'));
-        await chess(p, q);
+        const own = (await game(p)).desk.active;
+        await chess(own ? p : q, own ? q : p);
       } else if (key === 'hex') {
         await both((t) => t.waitForSelector('.hxsvg'));
-        await hex(p, q);
+        const own = (await game(p)).seats[0] === ids[0];
+        await hex(own ? p : q, own ? q : p, q);
       } else if (key === 'minesweeper') {
         await both((t) => t.waitForSelector('.ms-grid'));
         await mines(p, q);

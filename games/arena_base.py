@@ -44,6 +44,9 @@ class Match(BaseGame):
         self.phase='playing';self.winner=None;self.message=''
     def opponent(self):
         if len(self.seats)==1:self.seats.append('bot');self.labels.append('电脑');self.bots.append(True)
+    def shuffle_seats(self):
+        if len(self.seats)==2 and random.random()<0.5:
+            self.seats.reverse();self.labels.reverse();self.bots.reverse()
     def end(self,i,reason):
         if self.phase!='playing':return
         self.phase='ended'

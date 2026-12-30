@@ -1,6 +1,7 @@
 """Exercise legal routes, bot timing and the pie rule with local rooms."""
 import asyncio
 import unittest
+from unittest.mock import patch
 
 from core.hub import RoomManager
 from games import get_factory
@@ -13,7 +14,8 @@ class HexPractice(unittest.IsolatedAsyncioTestCase):
         r.add_ai()
         self.addCleanup(r.cleanup)
         g=r.game
-        g.start()
+        with patch("games.arena_base.random.random", return_value=0.9):
+            g.start()
         return g,h.id
 
     async def test_resign_with_ai_thinking(self):
@@ -43,7 +45,8 @@ class HexPractice(unittest.IsolatedAsyncioTestCase):
     async def test_prior_match_and_bad_targets(self):
         g,me=self.create()
         old=g.rid
-        g.start()
+        with patch("games.arena_base.random.random", return_value=0.9):
+            g.start()
         for data in [{"cell":1,"rid":old},{"cell":0,"ply":3},
                      {"cell":1.2},{"cell":True},{"cell":-1},{"cell":"2"}]:
             with self.assertRaises(GameError):
@@ -65,3 +68,16 @@ class HexPractice(unittest.IsolatedAsyncioTestCase):
                 if level!='easy':
                     copy[j]=1
                     self.assertEqual(g._path(n,copy,g.near,0)[0],0)
+
+    async def test_start_randomizes_first_player(self):
+        r, h = RoomManager().create_room("hex", get_factory("hex"), "P1")
+        other = r.add_player("P2")
+        self.addCleanup(r.cleanup)
+        g = r.game
+        firsts = set()
+        for _ in range(40):
+            g.start()
+            firsts.add(g.seats[0])
+            if len(firsts) == 2:
+                break
+        self.assertEqual(firsts, {h.id, other.id})

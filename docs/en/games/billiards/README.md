@@ -2,7 +2,7 @@
 
 **English** · [简体中文](../../../games/billiards/README.md) · [Game Index](../../README.md)
 
-1–2 players. Starting a competitive match solo adds an AI opponent; practice mode is solo-only and switches back to 3-Ball (First to 2) if another player joins the lobby. Bot `level` supports `easy`, `club`, and `pro`. Aiming `guide` offers `full`, `short`, and `off`. Shot `clock` supports 0, 30, or 60 seconds (two consecutive timeouts forfeit; matches cap at 120 shots and settle by score).
+1–2 players. Starting a competitive match solo adds an AI opponent, and every competitive match randomly decides who breaks first; practice mode is solo-only and switches back to 3-Ball (First to 2) if another player joins the lobby. Bot `level` supports `easy`, `club`, and `pro`. Aiming `guide` offers `full`, `short`, and `off`. Shot `clock` supports 0, 30, or 60 seconds (two consecutive timeouts forfeit; matches cap at 120 shots and settle by score).
 
 ## Modes
 

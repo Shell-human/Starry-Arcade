@@ -493,8 +493,8 @@ class ChessGame(_Desk):
     game_id = 'chess'
     name = '国际象棋'
     min_players = max_players = 2
-    defaults = {'level': 2, 'side': 'w'}
-    choices = {'level': (1, 2, 3), 'side': ('w', 'b', 'random')}
+    defaults = {'level': 2, 'side': 'random'}
+    choices = {'level': (1, 2, 3), 'side': ('random', 'w', 'b')}
 
 
 class MagicGame(_Desk):

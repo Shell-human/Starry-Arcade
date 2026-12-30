@@ -7,6 +7,7 @@ class HexGame(Match):
 
     def start(self):
         self.begin()
+        self.shuffle_seats()
         self.n=int(self.options['size']);self.grid=[0]*(self.n*self.n)
         self.moves=[];self.turn=0;self.path=[];self.swapped=False
         self.near=[]

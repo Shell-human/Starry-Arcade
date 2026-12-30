@@ -31,7 +31,7 @@ async function play(b){
       }else await t.hit(sel(cell));
       if(t===q)await q.hit('[data-hx-ok]');
       await until(k=>Hub.getState()?.game.moves.length===k,i+1);
-      if(i===0&&r!==1){await q.hit('[data-swap]');await until(()=>Hub.getState().game.swapped)}
+      if(i===0&&r!==1){await (t===p?q:p).hit('[data-swap]');await until(()=>Hub.getState().game.swapped)}
       if(i===5){await wait(290);await p.snap('live-'+r);await q.snap('live-'+r)}
     }
     await phase('ended');await wait(590);

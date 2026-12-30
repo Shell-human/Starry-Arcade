@@ -20,7 +20,8 @@ class Pool(unittest.IsolatedAsyncioTestCase):
             r.add_player("花")
         self.pid = p.id
         g = self.g = r.game
-        g.start()
+        with patch("games.arena_base.random.random", return_value=0.9):
+            g.start()
         return g
 
     def hit(self, first, drops, rail=False):
@@ -271,3 +272,22 @@ class Pool(unittest.IsolatedAsyncioTestCase):
             r.game.set_options(p.id, dict(rules="practice"))
         with self.assertRaises(GameError):
             r.game.set_options(p.id, dict(clock=False))
+
+    async def test_versus_randomizes_first_breaker_while_practice_stays_solo(self):
+        r = Room("TEST", "billiards", get_factory("billiards"), dict(rules="short"))
+        self.addCleanup(r.cleanup)
+        p1 = r.add_player("One")
+        p2 = r.add_player("Two")
+        firsts = set()
+        for _ in range(40):
+            r.game.start()
+            firsts.add(r.game.seats[0])
+            if len(firsts) == 2:
+                break
+        self.assertEqual(firsts, {p1.id, p2.id})
+        solo = Room("SOLO", "billiards", get_factory("billiards"), dict(rules="practice"))
+        self.addCleanup(solo.cleanup)
+        me = solo.add_player("Solo")
+        for _ in range(10):
+            solo.game.start()
+            self.assertEqual(solo.game.seats, [me.id])

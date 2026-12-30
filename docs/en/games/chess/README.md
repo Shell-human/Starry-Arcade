@@ -2,7 +2,7 @@
 
 **English** · [简体中文](../../../games/chess/README.md) · [Game Index](../../README.md)
 
-Standalone room key: `chess`. Fixed at 2 players, with AI support. In the lobby, `side` selects seat 1's color (`w`, `b`, or `random`; default White). Bot strength `level` can be `1`, `2`, or `3` (default `2`). White moves first. Checkmate wins; stalemate, threefold repetition, the 50-move rule, insufficient material, or reaching 600 half-moves results in a draw.
+Standalone room key: `chess`. Fixed at 2 players, with AI support. In the lobby, `side` selects seat 1's color (`random`, `w`, or `b`; default random). Bot strength `level` can be `1`, `2`, or `3` (default `2`). White moves first. Checkmate wins; stalemate, threefold repetition, the 50-move rule, insufficient material, or reaching 600 half-moves results in a draw.
 
 ## Where to Edit
 

@@ -86,9 +86,10 @@ class Rooms(unittest.IsolatedAsyncioTestCase):
         r.cleanup()
     async def test_hex_validation(self):
         r,h=RoomManager().create_room('hex',get_factory('hex'),'A')
-        r.add_ai();g=r.game;g.start()
+        r.add_player('B');g=r.game;g.start()
+        first=g.seats[0]
         for bad in [-1,float('inf'),float('nan'),'x',99]:
-            with self.assertRaises(GameError):g.handle_action(h.id,'place',{'cell':bad})
-        g.handle_action(h.id,'place',{'cell':0})
-        with self.assertRaises(GameError):g.handle_action(h.id,'place',{'cell':1})
+            with self.assertRaises(GameError):g.handle_action(first,'place',{'cell':bad})
+        g.handle_action(first,'place',{'cell':0})
+        with self.assertRaises(GameError):g.handle_action(first,'place',{'cell':1})
         r.cleanup()

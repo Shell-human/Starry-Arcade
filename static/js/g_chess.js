@@ -53,7 +53,7 @@
     const pick=(key,label,choices)=>'<div class="cg-pick"><b>'+label+'</b><div>'+choices.map(([v,n])=>
       '<button class="sm sec" data-cg-opt="'+key+'" data-value="'+v+'" aria-pressed="'+(g.options[key]===v)+'" '+(host?'':'disabled')+'>'+n+'</button>').join('')+'</div></div>';
     const ai=S.players.some(p=>p.is_ai)||S.players.length<2;
-    const extra='<div class="cg-settings">'+pick('side','首位执子',[['w','白方'],['b','黑方'],['random','随机']])+
+    const extra='<div class="cg-settings">'+pick('side','首位执子',[['random','随机'],['w','白方'],['b','黑方']])+
       (ai?pick('level','电脑棋力',[[1,'入门'],[2,'进阶'],[3,'高手']]):'')+
       '<small>点选或拖动棋子。可选升变、王车易位、吃过路兵。与电脑对弈时可悔棋。</small></div>';
     el.innerHTML=H.renderLobbyPanel('国际象棋','白方先走，围攻对方的王。每盘结束后都能逐步回看。',extra,host,S);

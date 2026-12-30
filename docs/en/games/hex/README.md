@@ -2,7 +2,7 @@
 
 **English** · [简体中文](../../../games/hex/README.md) · [Game Index](../../README.md)
 
-Room key: `hex`. Fixed at 2 players, with room to add 1 AI bot. The host chooses `size` via `set_options` (`5`, `7`, `9`, `11`, or `13`; default `7`). The first-move swap rule `pie` takes numeric `1` or `0` (enabled by default). Bot difficulty `level` can be `easy`, `normal`, or `hard` (default `normal`). Red moves first. The first player to connect their two edges wins and earns +1 room point.
+Room key: `hex`. Fixed at 2 players, with room to add 1 AI bot. The host chooses `size` via `set_options` (`5`, `7`, `9`, `11`, or `13`; default `7`). The first-move swap rule `pie` takes numeric `1` or `0` (enabled by default). Bot difficulty `level` can be `easy`, `normal`, or `hard` (default `normal`). Each match randomly assigns first and second player; Red moves first. The first player to connect their two edges wins and earns +1 room point.
 
 ## Where to Edit
 

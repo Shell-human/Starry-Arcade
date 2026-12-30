@@ -161,7 +161,7 @@ class ActiveArcade(unittest.IsolatedAsyncioTestCase):
                 g.resolve(dict(first=1, drops=[], frames=[g.balls, g.balls], rail=True))
                 g.next_turn()
         self.assertEqual(g.winner["id"], g.seats[1])
-        self.assertEqual(g.room.players[1].score, 1)
+        self.assertEqual(g.room.get_player(g.seats[1]).score, 1)
         self.assertFalse(g.no_contest)
 
     async def test_lunar_defaults_no_longer_target_the_other_spawn(self):

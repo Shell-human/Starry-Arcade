@@ -112,6 +112,7 @@ class PoolGame(Match):
         self.mode = mode
         if mode != "practice":
             self.opponent()
+            self.shuffle_seats()
         self.turn = 0
         self.shots = self.serial = self.deadline = 0
         self.moving = self.hand = False

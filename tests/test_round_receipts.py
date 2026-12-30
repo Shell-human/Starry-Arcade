@@ -76,7 +76,7 @@ class ArcadeReceipts(unittest.IsolatedAsyncioTestCase):
         game.start()
         self.assertEqual(game.mode, "short")
         self.assertEqual(game.options["rules"], "short")
-        self.assertEqual(game.seats, [host, guest.id])
+        self.assertCountEqual(game.seats, [host, guest.id])
         self.assertEqual(game.bots, [False, False])
 
     async def test_tied_places_and_failed_challenges(self):
